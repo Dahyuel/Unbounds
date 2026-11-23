@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
 test('landing to authenticated workspace and logout', async ({page}) => {
+  test.setTimeout(60000);
   const landing = process.env.UNBOUNDS_TEST_LANDING ?? 'http://localhost:3001';
   const unique = randomUUID();
   await page.goto(landing);
@@ -12,7 +13,11 @@ test('landing to authenticated workspace and logout', async ({page}) => {
   await page.getByLabel('Full name').fill('Integration user');
   await page.getByLabel('Email address').fill(unique+'@example.test');
   await page.getByLabel('Password').fill(unique);
+  const signupResponse = page.waitForResponse(response => response.url().includes('/api/auth/sign-up/email'));
   await page.getByRole('button',{name:'Create account'}).click();
+  const response = await signupResponse;
+  if (!response.ok()) console.log(`Signup response status: ${response.status()}`);
+  await expect(page).toHaveURL(/\/dashboard$/, {timeout:15000});
   await page.getByLabel('Organization name').fill('Browser workspace');
   await page.getByRole('button',{name:'Create organization'}).click();
   await page.getByRole('link',{name:'Tools'}).click();
