@@ -35,15 +35,21 @@ jobs:
         run: |
           admin="$(openssl rand -hex 24)"
           runtime="$(openssl rand -hex 24)"
+          engine_token="$(openssl rand -hex 32)"
           cat > .env <<EOF
           POSTGRES_PASSWORD=$admin
           APP_DB_PASSWORD=$runtime
+          RAG_ENGINE_TOKEN=$engine_token
           DATABASE_URL=postgresql://unbounds_app:$runtime@127.0.0.1:55432/unbounds
           MIGRATION_DATABASE_URL=postgresql://unbounds_migrator:$admin@127.0.0.1:55432/unbounds
           BETTER_AUTH_SECRET=$(openssl rand -hex 32)
           DASHBOARD_URL=http://localhost:3002
           PLATFORM_API_URL=http://127.0.0.1:3003
           VITE_DASHBOARD_URL=http://localhost:3002
+          EOF
+          cat > apps/rag-engine/.env <<EOF
+          OPENROUTER_API_KEY=
+          OPENROUTER_MODEL=openai/gpt-6-luna
           EOF
           docker compose --env-file .env -f deploy/compose/compose.yaml up -d --wait
           pnpm migrate
