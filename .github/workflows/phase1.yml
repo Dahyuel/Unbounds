@@ -45,6 +45,5 @@ jobs:
             if curl -fsS http://localhost:3002/api/auth/ok && curl -fsS http://localhost:3001/ > /dev/null; then break; fi
             sleep 2
           done
-          UNBOUNDS_TEST_ORIGIN=http://localhost:3002 pnpm test
-
           pnpm exec playwright test
+          UNBOUNDS_TEST_ORIGIN=http://localhost:3002 pnpm test
