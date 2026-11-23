@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-test('mobile landing retains hero assets and exposes both auth routes',async ({page})=>{
+test('mobile landing retains hero assets and exposes the login route',async ({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto(process.env.UNBOUNDS_TEST_LANDING ?? 'http://localhost:3001');
   await expect(page.getByRole('heading',{name:/Secure AI/})).toBeVisible();
@@ -11,8 +11,8 @@ test('mobile landing retains hero assets and exposes both auth routes',async ({p
   expect(images).toHaveLength(2);
   expect(images.every(image=>image.loaded&&image.src.includes('-mobile.png'))).toBe(true);
   await page.getByRole('button',{name:'Open navigation menu'}).click();
-  await expect(page.getByRole('link',{name:'Sign up',exact:true})).toHaveAttribute('href',/\/signup$/);
-  await page.getByRole('link',{name:'Log in',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Log in'})).toBeVisible();
+  await page.getByRole('link',{name:'Login',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Sign in to Unbounds'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Create an account'})).toHaveAttribute('href',/\/signup$/);
 });
 
