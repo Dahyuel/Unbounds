@@ -17,6 +17,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm build
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
       - run: |
           if git ls-files | grep -E '(^|/)\.env($|\.(local|production)$)|\.(pem|key|sqlite|db)$'; then
             exit 1
