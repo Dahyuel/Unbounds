@@ -6,7 +6,7 @@ test('landing to authenticated workspace and logout', async ({page}) => {
   const unique = randomUUID();
   await page.goto(landing);
   await expect(page.getByRole('heading',{name:/Secure AI/})).toBeVisible();
-  await page.getByRole('link',{name:'Login',exact:true}).click();
+  await page.locator('header').getByRole('link',{name:'Login',exact:true}).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.getByRole('link',{name:'Create an account'}).click();
   await page.getByLabel('Full name').fill('Integration user');

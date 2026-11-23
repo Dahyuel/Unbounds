@@ -11,7 +11,7 @@ test('mobile landing retains hero assets and exposes the login route',async ({pa
   expect(images).toHaveLength(2);
   expect(images.every(image=>image.loaded&&image.src.includes('-mobile.png'))).toBe(true);
   await page.getByRole('button',{name:'Open navigation menu'}).click();
-  await page.getByRole('link',{name:'Login',exact:true}).click();
+  await page.locator('header').getByRole('link',{name:'Login',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Sign in to Unbounds'})).toBeVisible();
   await expect(page.getByRole('link',{name:'Create an account'})).toHaveAttribute('href',/\/signup$/);
 });
