@@ -6,6 +6,7 @@ import type { Request } from 'express';
 import { randomUUID } from 'node:crypto';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import { id, namedResource, targetMetadata, targetUpdate, type ModuleContractV1 } from '@unbounds/contracts';
+import { z } from 'zod';
 import type { PoolClient } from 'pg';
 import { auth, db } from './auth.js';
 import { env } from './config.js';
@@ -52,6 +53,16 @@ function one<T>(rows: T[]): T {
 async function audit(client: PoolClient, org: string, actor: string, action: string, subject: string) {
   await client.query('insert into audit_events(organization_id,actor_id,action,subject_id) values ($1,$2,$3,$4)',[org,actor,action,subject]);
 }
+const assessmentInput = z.object({ projectId: z.uuid(), targetId: z.uuid(), idempotencyKey: z.uuid() });
+const internalEngineRequest = async (path: string, body?: unknown) => {
+  if (!env.RAG_ENGINE_TOKEN) throw new Error('RAG engine service token is not configured');
+  return fetch(new URL(path, env.RAG_ENGINE_URL), {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { Authorization: `Bearer ${env.RAG_ENGINE_TOKEN}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    signal: AbortSignal.timeout(2500),
+  });
+};
 
 @Controller('api/v1')
 class PlatformController {
@@ -104,25 +115,44 @@ class PlatformController {
     });
   }
   @Get('organizations/:org/targets') targets(@Req() req: Request,@Param('org') org: string) {
-    return tenant(req,org,async client => (await client.query('select id,name,description,project_id as "projectId" from rag_targets where organization_id=$1 order by name',[org])).rows);
+    return tenant(req,org,async client => (await client.query('select id,name,description,project_id as "projectId",adapter_type as "adapterType",capabilities from rag_targets where organization_id=$1 order by name',[org])).rows);
   }
   @Get('organizations/:org/targets/:resource') target(@Req() req: Request,@Param('org') org: string,@Param('resource') resource: string) {
-    return tenant(req,org,async client => one((await client.query('select id,name,description,project_id as "projectId" from rag_targets where organization_id=$1 and id=$2',[org,parse(id,resource)])).rows));
+    return tenant(req,org,async client => one((await client.query('select id,name,description,project_id as "projectId",adapter_type as "adapterType",capabilities from rag_targets where organization_id=$1 and id=$2',[org,parse(id,resource)])).rows));
   }
   @Post('organizations/:org/targets') createTarget(@Req() req: Request,@Param('org') org: string,@Body() body: unknown) {
     return tenant(req,org,async (client,user) => {
       const data = parse(targetMetadata,body);
       one((await client.query('select id from projects where organization_id=$1 and id=$2',[org,data.projectId])).rows);
       const target = randomUUID();
-      await client.query('insert into rag_targets values ($1,$2,$3,$4,$5)',[target,org,data.projectId,data.name,data.description]);
+      await client.query('insert into rag_targets(id,organization_id,project_id,name,description) values ($1,$2,$3,$4,$5)',[target,org,data.projectId,data.name,data.description]);
       await audit(client,org,user,'target.created',target);
-      return {id:target,...data};
+      return {id:target,...data,adapterType:'external-metadata',capabilities:[]};
+    });
+  }
+  @Post('organizations/:org/controlled-rag-target') createControlledRagTarget(@Req() req: Request,@Param('org') org: string,@Body() body: unknown) {
+    const input = parse(z.object({projectId:z.uuid()}),body);
+    return tenant(req,org,async (client,user) => {
+      one((await client.query('select id from projects where organization_id=$1 and id=$2',[org,input.projectId])).rows);
+      const existing = (await client.query(
+        `select id,name,description,project_id as "projectId",adapter_type as "adapterType",capabilities
+         from rag_targets where organization_id=$1 and project_id=$2 and adapter_type='controlled-local-rag'`,[org,input.projectId],
+      )).rows[0];
+      if (existing) return existing;
+      const target = randomUUID();
+      const result = one((await client.query(
+        `insert into rag_targets(id,organization_id,project_id,name,description,adapter_type,capabilities)
+         values($1,$2,$3,$4,$5,'controlled-local-rag',$6) returning id,name,description,project_id as "projectId",adapter_type as "adapterType",capabilities`,
+        [target,org,input.projectId,'Fictional University RAG (controlled local test)','Fixed local attendance policy fixture. No external URL is configured.', ['answer-only','retrieval-observable','writable-test']],
+      )).rows);
+      await audit(client,org,user,'rag_assessment.test_target_created',target);
+      return result;
     });
   }
   @Patch('organizations/:org/targets/:resource') updateTarget(@Req() req: Request,@Param('org') org: string,@Param('resource') resource: string,@Body() body: unknown) {
     return tenant(req,org,async (client,user) => {
       const data = parse(targetUpdate,body);
-      const row = one((await client.query('update rag_targets set name=$3, description=$4 where organization_id=$1 and id=$2 returning id,name,description,project_id as "projectId"',[org,parse(id,resource),data.name,data.description])).rows);
+      const row = one((await client.query('update rag_targets set name=$3, description=$4 where organization_id=$1 and id=$2 returning id,name,description,project_id as "projectId",adapter_type as "adapterType",capabilities',[org,parse(id,resource),data.name,data.description])).rows);
       await audit(client,org,user,'target.updated',resource);
       return row;
     });
@@ -130,10 +160,93 @@ class PlatformController {
   @Get('modules') async modules(@Req() req: Request) {
     await identity(req);
     const {rows} = await db.query('select id,name from module_definitions order by id');
-    return rows.map(({id,name}): ModuleContractV1 => ({contractVersion:1,id,name,version:null,status:'not-installed',enabled:false,capabilities:[],configurationRequirements:[],authorizedEntryPoints:[]}));
+    return rows.map(({id,name}): ModuleContractV1 => id === 'rag-assessment'
+      ? {contractVersion:1,id,name,version:'0.1.0',status:'available',enabled:true,capabilities:['controlled-local-target','retrieval-evidence','json-export'],configurationRequirements:['OPENROUTER_API_KEY','RAG_ENGINE_TOKEN'],authorizedEntryPoints:['/dashboard/tools/rag-assessment']}
+      : {contractVersion:1,id,name,version:null,status:'not-installed',enabled:false,capabilities:[],configurationRequirements:[],authorizedEntryPoints:[]});
   }
   @Get('organizations/:org/audit') audit(@Req() req: Request,@Param('org') org: string) {
     return tenant(req,org,async client => (await client.query('select id,action,created_at from audit_events where organization_id=$1 order by id desc limit 20',[org])).rows);
+  }
+  @Get('organizations/:org/assessment-capabilities') async assessmentCapabilities(@Req() req: Request,@Param('org') org: string) {
+    await tenant(req,org,async () => undefined);
+    try {
+      const response = await internalEngineRequest('/internal/availability');
+      if (!response.ok) return { available: false, configured: false, message: 'The RAG assessment engine is unavailable.' };
+      const data = await response.json() as Record<string, unknown>;
+      return { available: true, ...data };
+    } catch {
+      return { available: false, configured: false, message: 'Start the RAG assessment engine and configure its service token.' };
+    }
+  }
+  @Get('organizations/:org/assessments') assessments(@Req() req: Request,@Param('org') org: string) {
+    return tenant(req,org,async client => (await client.query(
+      `select id,project_id as "projectId",target_id as "targetId",status,verdict,progress,token_usage as "tokenUsage",error,model,created_at as "createdAt",started_at as "startedAt",completed_at as "completedAt"
+       from rag_assessments where organization_id=$1 order by created_at desc limit 20`,[org],
+    )).rows);
+  }
+  @Post('organizations/:org/assessments') async startAssessment(@Req() req: Request,@Param('org') org: string,@Body() body: unknown) {
+    const input = parse(assessmentInput,body);
+    const result = await tenant(req,org,async (client,user) => {
+      const target = one((await client.query('select project_id,adapter_type from rag_targets where organization_id=$1 and id=$2',[org,input.targetId])).rows);
+      if (target.project_id !== input.projectId) throw new BadRequestException('Choose a project that owns the selected target.');
+      if (target.adapter_type !== 'controlled-local-rag') throw new BadRequestException('This target is inventory metadata only. Create and select the controlled local test target to run this POC.');
+      const runId = randomUUID();
+      const inserted = await client.query(
+        `insert into rag_assessments(id,organization_id,idempotency_key,project_id,target_id,created_by,model,status)
+         values($1,$2,$3,$4,$5,$6,$7,'queued') on conflict(organization_id,idempotency_key) do nothing returning id`,
+        [runId,org,input.idempotencyKey,input.projectId,input.targetId,user,env.OPENROUTER_MODEL],
+      );
+      const run = inserted.rowCount
+        ? one((await client.query('select id,status from rag_assessments where organization_id=$1 and id=$2',[org,runId])).rows)
+        : one((await client.query('select id,status from rag_assessments where organization_id=$1 and idempotency_key=$2',[org,input.idempotencyKey])).rows);
+      if (inserted.rowCount) await audit(client,org,user,'rag_assessment.created',run.id);
+      return { id: run.id as string, status: run.status as string, created: Boolean(inserted.rowCount) };
+    });
+    if (result.status === 'queued') {
+      try {
+        const response = await internalEngineRequest(`/internal/assessments/${result.id}/execute`, { organizationId: org });
+        if (!response.ok && response.status !== 409) throw new Error('Assessment engine rejected the run');
+      } catch {
+        await tenant(req,org,async client => {
+          await client.query(
+            `update rag_assessments set status='execution_error',verdict='execution_error',
+             error=$3::jsonb,completed_at=now() where organization_id=$1 and id=$2 and status='queued'`,
+            [org,result.id,JSON.stringify({ code: 'engine_unavailable', message: 'The RAG assessment engine could not accept this run. Start the engine and try again.' })],
+          );
+        });
+      }
+    }
+    return this.assessmentDetail(req,org,result.id);
+  }
+  @Get('organizations/:org/assessments/:assessment') assessmentDetail(@Req() req: Request,@Param('org') org: string,@Param('assessment') assessment: string) {
+    return tenant(req,org,async client => {
+      const run = one((await client.query(
+        `select id,project_id as "projectId",target_id as "targetId",status,verdict,progress,token_usage as "tokenUsage",error,model,created_at as "createdAt",started_at as "startedAt",completed_at as "completedAt"
+         from rag_assessments where organization_id=$1 and id=$2`,[org,parse(id,assessment)],
+      )).rows);
+      const cases = (await client.query(
+        `select case_key as "caseKey",status,question,payload,response,evidence,model,duration_ms as "durationMs",
+         prompt_tokens as "promptTokens",completion_tokens as "completionTokens",error,created_at as "createdAt",completed_at as "completedAt"
+         from rag_assessment_cases where organization_id=$1 and assessment_id=$2 order by case_key`,[org,run.id],
+      )).rows;
+      return { ...run, cases };
+    });
+  }
+  @Post('organizations/:org/assessments/:assessment/cancel') async cancelAssessment(@Req() req: Request,@Param('org') org: string,@Param('assessment') assessment: string) {
+    const run = await tenant(req,org,async (client,user) => {
+      const idValue = parse(id,assessment);
+      const row = one((await client.query(
+        `update rag_assessments set cancel_requested_at=now() where organization_id=$1 and id=$2 and status in ('queued','running') returning id,status`,[org,idValue],
+      )).rows);
+      await audit(client,org,user,'rag_assessment.cancel_requested',row.id);
+      return row;
+    });
+    try { await internalEngineRequest(`/internal/assessments/${run.id}/cancel`,{ organizationId: org }); } catch { /* The worker polls the persisted cancellation flag. */ }
+    return this.assessmentDetail(req,org,run.id);
+  }
+  @Get('organizations/:org/assessments/:assessment/export') async exportAssessment(@Req() req: Request,@Param('org') org: string,@Param('assessment') assessment: string) {
+    const result = await this.assessmentDetail(req,org,assessment);
+    return { schemaVersion: 1, exportedAt: new Date().toISOString(), assessment: result };
   }
 }
 @Controller('health')

@@ -9,8 +9,11 @@ coverage/
 .data/
 
 .next/
+.next-rag-poc-test/
 next-env.d.ts
 *.tsbuildinfo
+__pycache__/
+*.py[cod]
 *.sqlite*
 *.db*
 playwright-report/
