@@ -8,6 +8,7 @@
     "lint": "pnpm -r lint",
     "migrate": "pnpm --filter @unbounds/api migrate",
     "test": "node --test tests/unit/*.mjs tests/integration/*.mjs",
+    "test:rag": "python -m unittest discover -s apps/rag-engine/tests -v",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

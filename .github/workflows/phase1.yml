@@ -13,6 +13,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python engine tests
+        run: |
+          python -m pip install -r apps/rag-engine/requirements.txt
+          python -m unittest discover -s apps/rag-engine/tests -v
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
