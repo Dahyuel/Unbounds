@@ -22,13 +22,11 @@ test('landing to authenticated workspace and logout', async ({page}) => {
   await page.getByRole('button',{name:'Create organization'}).click();
   await page.getByRole('link',{name:'Tools'}).click();
   await page.getByRole('link',{name:/RAG Security Assessment/}).click();
-  await page.getByRole('link',{name:/Manage projects/}).click();
+  await page.getByRole('link',{name:/Create a project/}).click();
   await page.getByLabel('New project').fill('Browser project');
   await page.getByRole('button',{name:'Add project'}).click();
   await expect(page.getByText('Browser project',{exact:true})).toBeVisible();
-  await page.getByRole('link',{name:'Tools'}).click();
-  await page.getByRole('link',{name:/RAG Security Assessment/}).click();
-  await page.getByRole('link',{name:/Manage targets/}).click();
+  await page.goto(new URL('/dashboard/targets',page.url()).href);
   await page.getByLabel('Target name').fill('Browser target');
   await page.getByRole('button',{name:'Register target'}).click();
   await expect(page.getByText('Browser target',{exact:true})).toBeVisible();
