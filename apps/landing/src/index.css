@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Quicksand", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand-white: #FFFFFF;
+  --color-brand-ice: #F1F6FF;
+  --color-brand-accent: #3978D8;
+  --color-brand-accent-dark: #2560BD;
+  --color-brand-navy: #0B1B48;
+  --color-brand-slate: #4F6080;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: #0B1B48;
+    background-color: #FFFFFF;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.font-editorial-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-sky {
+  min-height: 620px;
+  background: #4c9add;
+}
+
+.hero-sky-wash {
+  background: linear-gradient(180deg, rgba(24, 79, 151, 0.22) 0%, rgba(58, 144, 211, 0.08) 55%, rgba(232, 245, 255, 0.1) 100%);
+}
+
+.hero-cloud-drift {
+  will-change: transform;
+}
+
+@media (max-width: 639px) {
+  .hero-cloud-picture img {
+    mask-image: radial-gradient(ellipse 88% 29% at 50% 31%, transparent 0 66%, #000 100%);
+  }
+}
+
+.hero-device {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+}

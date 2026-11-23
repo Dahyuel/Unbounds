@@ -1,0 +1,6 @@
+{
+  "name": "Unbounds",
+  "description": "Enterprise AI security platform for prompt protection, governance, and RAG security assessment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,48 @@
+name: Phase 1
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  phase1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
+      - run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.(local|production)$)|\.(pem|key|sqlite|db)$'; then
+            exit 1
+          fi
+      - run: pnpm audit --audit-level high
+      - name: Integration stack
+        run: |
+          admin="$(openssl rand -hex 24)"
+          runtime="$(openssl rand -hex 24)"
+          cat > .env <<EOF
+          POSTGRES_PASSWORD=$admin
+          APP_DB_PASSWORD=$runtime
+          DATABASE_URL=postgresql://unbounds_app:$runtime@127.0.0.1:55432/unbounds
+          MIGRATION_DATABASE_URL=postgresql://unbounds_migrator:$admin@127.0.0.1:55432/unbounds
+          BETTER_AUTH_SECRET=$(openssl rand -hex 32)
+          DASHBOARD_URL=http://localhost:3002
+          PLATFORM_API_URL=http://127.0.0.1:3003
+          VITE_DASHBOARD_URL=http://localhost:3002
+          EOF
+          docker compose --env-file .env -f deploy/compose/compose.yaml up -d --wait
+          pnpm migrate
+          pnpm dev > dev.log 2>&1 &
+          for attempt in $(seq 1 40); do
+            if curl -fsS http://localhost:3002/api/auth/ok && curl -fsS http://localhost:3001/ > /dev/null; then break; fi
+            sleep 2
+          done
+          UNBOUNDS_TEST_ORIGIN=http://localhost:3002 pnpm test
+
+          pnpm exec playwright test

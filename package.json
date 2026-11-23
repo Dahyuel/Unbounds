@@ -1,0 +1,17 @@
+{
+  "name": "unbounds",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "migrate": "pnpm --filter @unbounds/api migrate",
+    "test": "node --test tests/unit/*.mjs tests/integration/*.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}
+

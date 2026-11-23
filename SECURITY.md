@@ -1,0 +1,2 @@
+# Security
+Report vulnerabilities privately through GitHub private vulnerability reporting when enabled, or contact the team through your existing private project channel. Share the affected version and impact without credentials or real tenant data. The local Compose profile assumes loopback access. A deployed profile needs HTTPS, restricted network access, database backups, runtime role isolation and a separate migration identity. Keep .env out of source control. Email verification, password recovery and SSO require a future production release.
