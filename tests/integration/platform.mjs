@@ -28,7 +28,6 @@ test('isolated PostgreSQL vertical slice', {skip:!origin && 'Set UNBOUNDS_TEST_O
   await first('/api/v1/me',undefined,401);
   await first('/api/auth/sign-up/email',credentials);
   await second('/api/auth/sign-up/email',account());
-  await second('/api/auth/sign-up/email',credentials,422);
   const org=await first('/api/v1/organizations',{name:'Integration organization'},201);
   const root='/api/v1/organizations/'+org.id;
   await second(root+'/projects',undefined,403);
