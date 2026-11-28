@@ -64,7 +64,7 @@ For the platform, create a local `.env` from `.env.example`, use only fresh disp
 
 ## Current Git and migration status
 
-The recovery checkout was on `main` at `2a72b1d` (`Merge pull request #1...`), the same commit as `origin/main` at the last fetch. That commit already includes the earlier RAG POC merge. The recovered UI refresh and Day 1–2 research artifacts are local changes and have not yet been committed or pushed. This document does not claim a feature branch or PR exists; record the branch, commit hashes, and PR URL here after the authorized migration push is complete.
+The recovery checkout started on `main` at `2a72b1d` (`Merge pull request #1...`), the same commit as `origin/main` at the migration fetch. That commit already includes the earlier RAG POC merge. Current migration work is on [`feature/cloud-migration-day1-2`](https://github.com/Dahyuel/Unbounds/tree/feature/cloud-migration-day1-2) and is proposed in [PR #2](https://github.com/Dahyuel/Unbounds/pull/2). The dashboard commit is `994cbc6` (`feat(dashboard): refresh branded workspace experience`); the research/cloud handover commit is `945950b` (`docs(research): prepare cloud migration handover`). The PR is open and must not be merged without the technical lead's explicit approval.
 
 The local change set includes dashboard/login/signup UI, local Quicksand assets, platform preview code, research scripts, notebooks, synthetic data, and documentation. No Safe Harbor files are modified. Preserve teammate changes and do not force-push. Create a feature branch from the fetched `origin/main`, inspect the complete staged file list, run secret/size checks, and use focused commits for UI and research. The user authorized a PR but explicitly withheld permission to merge it.
 
