@@ -3,45 +3,248 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { api, ApiFailure } from '../lib/api';
-import { Button } from '../components/ui';
+
+function AccountIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
+    </svg>
+  );
+}
+
+function EyeIcon({ visible }: { visible: boolean }) {
+  if (visible) {
+    return (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6 0 9.5 7 9.5 7a17.6 17.6 0 0 1-2.16 3.19" />
+      <path d="M6.61 6.61A17.7 17.7 0 0 0 2.5 12s3.5 7 9.5 7a9.74 9.74 0 0 0 5.39-1.61" />
+      <line x1="3" y1="3" x2="21" y2="21" />
+    </svg>
+  );
+}
+
+function EnterIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+      <polyline points="10 17 15 12 10 7" />
+      <line x1="15" y1="12" x2="3" y2="12" />
+    </svg>
+  );
+}
 
 export function AuthForm({ signup }: { signup: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [showcaseFailed, setShowcaseFailed] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
-    setBusy(true); setError('');
+    setBusy(true);
+    setError('');
     try {
       await api(signup ? 'auth/sign-up/email' : 'auth/sign-in/email', data);
       window.location.replace('/dashboard');
     } catch (failure) {
-      setError(failure instanceof ApiFailure && failure.status === 429
-        ? 'Too many attempts. Please wait a moment and try again.'
-        : signup ? 'We couldn’t create your account. Check your details or try logging in.' : 'We couldn’t log you in. Check your email and password, then try again.');
-    } finally { setBusy(false); }
+      setError(
+        failure instanceof ApiFailure && failure.status === 429
+          ? 'Too many attempts. Please wait a moment and try again.'
+          : signup
+            ? 'We couldn’t create your account. Check your details or try logging in.'
+            : 'We couldn’t log you in. Check your email and password, then try again.',
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
-  return <main className="auth-page">
-    <div className="auth-background" aria-hidden="true" />
-    <div className="auth-shell">
-      <Link href="/" className="auth-brand" aria-label="Unbounds home"><img src="/brand/unbounds-logo-original-color.png" alt="Unbounds" /></Link>
-      <section className="auth-card">
-        <div className="auth-story"><div className="auth-story-content"><p className="eyebrow">ENTERPRISE AI SECURITY</p><h1>Secure AI.<br /><em>Without boundaries.</em></h1><p>One clear workspace for AI security, governance, and your team.</p><span className="auth-story-badge"><span /> Private workspace · Built for your team</span></div><div className="auth-story-glow" /></div>
-        <div className="auth-form-side"><div className="auth-form-heading"><span className="auth-mobile-mark">U</span><p className="eyebrow">{signup ? 'GET STARTED' : 'WELCOME BACK'}</p><h2>{signup ? 'Create your account' : 'Sign in to Unbounds'}</h2><p>{signup ? 'Set up your secure workspace in a few steps.' : 'Continue to your secure workspace.'}</p></div>
-          <form onSubmit={submit} className="auth-form">
-            {signup && <label>Full name<input name="name" autoComplete="name" placeholder="Your name" required maxLength={120} /></label>}
-            <label>Email address<input name="email" type="email" autoComplete="email" placeholder="you@company.com" required /></label>
-            <label>Password<input name="password" type="password" autoComplete={signup ? 'new-password' : 'current-password'} placeholder={signup ? 'At least 12 characters' : 'Enter your password'} minLength={signup ? 12 : undefined} maxLength={128} required /></label>
-            {error && <p role="alert" className="auth-error">{error}</p>}
-            <Button disabled={busy} className="auth-submit">{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign in'}<span aria-hidden="true">→</span></Button>
-          </form>
-          <p className="auth-switch">{signup ? 'Already have an account?' : 'New to Unbounds?'} <Link href={signup ? '/login' : '/signup'}>{signup ? 'Sign in' : 'Create an account'}</Link></p>
-          <p className="auth-legal">Your workspace is protected by secure account authentication.</p>
+  return (
+    <main className="auth-page">
+      <div className="auth-ambient" aria-hidden="true" />
+      <section className="auth-card" aria-label={signup ? 'Create account' : 'Sign in'}>
+        <div className="auth-showcase">
+          <p className="auth-showcase-caption">
+            Enterprise AI security made clear — protect prompts and assess RAG.
+          </p>
+
+          <div className="auth-showcase-hero">
+            <div className="auth-rings" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+            <h1>
+              {signup ? (
+                <>
+                  Protect every
+                  <br />
+                  AI interaction
+                </>
+              ) : (
+                <>
+                  Secure
+                  <br />
+                  your AI
+                </>
+              )}
+            </h1>
+          </div>
+
+          <div className="auth-showcase-media">
+            {!showcaseFailed ? (
+              <img
+                src="/brand/auth-phone-showcase.jpg"
+                alt="Unbounds AI security overview preview on a mobile device"
+                referrerPolicy="no-referrer"
+                onError={() => setShowcaseFailed(true)}
+              />
+            ) : (
+              <div className="auth-showcase-fallback" aria-hidden="true">
+                <div className="auth-fallback-card">
+                  <span>Unbounds Workspace</span>
+                  <strong>AI Security Posture</strong>
+                  <div className="auth-fallback-bars">
+                    <i style={{ height: '42%' }} />
+                    <i style={{ height: '64%' }} />
+                    <i style={{ height: '50%' }} />
+                    <i style={{ height: '84%' }} />
+                    <i style={{ height: '68%' }} />
+                    <i style={{ height: '92%' }} />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="auth-panel">
+          <header className="auth-panel-top">
+            <Link href="/" className="auth-logo-link" aria-label="Unbounds home">
+              <img src="/brand/unbounds-logo-original-color.png" alt="Unbounds" referrerPolicy="no-referrer" />
+            </Link>
+            <Link href={signup ? '/login' : '/signup'} className="auth-top-switch">
+              <AccountIcon />
+              <span>{signup ? 'Sign In' : 'Sign Up'}</span>
+            </Link>
+          </header>
+
+          <div className="auth-form-wrap">
+            <h2>{signup ? 'Sign Up' : 'Sign In'}</h2>
+
+            <form onSubmit={submit} className="auth-form">
+              {signup && (
+                <div className="auth-field">
+                  <label htmlFor="auth-name" className="sr-only">
+                    Full name
+                  </label>
+                  <input
+                    id="auth-name"
+                    name="name"
+                    autoComplete="name"
+                    placeholder="Full name"
+                    required
+                    maxLength={120}
+                  />
+                </div>
+              )}
+
+              <div className="auth-field">
+                <label htmlFor="auth-email" className="sr-only">
+                  Email address
+                </label>
+                <input
+                  id="auth-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="Email address"
+                  required
+                />
+              </div>
+
+              <div className="auth-field auth-password-field">
+                <label htmlFor="auth-password" className="sr-only">
+                  Password
+                </label>
+                <input
+                  id="auth-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={signup ? 'new-password' : 'current-password'}
+                  placeholder={signup ? 'Password (min. 12 characters)' : 'Password'}
+                  minLength={signup ? 12 : undefined}
+                  maxLength={128}
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-eye-toggle"
+                  onClick={() => setShowPassword(value => !value)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                >
+                  <EyeIcon visible={showPassword} />
+                </button>
+              </div>
+
+              {!signup ? (
+                <div className="auth-help-row">
+                  <button
+                    type="button"
+                    className="auth-accent-link"
+                    onClick={() => setShowHelp(value => !value)}
+                    aria-expanded={showHelp}
+                  >
+                    Trouble signing in?
+                  </button>
+                  {showHelp && (
+                    <p className="auth-help-note">
+                      Workspace password resets are managed by your organization owner. New to Unbounds?{' '}
+                      <Link href="/signup">Create an account</Link>.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="auth-password-hint">Use at least 12 characters for your workspace password.</p>
+              )}
+
+              {error && (
+                <p role="alert" className="auth-error">
+                  {error}
+                </p>
+              )}
+
+              <button type="submit" disabled={busy} className="auth-submit-pill">
+                <EnterIcon />
+                <span>{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign In'}</span>
+              </button>
+            </form>
+          </div>
+
+          <footer className="auth-panel-footer">
+            <span>© {new Date().getFullYear()} Unbounds</span>
+            <div className="auth-footer-links">
+              {signup ? (
+                <Link href="/login">Sign in</Link>
+              ) : (
+                <Link href="/signup">Create an account</Link>
+              )}
+            </div>
+          </footer>
         </div>
       </section>
-      <p className="auth-copyright">© {new Date().getFullYear()} Unbounds · Enterprise AI security</p>
-    </div>
-  </main>;
+    </main>
+  );
 }
