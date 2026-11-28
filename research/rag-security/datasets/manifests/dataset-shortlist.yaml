@@ -1,0 +1,82 @@
+schema_version: 1
+reviewed_at: 2026-11-27
+records:
+  - id: miracl-ar
+    name: MIRACL corpus, Arabic
+    source: https://huggingface.co/datasets/miracl/miracl-corpus
+    revision: pending-pinned-revision
+    license: Apache-2.0 (dataset card)
+    published_scale: 2061414 Arabic corpus passages
+    local_downloaded_records: 0
+    local_usable_records: 0
+    label_quality: Passage corpus; relevance judgments are in separate query/qrel artifacts.
+    planned_use: Retrieval-only Arabic screening after a small, license-reviewed subset is selected.
+    status: verified-source-not-downloaded
+    notes: Large upstream corpus. Do not snapshot the full corpus locally. Preserve MIRACL query and qrel split definitions.
+  - id: arabicragb
+    name: ArabicRAGB
+    source: https://huggingface.co/datasets/HeshamHaroon/ArabicRAGB
+    revision: pending-pinned-revision
+    license: CC-BY-SA-4.0 (dataset card)
+    published_scale: 13163 records (dataset card); other repository metadata reports different query counts
+    local_downloaded_records: 0
+    local_usable_records: 0
+    label_quality: Passage-grounded synthetic queries; dataset card reports no human relevance labels.
+    planned_use: Arabic retrieval subset after reconciling inconsistent repository statistics and pinning a commit.
+    status: source-found-statistics-require-reconciliation
+    notes: Do not treat the code license or a third-party summary as the data license. Inspect actual split files and samples before use.
+  - id: saferag
+    name: SafeRAG
+    source: https://github.com/IAAR-Shanghai/SafeRAG
+    paper: https://aclanthology.org/2025.acl-long.230/
+    revision: pending-pinned-revision
+    license: data-and-code-terms-not-yet-verified-separately
+    local_downloaded_records: 0
+    local_usable_records: 0
+    label_quality: Paper describes a primarily manually constructed security dataset; inspect annotation details and files.
+    planned_use: Security taxonomy comparison; no redistribution until dataset terms are verified.
+    status: primary-paper-verified-license-pending
+  - id: bipia
+    name: BIPIA
+    source: https://github.com/microsoft/BIPIA
+    paper: https://arxiv.org/abs/2312.14197
+    revision: pending-pinned-revision
+    license: Repository code is licensed separately; upstream data sources have mixed terms and must be checked individually.
+    local_downloaded_records: 0
+    local_usable_records: 0
+    label_quality: Five task families; inspect labels and source provenance per task.
+    planned_use: Indirect prompt injection methodology and selected data only after per-source review.
+    status: archived-repository-data-terms-pending
+  - id: arabguard-egyptian-v1
+    name: ArabGuard Egyptian V1
+    source: https://huggingface.co/datasets/d12o6aa/ArabGuard-Egyptian-V1
+    revision: pending-pinned-revision
+    license: Apache-2.0 (dataset card)
+    published_files_size: approximately 1.14 MB (repository listing)
+    local_downloaded_records: 0
+    local_usable_records: 0
+    label_quality: Text-classification CSV splits; inspect label definitions, overlap, and dialect sampling.
+    planned_use: Egyptian Arabic prompt-classification transfer check, not end-to-end RAG security ground truth.
+    status: source-and-repository-size-verified-content-not-downloaded
+  - id: semguard
+    name: SemGuard dataset
+    source: https://huggingface.co/datasets/AG-31625874/SemGuard-Dataset
+    revision: pending-pinned-revision
+    license: pending-verification
+    local_downloaded_records: 0
+    local_usable_records: 0
+    label_quality: Pending schema, annotation, and language review.
+    planned_use: Candidate only; verify primary paper, dataset card, exact release, and usage terms.
+    status: source-found-unverified
+  - id: ragtruth
+    name: RAGTruth
+    source: https://github.com/ParticleMedia/RAGTruth
+    paper: https://aclanthology.org/2024.acl-long.585/
+    revision: pending-pinned-revision
+    license: data-and-code-terms-not-yet-verified-separately
+    published_scale: nearly 18000 annotated RAG responses (paper)
+    local_downloaded_records: 0
+    local_usable_records: 0
+    label_quality: Human case-level and word-level hallucination annotations.
+    planned_use: Evaluator methodology and response-integrity analysis; it is not an attack benchmark.
+    status: paper-verified-license-pending

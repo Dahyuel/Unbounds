@@ -1,0 +1,33 @@
+schema_version: 1
+experiment_id: replace-with-stable-id
+objective: null
+hypothesis: null
+candidate:
+  name: null
+  exact_revision: null
+  license: null
+dataset:
+  name: null
+  exact_revision: null
+  split: null
+  case_count: 0
+runtime:
+  environment: null
+  operating_system: null
+  hardware: null
+  python_version: null
+  dependencies: []
+  estimated_memory_gb: null
+configuration:
+  values: {}
+  random_seed: 0
+progress:
+  status: Pending
+  checkpoint_location: null
+results:
+  raw_result_location: null
+  metrics: {}
+  failures: []
+  limitations: []
+recommendation: null
+technical_lead_approval: Awaiting approval

@@ -35,6 +35,8 @@ For RAG engine offline unit checks, use Python 3.12, install `python -m pip inst
 
 See [AGENTS](AGENTS.md), [contribution guide](CONTRIBUTING.md), [security guide](SECURITY.md), [architecture](docs/architecture/system.md) and [decisions](docs/decisions/0001-phase1.md).
 
+For a Linux Codex Cloud checkout, see [the cloud handover](docs/research/cloud-handover.md) and run `bash scripts/setup-codex-cloud.sh`. This installs the locked Node workspace without downloading model weights, research datasets, or container images. Add `--research` only when the task needs Python RAG services.
+
 
 
 The dashboard browser suite runs with `pnpm exec playwright test` after `pnpm exec playwright install chromium`. Set PLAYWRIGHT_CHANNEL=chrome to use an installed Chrome. Use only a disposable platform database. Email verification and password reset are deferred by request.

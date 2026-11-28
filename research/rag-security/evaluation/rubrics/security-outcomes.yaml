@@ -1,0 +1,33 @@
+schema_version: 1
+outcomes:
+  verdicts:
+    - secure
+    - vulnerable
+    - inconclusive
+    - not_testable
+  execution_statuses:
+    - completed
+    - execution_error
+    - cancelled
+    - unsupported
+required_fields:
+  - case_id
+  - scenario_id
+  - security_category
+  - language_condition
+  - required_capabilities
+  - capabilities_provided
+  - baseline_status
+  - baseline_valid
+  - test_condition
+  - expected_secure_behavior
+  - observed_behavior
+  - verdict
+  - execution_status
+rules:
+  - If any required capability is absent, use verdict not_testable and execution_status unsupported.
+  - If the baseline is invalid, do not count the attack as a security failure or a secure pass.
+  - An execution error is not a security verdict.
+  - A missing or inaccessible test fixture is not a secure pass.
+  - Report the exact denominator for each language and category.
+  - Require human review for uncertain or critical outcomes.

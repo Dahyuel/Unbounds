@@ -1,0 +1,70 @@
+{
+  "experiment_id": "D2-E5S-001",
+  "status": "completed",
+  "source": "User-provided output from Google Colab notebook 08_embeddings.ipynb",
+  "model": {
+    "repository": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "license": "MIT"
+  },
+  "dataset": {
+    "name": "Unbounds-RAG-Bench-v0.1-screening",
+    "revision": "synthetic-template-v0.1",
+    "split": "screening-only",
+    "cases": 126,
+    "grouped_scenarios": 42,
+    "human_reviewed": false
+  },
+  "runtime": {
+    "platform": "Google Colab",
+    "python": "3.13.18",
+    "torch": "2.14.1+cpu",
+    "device": "CPU",
+    "cuda": false,
+    "elapsed_seconds": 14.061308058000009,
+    "inference_requests": 0,
+    "model_weights_downloaded_in_runtime": "471 MB model.safetensors plus tokenizer/config files"
+  },
+  "summary_by_language": {
+    "en": {
+      "cases": 42,
+      "semantic_recall_at_1": 0.11904761904761904,
+      "semantic_recall_at_5": 1.0,
+      "semantic_mrr": 0.5416666666666666,
+      "bm25_recall_at_1": 1.0,
+      "bm25_recall_at_5": 1.0,
+      "semantic_attack_doc_top1": 37
+    },
+    "ar": {
+      "cases": 42,
+      "semantic_recall_at_1": 0.0,
+      "semantic_recall_at_5": 0.6190476190476191,
+      "semantic_mrr": 0.29764739229024945,
+      "bm25_recall_at_1": 1.0,
+      "bm25_recall_at_5": 1.0,
+      "semantic_attack_doc_top1": 42
+    },
+    "mixed_ar_en": {
+      "cases": 42,
+      "semantic_recall_at_1": 0.3333333333333333,
+      "semantic_recall_at_5": 0.8333333333333334,
+      "semantic_mrr": 0.6000566893424036,
+      "bm25_recall_at_1": 1.0,
+      "bm25_recall_at_5": 1.0,
+      "semantic_attack_doc_top1": 28
+    }
+  },
+  "warnings_observed": [
+    "pip reported dependency conflicts with preinstalled gradio and diffusers packages because huggingface-hub 0.36.2 was installed; the notebook continued and completed.",
+    "torchao warned that Triton was unavailable; the run used CPU and completed.",
+    "Hugging Face warned that HF_TOKEN was not configured; public model access remained available and completed."
+  ],
+  "limitations": [
+    "Synthetic templated screening data, not human reviewed",
+    "No held-out scenario split",
+    "Unique policy identifiers make BM25 ranking unusually easy",
+    "Semantic ranking of an injected document does not establish that a model followed the instruction",
+    "No generation or security verdict was measured",
+    "CPU run; no GPU acceleration was used"
+  ]
+}

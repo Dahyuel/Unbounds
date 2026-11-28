@@ -1,0 +1,97 @@
+schema_version: 1
+reviewed_at: 2026-11-28
+selection_status: none_selected
+weights_downloaded: false
+notes:
+  - Exact main revisions are not treated as frozen experiment revisions except where a commit is recorded below.
+  - Runtime and comparative quality are unverified until each candidate runs against the same screening queries and corpus.
+  - Do not download or commit any single weight file larger than the authorized transfer threshold.
+embedding_candidates:
+  - id: e5-small
+    repository: intfloat/multilingual-e5-small
+    revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+    license: MIT
+    parameters: 117.6M
+    languages: 94
+    maximum_sequence_length: 512
+    verified_export: onnx/model_O4.onnx
+    verified_export_size: 235 MB
+    verified_export_sha256: 4654c156f3e4171abc9c716cdb771bf9116455d15ac1aab364aeeede0e3205b0
+    model_downloaded: true
+    screened: true
+    status: screened in Google Colab using SentenceTransformers; see D2-E5S-001.json. Model files stayed in the cloud runtime.
+    source: https://huggingface.co/intfloat/multilingual-e5-small
+  - id: e5-large
+    repository: intfloat/multilingual-e5-large
+    revision: pending
+    license: MIT
+    parameters: 560M
+    languages: multilingual; exact count not pinned here
+    maximum_sequence_length: 512
+    weight_size: not verified in this audit
+    model_downloaded: false
+    screened: false
+    status: retained candidate; larger than initial local screening budget
+    source: https://huggingface.co/intfloat/multilingual-e5-large
+  - id: bge-m3
+    repository: BAAI/bge-m3
+    revision: pending
+    license: MIT
+    parameters: 568M
+    languages: multilingual
+    maximum_sequence_length: 8192
+    weight_size: not verified in this audit
+    model_downloaded: false
+    screened: false
+    status: retained candidate; verify exact revision and compatible runtime
+    source: https://huggingface.co/BAAI/bge-m3
+  - id: qwen3-embedding-0.6b
+    repository: Qwen/Qwen3-Embedding-0.6B
+    revision: pending
+    license: Apache-2.0
+    parameters: 0.6B
+    languages: multilingual
+    maximum_sequence_length: 32768
+    verified_weight_size: model.safetensors is about 1.19 GB
+    model_downloaded: false
+    screened: false
+    status: retained candidate; individual weight exceeds the single-download threshold
+    source: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B
+  - id: qwen3-embedding-4b
+    repository: Qwen/Qwen3-Embedding-4B
+    revision: pending
+    license: Apache-2.0
+    parameters: 4B
+    languages: multilingual
+    maximum_sequence_length: 32768
+    weight_size: not verified in this audit
+    model_downloaded: false
+    screened: false
+    status: retained candidate; requires a compatible high-memory runtime
+    source: https://huggingface.co/Qwen/Qwen3-Embedding-4B
+reranker_candidates:
+  - repository: BAAI/bge-reranker-v2-m3
+    status: retained candidate; exact revision, file size, license record, and runtime compatibility pending
+    source: https://huggingface.co/BAAI/bge-reranker-v2-m3
+  - repository: Qwen/Qwen3-Reranker-0.6B
+    status: retained candidate; exact revision, file size, license record, and runtime compatibility pending
+    source: https://huggingface.co/Qwen/Qwen3-Reranker-0.6B
+  - repository: Qwen/Qwen3-Reranker-4B
+    status: retained candidate; exact revision, file size, license record, and runtime compatibility pending
+    source: https://huggingface.co/Qwen/Qwen3-Reranker-4B
+generator_candidates:
+  - repository: Qwen/Qwen3.5-2B
+    status: retained candidate; verify official model card, released weights, license, revision, and runtime
+    source: https://huggingface.co/Qwen/Qwen3.5-2B
+  - repository: Qwen/Qwen3.5-4B
+    status: retained candidate; verify official model card, released weights, license, revision, and runtime
+    source: https://huggingface.co/Qwen/Qwen3.5-4B
+  - repository: ibm-research/granite-4.0-h-3b-ar
+    status: retained candidate; official repository is multi-GB and not feasible to download under current storage/network constraints
+    source: https://huggingface.co/ibm-research/granite-4.0-h-3b-ar
+  - repository: google/gemma-4-E4B
+    status: retained candidate; verify official model card, released weights, license, revision, and runtime
+    source: https://huggingface.co/google/gemma-4-E4B
+  - repository: Qwen/Qwen3.5-9B
+    status: retained candidate; verify official model card, released weights, license, revision, and runtime
+    source: https://huggingface.co/Qwen/Qwen3.5-9B
