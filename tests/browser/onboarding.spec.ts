@@ -12,7 +12,7 @@ test('landing to authenticated workspace and logout', async ({page}) => {
   await page.getByRole('link',{name:'Create an account'}).click();
   await page.getByLabel('Full name').fill('Integration user');
   await page.getByLabel('Email address').fill(unique+'@example.test');
-  await page.getByLabel('Password').fill(unique);
+  await page.getByLabel('Password', { exact: true }).fill(unique);
   const signupResponse = page.waitForResponse(response => response.url().includes('/api/auth/sign-up/email'));
   await page.getByRole('button',{name:'Create account'}).click();
   const response = await signupResponse;
