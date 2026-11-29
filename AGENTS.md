@@ -64,3 +64,8 @@ Behavior works and is reviewable, relevant checks pass, documentation is current
 ## P. Current phase
 Phase 1 is the monorepo, landing migration, dashboard, authentication and shared API. Future phases cover RAG engine development, Safe Harbor integration, MCP decisions, validated deployment profiles and evaluation benchmarking.
 
+## Q. Cloud collaboration workflow
+Use ChatGPT conversations for research, technical education, architecture discussion, planning and decisions. Use Codex Cloud for approved implementation, tests, debugging and repository research. Use separate Codex tasks for independent review, Colab or Kaggle for model experiments, and GitHub as the shared source of truth. Use local Codex when local hardware, offline inference or local application testing is needed. Do not assume cloud GPU access, unrestricted internet, or authenticated browser sessions.
+
+Ahmed is the technical lead. Do not select a final model or change approved architecture without his decision. Keep downloads in cloud runtimes when practical, never commit credentials, and do not merge pull requests without explicit approval. Preserve the 3.5 GB daily project-transfer cap for local network use; request approval before any single local download above 500 MB. Keep Safe Harbor internals and teammate-owned modules within their established boundaries.
+

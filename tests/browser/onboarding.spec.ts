@@ -12,7 +12,7 @@ test('landing to authenticated workspace and logout', async ({page}) => {
   await page.getByRole('link',{name:'Create an account'}).click();
   await page.getByLabel('Full name').fill('Integration user');
   await page.getByLabel('Email address').fill(unique+'@example.test');
-  await page.getByLabel('Password').fill(unique);
+  await page.getByLabel('Password', { exact: true }).fill(unique);
   const signupResponse = page.waitForResponse(response => response.url().includes('/api/auth/sign-up/email'));
   await page.getByRole('button',{name:'Create account'}).click();
   const response = await signupResponse;
@@ -25,10 +25,10 @@ test('landing to authenticated workspace and logout', async ({page}) => {
   await page.getByRole('link',{name:/Create a project/}).click();
   await page.getByLabel('New project').fill('Browser project');
   await page.getByRole('button',{name:'Add project'}).click();
-  await expect(page.getByText('Browser project',{exact:true})).toBeVisible();
+  await expect(page.getByRole('cell',{name:'Browser project'})).toBeVisible();
   await page.goto(new URL('/dashboard/targets',page.url()).href);
   await page.getByLabel('Target name').fill('Browser target');
-  await page.getByRole('button',{name:'Register target'}).click();
+  await page.locator('form').getByRole('button',{name:'Register target'}).click();
   await expect(page.getByText('Browser target',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Log out'}).click();
   await expect(page).toHaveURL(/\/login$/);

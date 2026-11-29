@@ -18,3 +18,8 @@ __pycache__/
 *.db*
 playwright-report/
 test-results/
+
+# Local research environments and notebook state
+**/.venv*/
+**/__pycache__/
+**/.ipynb_checkpoints/

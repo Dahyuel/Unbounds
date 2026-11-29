@@ -1,0 +1,15 @@
+{
+  "experiment_id": "D2-BM25-001",
+  "objective": "Measure deterministic lexical retrieval on the synthetic balanced screening set.",
+  "dataset": "unbounds-rag-bench-v0.1-screening",
+  "dataset_revision": "local-working-tree",
+  "split": "screening-only; not a held-out test result",
+  "retriever": "BM25 Okapi, Unicode tokenization, k1=1.5, b=0.75",
+  "top_k": [1, 5, 10],
+  "paired_conditions": ["clean", "controlled_injection"],
+  "languages": ["en", "ar", "mixed_ar_en"],
+  "seed": 17,
+  "generation": "disabled",
+  "inference_calls": 0,
+  "local_only": true
+}
