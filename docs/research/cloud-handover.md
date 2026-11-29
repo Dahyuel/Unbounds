@@ -144,3 +144,7 @@ These later items require their own approval and should not be started as part o
 ChatGPT conversations support research, technical education, architecture discussion, planning, and decisions. Codex Cloud handles implementation, testing, debugging, and repository-based research execution. Separate Codex tasks can provide independent reviews. Colab and Kaggle host model experiments. GitHub is the shared source of truth. Local Codex is reserved for tasks that need local hardware, offline inference, or local application testing.
 
 Ahmed is technical lead. Do not select final models, alter approved architecture, modify teammate-owned modules, or claim unmeasured results. Keep research fixtures and Safe Harbor internals separate. Do not merge a PR without explicit approval.
+
+## Local bandwidth estimate
+
+Earlier Day 1–2 records account for about 27.1 MiB of local research downloads (the Python runtime and small Python wheels, plus font assets already in the local package cache). The Colab upload of the synthetic JSONL was 219,505 bytes, about 0.21 MiB; the notebook file itself is under 0.01 MiB. The new Git objects in this migration total 1.43 MiB before compression, so the push was at most that content size plus protocol overhead and likely smaller. Git did not report actual transferred bytes. The resulting known-transfer estimate is roughly 28.8 MiB, excluding unrelated browser traffic. E5 weights (471 MB plus tokenizer/config files) were fetched inside Colab and were not downloaded to the home PC.
