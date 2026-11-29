@@ -38,16 +38,12 @@ Useful checks, using dependencies already installed by setup:
 pnpm --filter @unbounds/dashboard lint
 pnpm --filter @unbounds/dashboard build
 pnpm test
-pnpm test:rag
 ```
 
-The full `pnpm test` suite skips database and live-model integration checks unless a disposable stack and explicit environment opt-ins are present. Do not enable paid inference for a routine verification run. `pnpm test:rag` runs the production RAG engine unit tests. The research reference-app tests can be run with:
+The full `pnpm test` suite skips database and live-model integration checks unless a disposable stack and explicit environment opt-ins are present. Do not enable paid inference for a routine verification run. After `--research` setup, run production RAG engine and reference-app unit tests through the isolated Python environment:
 
 ```bash
-research/rag-security/.venv-reference/bin/python -m unittest research.rag-security.reference_app.test_reference_app -v
-```
-
-```bash
+research/rag-security/.venv-reference/bin/python -m unittest discover -s apps/rag-engine/tests -v
 research/rag-security/.venv-reference/bin/python -m unittest discover -s research/rag-security/reference_app -p 'test_*.py' -v
 ```
 

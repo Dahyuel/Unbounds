@@ -52,5 +52,5 @@ Checks:
   pnpm test
 
 RAG unit tests (after --research setup):
-  pnpm test:rag
+  research/rag-security/.venv-reference/bin/python -m unittest discover -s apps/rag-engine/tests -v
 EOF
