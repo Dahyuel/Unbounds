@@ -83,7 +83,7 @@ The local change set includes dashboard/login/signup UI, local Quicksand assets,
 
 All custom cases are synthetic, templated, and awaiting review. Their policy IDs make lexical retrieval unusually easy. E5 ranking an injected document does not prove an LLM followed its text. No answer-level prompt-injection experiment, hybrid retrieval, reranker, public-dataset experiment, model training/fine-tuning, or production integration has been completed. No Kaggle run is recorded.
 
-The user pasted the Colab summary, and its summary fields are recorded in `research/rag-security/experiments/results/D2-E5S-001.json`. The full per-case output JSON is not in the repository. It must be exported from Colab if raw predictions are needed. The E5 model weights were downloaded inside Colab, not into the repo or local PC. The model shortlist reflects that E5 was screened; no final model was selected.
+The user pasted the Colab summary, and its summary fields are recorded in `research/rag-security/experiments/results/D2-E5S-001.json`. The separate 9.41-second export is preserved in the raw results directory. The E5 model weights were downloaded inside Colab, not into the repo or local PC. The model shortlist reflects that E5 was screened; no final model was selected.
 
 The Colab package resolver warned about preinstalled Gradio/Diffusers requirements, torchao warned that Triton was unavailable, and Hugging Face noted that no token was configured. The public model downloaded successfully and the CPU experiment completed. These warnings did not invalidate the run.
 
