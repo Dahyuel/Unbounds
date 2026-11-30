@@ -183,6 +183,31 @@ importers:
         specifier: ~5.9
         version: 5.9.3
 
+  apps/rag-research-dashboard:
+    dependencies:
+      next:
+        specifier: ^16
+        version: 16.4.6(@playwright/test@1.65.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19
+        version: 19.3.1
+      react-dom:
+        specifier: ^19
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.2
+      '@types/react':
+        specifier: ^19
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: ^19
+        version: 19.3.0(@types/react@19.3.0)
+      typescript:
+        specifier: ~5.9
+        version: 5.9.3
+
   packages/shared-contracts:
     dependencies:
       zod:
