@@ -137,3 +137,34 @@ jobs:
           trap cleanup_bundle EXIT
           "${offline[@]}" up --no-build --pull never --wait --wait-timeout 120
           pnpm exec playwright test --config=tests/e2e/playwright.rag.config.ts
+      - name: Test browser model controls with deterministic loopback providers
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          model_pid= api_pid= web_pid=
+          cleanup_model_test() {
+            result=$?
+            if (( result )); then tail -n 30 "$tmp/"*.log || true; fi
+            for pid in "$web_pid" "$api_pid" "$model_pid"; do
+              if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
+            done
+            rm -rf -- "$tmp"
+          }
+          trap cleanup_model_test EXIT
+          python -m uvicorn rag_model_double:app --app-dir tests/e2e/fixtures \
+            --host 127.0.0.1 --port 8315 >"$tmp/model.log" 2>&1 &
+          model_pid=$!
+          export RAG_LAB_MODEL_BASE_URL=http://127.0.0.1:8315
+          export RAG_LAB_ENABLE_EMBEDDINGS=1 RAG_LAB_EMBEDDING_MODEL=fixture-embeddings
+          export RAG_LAB_ENABLE_RERANKING=1 RAG_LAB_RERANKER_MODEL=fixture-reranker
+          export RAG_LAB_ENABLE_GENERATION=1 RAG_LAB_GENERATION_MODEL=fixture-generator
+          RAG_LAB_DB="$tmp/test.sqlite" python -m uvicorn app:app --app-dir research/rag-security/lab/api \
+            --host 127.0.0.1 --port 8015 >"$tmp/api.log" 2>&1 &
+          api_pid=$!
+          RAG_LAB_API_URL=http://127.0.0.1:8015 node apps/rag-research-dashboard/node_modules/next/dist/bin/next \
+            start apps/rag-research-dashboard --hostname 127.0.0.1 --port 3015 >"$tmp/web.log" 2>&1 &
+          web_pid=$!
+          for url in http://127.0.0.1:8315/health http://127.0.0.1:8015/api/v1/health http://127.0.0.1:3015/; do
+            curl --noproxy '*' --max-time 4 -fsS --retry 6 --retry-connrefused "$url" >/dev/null
+          done
+          pnpm exec playwright test --config=tests/e2e/playwright.rag-model.config.ts
