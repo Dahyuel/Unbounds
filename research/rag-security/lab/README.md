@@ -74,6 +74,10 @@ BM25 scores are native and should not be compared across frameworks.
 
 Run the same contract against each environment:
 `python research/rag-security/lab/api/check_native_contract.py <framework>`.
+Add `--loopback-model-double` to exercise native BM25 plus reranking,
+citation generation, dense cutoff, and tenant-isolated history with a
+deterministic local HTTP fixture. This is a transport and contract test,
+not inference. A live GPU result is recorded separately.
 See [cloud-first progress and experiment notes](../../../docs/research/rag-cloud-first-progress.md).
 
 ### Optional chunking, embeddings and production-path storage checks

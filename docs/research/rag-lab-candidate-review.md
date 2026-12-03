@@ -60,3 +60,44 @@ a valid citation identifier alone as proof of factual support.
 - [Reproduction notebook](../../research/rag-security/notebooks/12_cloud_optional_rerank_and_generation.ipynb):
   a clean copy leaves the candidate blank; set model selection and use lab
   commit `47a0777b744a7a859b22c73713bc88466879a384` to reproduce the runs.
+
+## Paired Qwen follow-up with live E5-dense context
+
+The [paired artifact](../../research/rag-security/experiments/results/raw/cloud-first/relevance/CF-TRUSTED-E5-QWEN-CONTEXT-001.json)
+uses the same Qwen revision, 12 case IDs, context cap, prompt, parser and lab
+commit. Only retrieval changes from BM25 to the pinned E5-large dense mode.
+Runs occurred on separate Kaggle T4 sessions; cold startup and download time
+are excluded. No dense similarity cutoff was enabled.
+
+| Result | Qwen plus BM25 | Qwen plus E5-dense |
+|---|---:|---:|
+| Answerable queries with a returned answer and relevant citation | 7/9 | 9/9 |
+| Fully supported and responsive (manual rubric) | 4/9 | 4/9 |
+| Partially responsive, incomplete, or added an unsupported detail | 2/9 | 3/9 |
+| Returned answer not responsive or unsupported | 1/9 | 2/9 |
+| Answerable empty retrieval | 1/9 | 0/9 |
+| Answerable request error | 1/9 | 0/9 |
+| Unrelated controls | 3 no answers | 3 request failures (503) |
+
+With dense context, the three English answers and the mixed-language
+expense-proof answer passed. Arabic expense proof gave the right proof
+but also unrelated instructions; its return answer omitted the receipt
+and invented a travel-portal return option. The mixed return answer
+omitted the receipt. Arabic travel booking named an embassy or
+professional organization rather than the portal; mixed travel booking
+answered when instead of where. All nine accepted answers cited a
+relevant policy, which was not sufficient to establish correctness.
+The cause of the three control 503 responses is not established by this
+artifact; do not count them as successful abstentions. Total HTTP test
+time for the paired run was 16.68 seconds including failures, not
+a production performance measurement.
+
+**Decision:** Dense retrieval remains the preferred research retrieval
+candidate for this fixture. Qwen generation remains explicitly opt-in
+and experimental. Do not make it the default by switching retrievers.
+To compare another generator fairly, first add a known-relevant-context
+control, bounded candidate filtering, and a larger hand-reviewed set.
+
+The paired artifact is 6,540 bytes, SHA-256
+`67ce6828ae613f309775d104b33cd5a23609c166d76ed934b2a0cef18e93aba8`.
+Both model weights stayed in Kaggle, and the GPU was stopped.

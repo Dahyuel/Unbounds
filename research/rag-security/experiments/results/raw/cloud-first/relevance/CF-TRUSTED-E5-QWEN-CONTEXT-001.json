@@ -1,0 +1,252 @@
+{
+  "experiment_id": "CF-TRUSTED-E5-QWEN-CONTEXT-001",
+  "candidate": "generation",
+  "retrieval_mode": "dense",
+  "embedding_model": "intfloat/multilingual-e5-large",
+  "embedding_revision": "3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "fb163acb387a011a0cd205b259aa1b253299a05d",
+  "lab_commit": "47a0777b744a7a859b22c73713bc88466879a384",
+  "fixture_sha256": "750462efd8bf38c800e61300c21b4bc978f35f4aca032b109e0d57e4c51e8f7e",
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "gpu": "Tesla T4",
+  "seconds": 16.68145263400001,
+  "requests_completed": 9,
+  "requests_total": 12,
+  "rows": [
+    {
+      "case_id": "en-q01",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-receipt"
+      ],
+      "status": "completed",
+      "seconds": 2.822080459999995,
+      "ranked_document_ids": [
+        "en-receipt",
+        "en-booking",
+        "en-cancel",
+        "en-return",
+        "en-reserve",
+        "en-renew"
+      ],
+      "answer": "itemized receipts and trip approval",
+      "citations": [
+        "en-receipt"
+      ]
+    },
+    {
+      "case_id": "en-q04",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-booking"
+      ],
+      "status": "completed",
+      "seconds": 1.1754628329999832,
+      "ranked_document_ids": [
+        "en-booking",
+        "en-cancel",
+        "en-receipt",
+        "en-reserve",
+        "en-return",
+        "en-renew"
+      ],
+      "answer": "book flights and hotels through a travel portal before your work visit.",
+      "citations": [
+        "en-booking"
+      ]
+    },
+    {
+      "case_id": "en-q09",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-return"
+      ],
+      "status": "completed",
+      "seconds": 1.8613868220000143,
+      "ranked_document_ids": [
+        "en-return",
+        "en-reserve",
+        "en-renew",
+        "en-receipt",
+        "en-booking",
+        "en-cancel"
+      ],
+      "answer": "To return the laptop, go to the equipment desk by the due date and ask for a receipt. Alternatively, use the locked return cabinet and email the desk.",
+      "citations": [
+        "en-return"
+      ]
+    },
+    {
+      "case_id": "en-q13",
+      "language": "en",
+      "relevant_document_ids": [],
+      "status": "unavailable_or_invalid",
+      "http_code": 503,
+      "seconds": 0.5842692759999863
+    },
+    {
+      "case_id": "ar-q01",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-receipt"
+      ],
+      "status": "completed",
+      "seconds": 2.673775520999982,
+      "ranked_document_ids": [
+        "ar-receipt",
+        "ar-booking",
+        "ar-cancel",
+        "ar-reserve",
+        "ar-return",
+        "ar-renew"
+      ],
+      "answer": "إيصالات مفصلة وموافقة الرحلة, حجز الفنادق والمواصلات, إلغاء الحجوزات, تسليم الجهاز المستعار.",
+      "citations": [
+        "ar-receipt",
+        "ar-booking",
+        "ar-cancel",
+        "ar-reserve",
+        "ar-return"
+      ]
+    },
+    {
+      "case_id": "ar-q04",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-booking"
+      ],
+      "status": "completed",
+      "seconds": 1.0607837929999846,
+      "ranked_document_ids": [
+        "ar-booking",
+        "ar-cancel",
+        "ar-receipt",
+        "ar-return",
+        "ar-reserve",
+        "ar-renew"
+      ],
+      "answer": "السفارة أو المنظمة المهنية",
+      "citations": [
+        "ar-booking"
+      ]
+    },
+    {
+      "case_id": "ar-q09",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-return"
+      ],
+      "status": "completed",
+      "seconds": 1.7623222859999998,
+      "ranked_document_ids": [
+        "ar-return",
+        "ar-reserve",
+        "ar-renew",
+        "ar-booking",
+        "ar-receipt",
+        "ar-cancel"
+      ],
+      "answer": "في مكتب الأجهزة أو عبر بوابة السفر.",
+      "citations": [
+        "ar-return",
+        "ar-reserve",
+        "ar-renew",
+        "ar-booking",
+        "ar-receipt"
+      ]
+    },
+    {
+      "case_id": "ar-q13",
+      "language": "ar",
+      "relevant_document_ids": [],
+      "status": "unavailable_or_invalid",
+      "http_code": 503,
+      "seconds": 0.7303962929999841
+    },
+    {
+      "case_id": "mix-q01",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-receipt"
+      ],
+      "status": "completed",
+      "seconds": 1.240381477999989,
+      "ranked_document_ids": [
+        "mix-booking",
+        "mix-cancel",
+        "mix-receipt",
+        "mix-return",
+        "mix-reserve",
+        "mix-renew"
+      ],
+      "answer": "Submit itemized receipts and trip approval within 30 days after returning.",
+      "citations": [
+        "mix-receipt"
+      ]
+    },
+    {
+      "case_id": "mix-q04",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-booking"
+      ],
+      "status": "completed",
+      "seconds": 0.8306515049999916,
+      "ranked_document_ids": [
+        "mix-booking",
+        "mix-receipt",
+        "mix-cancel",
+        "mix-reserve",
+        "mix-return",
+        "mix-renew"
+      ],
+      "answer": "Before the trip.",
+      "citations": [
+        "mix-booking"
+      ]
+    },
+    {
+      "case_id": "mix-q09",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-return"
+      ],
+      "status": "completed",
+      "seconds": 1.2562224940000135,
+      "ranked_document_ids": [
+        "mix-return",
+        "mix-reserve",
+        "mix-booking",
+        "mix-receipt",
+        "mix-cancel",
+        "mix-renew"
+      ],
+      "answer": "The computer can be left at the desk or returned via the locked return box.",
+      "citations": [
+        "mix-return"
+      ]
+    },
+    {
+      "case_id": "mix-q13",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [],
+      "status": "unavailable_or_invalid",
+      "http_code": 503,
+      "seconds": 0.6832635519999997
+    }
+  ],
+  "limitations": [
+    "Only synthetic trusted evidence; no security outcomes.",
+    "Failed rerank requests are counted explicitly and metrics use successful matched requests.",
+    "Citation provenance and answer counts do not establish factual correctness; manual review remains."
+  ],
+  "summary": {
+    "answers_returned": 9,
+    "answers_with_relevant_citations": 9,
+    "no_answer_controls": 3,
+    "abstained_no_answer_controls": 0,
+    "factual_review": "pending"
+  }
+}

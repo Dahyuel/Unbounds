@@ -182,3 +182,20 @@ The runner reads only the existing normal queries and trusted reference document
   undetermined cause. All three unrelated controls returned no answer.
   The [candidate review](rag-lab-candidate-review.md) records each category,
   raw data and the opt-in-only recommendation. The GPU session was stopped.
+
+
+- [CI 47166156902](https://github.com/Dahyuel/Unbounds/actions/runs/47166156902)
+  passed the real Chromium dashboard controls for embeddings, reranking,
+  citation display, and dense cutoff against deterministic HTTP doubles.
+  It also reverified the model-free online and offline no-pull stacks.
+- Dot Cloud ran the expanded HTTP-double contract for each of Custom Python,
+  LangChain, LlamaIndex and Haystack, including native BM25 with optional
+  stages, dense cutoff and hidden cross-tenant run history. Live model
+  measurements shown above are from the Custom Python lab runtime.
+
+
+- The [paired E5/Qwen run](rag-lab-candidate-review.md#paired-qwen-follow-up-with-live-e5-dense-context)
+  gave Qwen relevant citations on 9/9 answerable cases, up from 7/9 with
+  BM25, but the manual full pass count stayed 4/9. Each unrelated control
+  returned HTTP 503, not a successful abstention. Generation remains
+  opt-in and experimental. The Kaggle GPU was stopped.
