@@ -1,43 +1,73 @@
 from __future__ import annotations
 
 import json
-import os
+import sqlite3
+from contextlib import closing
 from pathlib import Path
-from threading import RLock
 from typing import Any
 
 
 class DocumentStore:
-    """Small JSON development store, partitioned by a configured tenant."""
+    """Disposable lab persistence. Tenant is part of every key and lookup."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path) -> None:
         self.path = path
-        self.lock = RLock()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        if not self.path.exists():
-            self.path.write_text("{}", encoding="utf-8")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(self._connect()) as conn, conn:
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS documents (
+                    tenant TEXT NOT NULL, id TEXT NOT NULL, payload TEXT NOT NULL,
+                    PRIMARY KEY(tenant, id)
+                );
+                CREATE TABLE IF NOT EXISTS experiments (
+                    tenant TEXT NOT NULL, id TEXT NOT NULL,
+                    created_at TEXT NOT NULL, payload TEXT NOT NULL,
+                    PRIMARY KEY(tenant, id)
+                );
+                CREATE INDEX IF NOT EXISTS experiments_history
+                    ON experiments(tenant, created_at DESC, id DESC);
+            """)
 
-    def list(self, tenant_id: str) -> list[dict[str, Any]]:
-        with self.lock:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-            return list(data.get(tenant_id, {}).values())
+    def _connect(self) -> sqlite3.Connection:
+        return sqlite3.connect(self.path, timeout=5)
 
-    def put(self, tenant_id: str, document: dict[str, Any]) -> None:
-        with self.lock:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-            docs = data.setdefault(tenant_id, {})
-            docs[document["document_id"]] = document
-            self.path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    def list(self, tenant: str) -> list[dict[str, Any]]:
+        with closing(self._connect()) as conn:
+            rows = conn.execute(
+                "SELECT payload FROM documents WHERE tenant = ? ORDER BY id", (tenant,)
+            ).fetchall()
+        return [json.loads(row[0]) for row in rows]
 
-    def delete(self, tenant_id: str, document_id: str) -> bool:
-        with self.lock:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-            docs = data.get(tenant_id, {})
-            if document_id not in docs:
-                return False
-            del docs[document_id]
-            self.path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-            return True
+    def put(self, tenant: str, document: dict[str, Any]) -> None:
+        with closing(self._connect()) as conn, conn:
+            conn.execute("""
+                INSERT INTO documents(tenant, id, payload) VALUES (?, ?, ?)
+                ON CONFLICT(tenant, id) DO UPDATE SET payload = excluded.payload
+            """, (tenant, document["document_id"], json.dumps(document, ensure_ascii=False)))
 
+    def delete(self, tenant: str, document_id: str) -> bool:
+        with closing(self._connect()) as conn, conn:
+            cursor = conn.execute("DELETE FROM documents WHERE tenant = ? AND id = ?", (tenant, document_id))
+            return cursor.rowcount == 1
 
-DATA_PATH = Path(os.getenv("RAG_LAB_DATA", "research/rag-security/lab/data/documents.json"))
+    def save_experiment(self, tenant: str, evidence: dict[str, Any]) -> None:
+        with closing(self._connect()) as conn, conn:
+            conn.execute(
+                "INSERT INTO experiments(tenant, id, created_at, payload) VALUES (?, ?, ?, ?)",
+                (tenant, evidence["id"], evidence["created_at"], json.dumps(evidence, ensure_ascii=False)),
+            )
+
+    def history(self, tenant: str, limit: int) -> list[dict[str, Any]]:
+        with closing(self._connect()) as conn:
+            rows = conn.execute("""
+                SELECT payload FROM experiments WHERE tenant = ?
+                ORDER BY created_at DESC, id DESC LIMIT ?
+            """, (tenant, limit)).fetchall()
+        return [json.loads(row[0]) for row in rows]
+
+    def experiment(self, tenant: str, run_id: str) -> dict[str, Any] | None:
+        with closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT payload FROM experiments WHERE tenant = ? AND id = ?", (tenant, run_id)
+            ).fetchone()
+        return json.loads(row[0]) if row else None

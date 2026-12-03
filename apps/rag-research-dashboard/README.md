@@ -6,4 +6,6 @@ This dashboard is a separate Next.js app for the controlled RAG research lab. It
 
 From the repository root, start it with `pnpm --filter @unbounds/rag-research-dashboard dev` and open `http://localhost:3004`.
 
-The page currently presents the synthetic screening dataset and the supported BM25 baseline. The experiment form is a preview and does not submit runs because the shared research API is not connected yet. LangChain, LlamaIndex, Haystack, dense retrieval, hybrid retrieval, generation, and the three security profiles are marked unavailable until their services are implemented and tested.
+The dashboard connects to the research API through a same-origin, path-allowlisted Next.js proxy. Set `RAG_LAB_API_URL` in the server environment if the API is not at `http://127.0.0.1:8010`. The browser user enters the workspace bearer token for each page session; it is kept in React memory only, not local storage or cookies. The proxy only forwards the documented research endpoints, uses a 10-second timeout, and disables caching.
+
+Use **Add 3 synthetic examples** to insert the dashboard's small fictional documents into the connected tenant. Submit a query to create a BM25 experiment and inspect its saved history, ranked sources, citation IDs, trace counts, and evidence hash. The results are retrieval-only: no generated answer or security verdict is produced. Frameworks are listed as available only when the API reports them available. This does not replace the reference RAG app or the production assessment engine.
