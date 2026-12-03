@@ -1,0 +1,58 @@
+{
+  "experiment_id": "CF-TRUSTED-LIVE-GENERATION-SMOKE-001",
+  "repo_commit": "853bbbd5e3855b4aa3409c992e0247d5196ca742",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "fb163acb387a011a0cd205b259aa1b253299a05d",
+  "gpu": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "api": {
+    "custom-python": {
+      "status": "passed",
+      "stage": "native_bm25_with_live_generation",
+      "citations": [
+        "en-receipt"
+      ],
+      "answer": "itemized receipts and trip approval",
+      "other_tenant_http": 404,
+      "seconds": 2.7785829149999586
+    },
+    "langchain": {
+      "status": "passed",
+      "stage": "native_bm25_with_live_generation",
+      "citations": [
+        "en-receipt"
+      ],
+      "answer": "itemized receipts and trip approval",
+      "other_tenant_http": 404,
+      "seconds": 1.8946934319999968
+    },
+    "llamaindex": {
+      "status": "passed",
+      "stage": "native_bm25_with_live_generation",
+      "citations": [
+        "en-receipt"
+      ],
+      "answer": "itemized receipts and trip approval",
+      "other_tenant_http": 404,
+      "seconds": 2.4205167910000114
+    },
+    "haystack": {
+      "status": "passed",
+      "stage": "native_bm25_with_live_generation",
+      "citations": [
+        "en-receipt"
+      ],
+      "answer": "itemized receipts and trip approval",
+      "other_tenant_http": 404,
+      "seconds": 1.7696894309999607
+    }
+  },
+  "browser": {
+    "status": "failed",
+    "stage": "browser-smoke",
+    "reason": "command_failed",
+    "exit_code": 1,
+    "failure_stage": "chromium_launch"
+  },
+  "live_provider_calls": 4
+}

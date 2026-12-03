@@ -50,3 +50,14 @@ Before each workload: approved model ID/revision/license, notebook checksum, run
 - [Hugging Face model card](https://huggingface.co/intfloat/multilingual-e5-large)
 - [Hugging Face pinned model files](https://huggingface.co/intfloat/multilingual-e5-large/tree/3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3)
 - [Hugging Face model API](https://huggingface.co/api/models/intfloat/multilingual-e5-large)
+
+## Live integration smoke completed
+
+On an included-quota Kaggle T4, Qwen generated the same source-linked
+answer through all four native BM25 APIs. Headless Chromium also passed
+the production-built dashboard flow on Custom Python after installing
+the runtime Chromium system libraries. The pinned
+[reproduction notebook](../../research/rag-security/notebooks/15_cloud_live_generation_smoke.ipynb)
+has an opt-in for those system packages in a disposable hosted runtime.
+See the [acceptance evidence and remaining limitations](rag-lab-release-handoff.md#live-inference-acceptance-smoke).
+This single-query check does not change the generator's opt-in status.

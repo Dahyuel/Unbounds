@@ -30,7 +30,7 @@ certify any model or framework as secure.
 
 | Area | What to rely on |
 |---|---|
-| Browser workflow and model controls | [Cloud CI](https://github.com/Dahyuel/Unbounds/actions/runs/47167506034) passed model-free Compose and no-pull replay, and Chromium verified model controls and abstention against local deterministic model doubles. |
+| Browser workflow and model controls | [Cloud CI](https://github.com/Dahyuel/Unbounds/actions/runs/47174603755) passed model-free Compose and no-pull replay, and Chromium verified model controls and abstention against local deterministic model doubles. |
 | Four native BM25 APIs | [Shared contract and startup commands](../../research/rag-security/lab/README.md). Each native engine has its own adapter and dependencies. |
 | Tenant and document isolation | Disposable PostgreSQL restricted-role checks and the API's reader grants. Research roles are not production IAM. |
 | Live E5-large embeddings | [Kaggle artifact](../../research/rag-security/experiments/results/raw/cloud-first/relevance/CF-TRUSTED-E5L-PARAPHRASE-API-001.json): live local API requests, actual T4 inference, and evidence isolation. Browser integration and GPU inference were verified separately. |
@@ -51,3 +51,49 @@ The single-evidence Qwen control improved fully supported answers from
 4/9 to 6/9, but still missed three questions and rejected one of three
 unrelated controls. Generation remains experimental and disabled by
 default. See the [manual review](rag-lab-candidate-review.md#single-evidence-generator-control-on-kaggle-t4).
+
+## Live inference acceptance smoke
+
+The [reproduction notebook](../../research/rag-security/notebooks/15_cloud_live_generation_smoke.ipynb)
+used the actual lab source at `853bbbd` and Qwen2.5-1.5B on a Kaggle T4.
+The four independently installed services each ran native BM25 over the
+same synthetic policy, obtained a real cited answer via loopback, saved
+the run, retrieved it under the original tenant, and returned 404 to a
+second tenant. The [native API receipt](../../research/rag-security/experiments/results/raw/cloud-first/relevance/CF-TRUSTED-LIVE-GENERATION-SMOKE-001.json)
+preserves the first browser launch failure: Chromium lacked
+`libatk-1.0.so.0`. Linux browser binaries had installed; the system
+libraries had not.
+
+After installing Playwright's standard Chromium system dependencies in
+the disposable runtime and matching the dashboard's actual Connect
+button label, [the real Chromium follow-up](../../research/rag-security/experiments/results/raw/cloud-first/relevance/CF-TRUSTED-LIVE-GENERATION-BROWSER-001.json)
+passed. Chromium connected to the production-built research UI, started
+a new saved experiment using the Custom Python service, and displayed
+both requested facts and citation `en-receipt`. The run verified a
+separate real GPU generation call for the browser action. Both receipts
+are from the same Kaggle session; it was stopped after downloading only
+the JSON outputs.
+
+| Receipt | SHA-256 |
+|---|---|
+| Four APIs; initial Chromium failure | `9edd905b8b7e3c7a47479a42039e96c4fa9ba9abbdfac08e4c9c7cbc15e6ce1d` |
+| Passing Chromium and Custom follow-up | `0a8c8f4c4754776c336cfa6160152d22c4d33f6edbbd9c0554802bea53511583` |
+
+## Before expanding beyond the demo
+
+- Keep model-free BM25 as the deployment default. Generated answer
+  quality and abstention need a larger labeled holdout, particularly
+  Arabic and mixed-language questions, before enabling generation by
+  default. Do not reuse the nine questions as a tuning and release set.
+- This browser smoke verifies one synthetic Qwen path with Custom
+  Python; the other three services were tested through HTTP, not
+  individually through Chromium. Dense and reranking browser controls
+  remain verified with doubles; their real models were measured
+  separately through Custom Python.
+- The Linux model-free stack passed Compose and no-pull replay in CI.
+  Physical air-gap installation, Windows, and local GPU benchmarks were
+  not exercised. Colab notebooks are portable; free GPU allocation
+  failed on the attempted Colab session.
+- Keep release review on this dedicated branch; no pull requests were
+  merged. The production RAG assessment engine and Safe Harbor were not
+  changed. Research credentials are not production IAM.
