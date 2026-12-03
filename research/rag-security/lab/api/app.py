@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
 import hmac
 import json
 import os
 import re
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -14,7 +17,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from contract import (
-    VERSION, DocumentId, DocumentInput, DocumentResult, DocumentsResponse,
+    VERSION, DocumentHistoryResponse, DocumentId, DocumentInput, DocumentResult, DocumentsResponse,
+    FileInput, Framework,
     Experiment, ExperimentInput, ExperimentResponse, HistoryResponse, QueryInput,
     QueryResult, RetrievalTrace,
 )
@@ -35,9 +39,60 @@ def configured_credentials() -> dict[str, str]:
     return credentials
 
 
-def create_app(path: Path, credentials: dict[str, str]) -> FastAPI:
+Ranker = Callable[[str, list[dict]], list[dict]]
+FRAMEWORKS = ("custom-python", "langchain", "llamaindex", "haystack")
+
+
+class RequestSizeLimit:
+    """Apply an actual byte limit even when a caller omits Content-Length."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] not in ("POST", "PUT"):
+            return await self.app(scope, receive, send)
+        max_bytes = 1_500_000 if scope["path"] == "/api/v1/documents/import" else 384 * 1024
+        chunks = []
+        length = 0
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            body = message.get("body", b"")
+            length += len(body)
+            if length > max_bytes:
+                return await JSONResponse(status_code=413, content={"detail": "Request body too large."})(
+                    scope, receive, send
+                )
+            chunks.append(body)
+            if not message.get("more_body"):
+                break
+        data = b"".join(chunks)
+        delivered = False
+
+        async def bounded_receive():
+            nonlocal delivered
+            if delivered:
+                return await receive()
+            delivered = True
+            return {"type": "http.request", "body": data, "more_body": False}
+
+        return await self.app(scope, bounded_receive, send)
+
+
+
+def custom_ranker(query: str, documents: list[dict]) -> list[dict]:
+    return [row for row in bm25(query, documents) if row["score"] > 0]
+
+
+def create_app(
+    path: Path, credentials: dict[str, str], *,
+    framework: Framework = "custom-python", ranker: Ranker = custom_ranker,
+) -> FastAPI:
     store = DocumentStore(path)
     lab = FastAPI(title="Unbounds RAG Research Lab API", version="1.0.0")
+    lab.add_middleware(RequestSizeLimit)
     tenant_tokens = tuple((key, value.encode("ascii")) for key, value in credentials.items())
 
     @lab.exception_handler(RequestValidationError)
@@ -61,24 +116,23 @@ def create_app(path: Path, credentials: dict[str, str]) -> FastAPI:
 
     def retrieve(body: QueryInput, tenant: str) -> QueryResult:
         documents = store.list(tenant)
-        ranked = [row for row in bm25(body.query, documents) if row["score"] > 0]
+        ranked = ranker(body.query, documents)
         return QueryResult(
-            mode=body.mode,
+            framework=framework, mode=body.mode,
             results=[DocumentResult(**row, rank=index) for index, row in enumerate(ranked[:body.top_k], start=1)],
             trace=RetrievalTrace(documents_considered=len(documents), matched_documents=len(ranked)),
         )
 
     @lab.get("/api/v1/health")
     def health():
-        return {"ok": True, "contract_version": VERSION, "service": "rag-research-lab"}
+        return {"ok": True, "contract_version": VERSION, "service": "rag-research-lab", "framework": framework}
 
     @lab.get("/api/v1/frameworks")
     def frameworks(_: str = Depends(require_lab_access)):
         return {"contract_version": VERSION, "frameworks": [
-            {"id": "custom-python", "available": True, "retrieval": ["bm25"]},
-            {"id": "reference-target", "available": False, "entrypoint": "reference_app (standalone baseline)"},
-            *({"id": name, "available": False} for name in ("langchain", "llamaindex", "haystack")),
-        ]}
+            {"id": name, "available": name == framework, "retrieval": ["bm25"] if name == framework else []}
+            for name in FRAMEWORKS
+        ] + [{"id": "reference-target", "available": False, "entrypoint": "reference_app (standalone baseline)"}]}
 
     @lab.get("/api/v1/documents", response_model=DocumentsResponse)
     def list_documents(tenant: str = Depends(require_lab_access)):
@@ -88,8 +142,34 @@ def create_app(path: Path, credentials: dict[str, str]) -> FastAPI:
     def put_document(document_id: DocumentId, body: DocumentInput, tenant: str = Depends(require_lab_access)):
         if document_id != body.document_id:
             raise HTTPException(400, "Document ID in the path and body must match.")
-        store.put(tenant, body.model_dump())
-        return {"document_id": document_id, "status": "stored"}
+        version = store.put(tenant, body.model_dump())
+        return {"document_id": document_id, "status": "stored", "version": version}
+
+    @lab.post("/api/v1/documents/import", status_code=201)
+    def import_document(body: FileInput, tenant: str = Depends(require_lab_access)):
+        from ingestion import IngestionError, extract_text_isolated
+
+        try:
+            raw = base64.b64decode(body.content_base64, validate=True)
+            content = extract_text_isolated(body.filename, raw)
+        except binascii.Error:
+            raise HTTPException(422, "Invalid base64 encoding.") from None
+        except IngestionError:
+            raise HTTPException(422, "File rejected. Check the supported type and limits.") from None
+        doc = DocumentInput(document_id=body.document_id, title=body.title, content=content,
+                            language=body.language, source=f"file:{Path(body.filename).suffix.lower()}")
+        version = store.put(tenant, doc.model_dump())
+        return {"document_id": doc.document_id, "status": "stored", "version": version}
+
+    @lab.get("/api/v1/documents/{document_id}/versions", response_model=DocumentHistoryResponse)
+    def document_versions(
+        document_id: DocumentId, limit: int = Query(20, ge=1, le=100),
+        tenant: str = Depends(require_lab_access),
+    ):
+        versions = store.versions(tenant, document_id, limit)
+        if not versions:
+            raise HTTPException(404, "Document not found.")
+        return DocumentHistoryResponse(versions=versions)
 
     @lab.delete("/api/v1/documents/{document_id}")
     def delete_document(document_id: DocumentId, tenant: str = Depends(require_lab_access)):
@@ -103,10 +183,12 @@ def create_app(path: Path, credentials: dict[str, str]) -> FastAPI:
 
     @lab.post("/api/v1/experiments", response_model=ExperimentResponse, status_code=201)
     def save_experiment(body: ExperimentInput, tenant: str = Depends(require_lab_access)):
+        if body.framework is not None and body.framework != framework:
+            raise HTTPException(422, "That framework is not running in this workspace.")
         payload = {
             "id": uuid4().hex,
             "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-            "request": body.model_dump(mode="json"),
+            "request": {**body.model_dump(mode="json"), "framework": framework},
             "output": retrieve(body, tenant).model_dump(mode="json"),
         }
         digest = hashlib.sha256(
@@ -129,8 +211,9 @@ def create_app(path: Path, credentials: dict[str, str]) -> FastAPI:
     return lab
 
 
-def build_from_env() -> FastAPI:
-    return create_app(Path(os.getenv("RAG_LAB_DB", ".data/rag-lab.sqlite3")), configured_credentials())
+def build_from_env(*, framework: Framework = "custom-python", ranker: Ranker = custom_ranker) -> FastAPI:
+    return create_app(Path(os.getenv("RAG_LAB_DB", ".data/rag-lab.sqlite3")), configured_credentials(),
+                      framework=framework, ranker=ranker)
 
 
 app = build_from_env()

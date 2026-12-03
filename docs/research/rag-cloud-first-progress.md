@@ -1,15 +1,15 @@
 # RAG lab cloud-first progress
 
-Baseline: `feature/rag-research-lab` at `9b9d343d1b315e4a80bc7fba47d5ed11fa4125c9`. Work lands on `feature/rag-lab-cloud-first`; do not rewrite the source branch or merge PR #2. No later local changes were present on the source branch when checked; private desktop work was not inspected. Preserve the reference app, the 126-case dataset, and the distinct E5 summary and raw export. See the [migration handover](../handover/laptop-to-desktop-migration.md).
+Baseline: `feature/rag-research-lab` at `9b9d343d1b315e4a80bc7fba47d5ed11fa4125c9`. Milestone 1 was pushed as `bb273fb` on `feature/rag-lab-cloud-first`; do not rewrite the source branch or merge PR #2. No later local changes were present on the source branch when checked; private desktop work was not inspected. Preserve the reference app, the 126-case dataset, and the distinct E5 summary and raw export. See the [migration handover](../handover/laptop-to-desktop-migration.md).
 
 | Milestone | State | Environment and evidence |
 |---|---|---|
 | 1. Model-free vertical slice | Verified | Dot Cloud, Python 3.12 / Node 26. SQLite-backed Custom Python API, bearer-to-tenant binding, inline synthetic document upsert, BM25/document references/traces, saved runs with digest, and branded dashboard. |
-| 2. Full custom functionality | Not started | Next: bounded, local-only file ingestion; metadata/version/chunking; document permissions and supporting tests, then model interfaces. |
-| 3. Native framework implementations | Not started | Existing Haystack scaffold retained; verify and pin native APIs on Python 3.12 before enabling services. |
-| 4. Shared infrastructure | Not started | SQLite is development-only. Use a verified Docker-capable runner for PostgreSQL and Compose. |
+| 2. Full custom functionality | In progress | Bounded local-only file import, tenant-scoped revisions, and JSON export verified in Dot Cloud. Chunking, metadata/permissions and model interfaces remain. |
+| 3. Native framework implementations | Model-free portion verified | Four distinct BM25 implementations pass the shared API contract. Controlled embedding/generation comparison remains. |
+| 4. Shared infrastructure | In progress | SQLite is development-only. A branch-scoped CI workflow is configured to run disposable Docker/PostgreSQL readiness; app PostgreSQL and Compose integration remain. |
 | 5. Research security settings | Not started | Existing tenant separation is a development control, not production platform integration or a measured security outcome. |
-| 6. Complete dashboard and browser tests | In progress | First slice is functional over HTTP. Browser interaction, comparison, file upload and additional controls remain. |
+| 6. Complete dashboard and browser tests | In progress | First slice is functional over HTTP. File upload, version lookup and JSON export are connected. Full browser run, comparison and model controls remain. |
 | 7. Notebook and model experiments | Not started | Earlier Colab CPU smoke verified runtime access, not GPU allocation or model performance. Kaggle accelerator access unverified. Do not repeat E5 for infrastructure checking. |
 
 ## Milestone 1 evidence
@@ -22,3 +22,14 @@ Baseline: `feature/rag-research-lab` at `9b9d343d1b315e4a80bc7fba47d5ed11fa4125c
 - Browser-mode tests, PostgreSQL/RLS, Docker and full framework parity are not established by these checks. No new scientific performance metrics were produced.
 
 Use the [lab startup guide](../../research/rag-security/lab/README.md) and [HTTP test guide](rag-cloud-smoke.md) to recreate the verified slice.
+
+## Second checkpoint: document lifecycle and native retrieval
+
+- Dot Cloud verified **17 API and parser tests**, **13 native-adapter tests** (5 LangChain, 6 LlamaIndex, 2 Haystack), and a shared contract executed against all four actual service implementations. The dashboard build, type check, and nine HTTP transport assertions passed again.
+- Haystack initially failed to initialize because its optional telemetry tried to write to the read-only home directory. Disabling that telemetry before native import resolved it; native and shared-contract tests then passed.
+- GitHub Actions is scoped to this branch and configured for verified public-repository standard Linux runner pricing. Workflow execution and its browser/database assertions are not verified by the Dot Cloud tests. PostgreSQL is a runner readiness probe, not the application storage backend.
+- File import remains restricted to synthetic research records. It adds text extraction, per-tenant revisions and bounded PDF/DOCX worker processes, not OCR, arbitrary file processing or production document permissions.
+
+### Preliminary CPU screen: CF-TRUSTED-BM25-001
+
+The runner reads only the existing normal queries and trusted reference documents, and groups the corpus by tenant and language. It never runs the synthetic attack queries, uses no untrusted test documents, and calls no models. Each engine returned the relevant reference first for all **42 English, 42 Arabic and 42 mixed-language** cases: Recall@1/5/10, MRR@10 and nDCG@10 were 1.0 for every engine and language group. Existing unique lexical policy identifiers make this an easy fixture. It cannot distinguish model quality or security and does not replace the earlier E5 and BM25 screens. Raw ranks and reproduction metadata: [cloud-first results](../../research/rag-security/experiments/results/raw/cloud-first/). Commands: run `screen_native_retrieval.py <framework> --output <file>` from each pinned Python 3.12 environment.

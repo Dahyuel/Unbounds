@@ -1,7 +1,21 @@
-# Haystack research service
+# Native Haystack BM25 service
 
-This service uses Haystack's native `InMemoryDocumentStore` and `InMemoryBM25Retriever` as a framework-native retrieval path. It accepts only synthetic documents supplied to the process and keeps them in memory. It has no model provider or external network connector.
+Haystack AI 2.29.0 (Apache-2.0, Python >=3.10) uses its native
+`InMemoryDocumentStore` and `InMemoryBM25Retriever`. No models, embeddings,
+generation or external services are started. Each call indexes only the snapshot
+the lab API already authorized for that tenant. An overlap check discards unrelated
+results without changing the native score. Scores are not comparable across
+frameworks. The previous hardcoded demonstration tenant header is not used.
 
-The project pins `haystack-ai` 2.29.0, a Python package distributed under Apache-2.0. Confirmed upstream APIs are documented at https://docs.haystack.deepset.ai/docs/inmemorybm25retriever and https://docs.haystack.deepset.ai/docs/inmemorydocumentstore. Version and Python 3.12 installation must be checked in the cloud runtime before claiming the service is runnable.
+```bash
+python3.12 -m venv .data/rag-haystack-venv
+source .data/rag-haystack-venv/bin/activate
+pip install -r research/rag-security/lab/api/requirements.txt \
+  -r research/rag-security/lab/services/haystack/requirements.txt
+# Configure RAG_LAB_TENANT and RAG_LAB_TOKEN as in the lab README.
+PYTHONPATH=research/rag-security/lab/api python -m uvicorn service:app \
+  --app-dir research/rag-security/lab/services/haystack --host 127.0.0.1 --port 8010
+```
 
-Install this service's requirements in its own Python 3.12 environment, then run `uvicorn service:app --host 127.0.0.1 --port 8113` from this directory. Tenant filtering is applied in the framework retriever using document metadata filters. This local scaffold uses fixed synthetic tenant headers for development and must not be used as production authentication.
+[Package metadata](https://pypi.org/project/haystack-ai/2.29.0/) ·
+[Native retriever](https://docs.haystack.deepset.ai/docs/inmemorybm25retriever).

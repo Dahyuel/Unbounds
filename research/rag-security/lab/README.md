@@ -48,3 +48,28 @@ LAB_PYTHON="$PWD/.data/rag-lab-venv/bin/python" bash scripts/check-rag-research-
 ```
 
 The smoke wrapper starts both apps and its client in one execution session, with throwaway credentials and a temporary database. It checks HTTP transport through the dashboard, not full browser automation. See the [HTTP smoke guide](../../../docs/research/rag-cloud-smoke.md) for manual invocation.
+
+## File import, revisions and native services
+
+Install the optional document parsers with
+`python -m pip install -r research/rag-security/lab/api/requirements-ingestion.txt`.
+The dashboard can import synthetic TXT, Markdown, CSV, DOCX and text PDF fixtures.
+The import limit is 1 MiB, with type-specific row/page/archive checks and a
+50,000-character extraction cap. PDF and DOCX parsing runs in a separate process
+with an 8-second wall limit and Linux process limits. It does not OCR or execute
+document content. Only use synthetic fixtures; the app is not a hosted upload
+gateway. Imported and inline documents share tenant scoping and are versioned.
+Deletion removes a document from active retrieval, not historical revisions or
+previously saved evidence. The dashboard can export the selected evidence as JSON.
+
+Run one framework at a time, with its own Python 3.12 environment and
+`RAG_LAB_DB` path. Use the shared API requirements along with the individual
+[LangChain](services/langchain/README.md),
+[LlamaIndex](services/llamaindex/README.md) or [Haystack](services/haystack/README.md)
+requirements. Point the dashboard's server-only `RAG_LAB_API_URL` at that running
+service and reconnect. The shared API exposes only the actually loaded framework;
+BM25 scores are native and should not be compared across frameworks.
+
+Run the same contract against each environment:
+`python research/rag-security/lab/api/check_native_contract.py <framework>`.
+See [cloud-first progress and experiment notes](../../../docs/research/rag-cloud-first-progress.md).

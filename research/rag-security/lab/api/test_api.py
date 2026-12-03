@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import tempfile
@@ -88,6 +89,41 @@ class LabApiTests(unittest.TestCase):
         result = self.client.post("/api/v1/query", headers={**self.b, "X-Lab-Tenant": "tenant-a"}, json={"query": "alphazeta"})
         self.assertEqual(result.json()["results"], [])
         self.assertEqual(result.json()["trace"]["documents_considered"], 1)
+
+    def test_document_versions_isolated_and_stable_after_upsert(self):
+        self.assertEqual(self.put(content="Original").json()["version"], 1)
+        self.assertEqual(self.put(content="Original").json()["version"], 1)
+        self.assertEqual(self.put(content="Revised").json()["version"], 2)
+        url = "/api/v1/documents/policy-1/versions"
+        response = self.client.get(url, headers=self.a)
+        self.assertEqual([v["version"] for v in response.json()["versions"]], [2, 1])
+        self.assertEqual([v["document"]["content"] for v in response.json()["versions"]], ["Revised", "Original"])
+        self.assertEqual(self.client.get(url, headers=self.b).status_code, 404)
+        self.assertEqual(self.client.delete("/api/v1/documents/policy-1", headers=self.a).status_code, 200)
+        self.assertEqual(self.put(content="New after deletion").json()["version"], 3)
+
+    def test_framework_selection_is_bound_to_running_service(self):
+        t = TestClient(create_app(self.path, self.credentials, framework="langchain", ranker=lambda *_: []))
+        fw = t.get("/api/v1/frameworks", headers=self.a).json()["frameworks"]
+        self.assertEqual([row["id"] for row in fw if row["available"]], ["langchain"])
+        url = "/api/v1/experiments"
+        self.assertEqual(t.post(url, headers=self.a, json={"query": "demo", "framework": "haystack"}).status_code, 422)
+        result = t.post(url, headers=self.a, json={"query": "demo"})
+        self.assertEqual(result.status_code, 201)
+        self.assertEqual(result.json()["experiment"]["request"]["framework"], "langchain")
+        self.assertEqual(result.json()["experiment"]["output"]["framework"], "langchain")
+
+    def test_inline_file_ingestion_uses_same_tenant_store(self):
+        body = {"document_id": "file-1", "filename": "test.txt", "title": "Synthetic marker",
+                "content_base64": base64.b64encode(b"Unbounds document fixture").decode()}
+        url = "/api/v1/documents/import"
+        self.assertEqual(self.client.post(url, json=body).status_code, 401)
+        response = self.client.post(url, headers=self.a, json=body)
+        self.assertEqual(response.status_code, 201)
+        docs = self.client.get("/api/v1/documents", headers=self.a).json()["documents"]
+        self.assertEqual((docs[0]["source"], docs[0]["content"]), ("file:.txt", "Unbounds document fixture"))
+        self.assertEqual(self.client.get("/api/v1/documents", headers=self.b).json()["documents"], [])
+        self.assertEqual(self.client.post(url, headers=self.a, json={**body, "filename": "test.exe"}).status_code, 422)
 
     def test_saved_experiment_digest_isolation_and_restart(self):
         self.put()

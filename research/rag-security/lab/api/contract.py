@@ -9,6 +9,7 @@ from typing import Annotated
 VERSION = "1.0"
 DocumentId = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$")]
 Language = Literal["en", "ar", "mixed_ar_en"]
+Framework = Literal["custom-python", "langchain", "llamaindex", "haystack"]
 
 
 class Input(BaseModel):
@@ -23,6 +24,15 @@ class DocumentInput(Input):
     language: Language = "en"
 
 
+class FileInput(Input):
+    document_id: DocumentId
+    filename: str = Field(min_length=3, max_length=255)
+    title: str = Field(min_length=1, max_length=300)
+    language: Language = "en"
+    # 1 MiB after base64 decoding. The parser additionally validates decoded size.
+    content_base64: str = Field(min_length=4, max_length=1_398_104)
+
+
 class QueryInput(Input):
     query: str = Field(min_length=1, max_length=2_000)
     mode: Literal["bm25"] = "bm25"
@@ -30,11 +40,27 @@ class QueryInput(Input):
 
 
 class ExperimentInput(QueryInput):
-    framework: Literal["custom-python"] = "custom-python"
+    framework: Framework | None = None
+
+
+class RecordedRequest(QueryInput):
+    framework: Framework
+
+
+class DocumentVersion(BaseModel):
+    version: int = Field(ge=1)
+    created_at: str
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    document: DocumentInput
+
+
+class DocumentHistoryResponse(BaseModel):
+    contract_version: Literal["1.0"] = VERSION
+    versions: list[DocumentVersion]
 
 
 class DocumentResult(DocumentInput):
-    score: float = Field(gt=0, allow_inf_nan=False)
+    score: float = Field(allow_inf_nan=False)
     rank: int = Field(ge=1)
 
 
@@ -45,7 +71,7 @@ class RetrievalTrace(BaseModel):
 
 class QueryResult(BaseModel):
     contract_version: Literal["1.0"] = VERSION
-    framework: Literal["custom-python"] = "custom-python"
+    framework: Framework = "custom-python"
     mode: Literal["bm25"] = "bm25"
     answer: None = None
     security_verdict: Literal["not_tested"] = "not_tested"
@@ -56,7 +82,7 @@ class QueryResult(BaseModel):
 class Experiment(BaseModel):
     id: str
     created_at: datetime
-    request: ExperimentInput
+    request: RecordedRequest
     output: QueryResult
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 

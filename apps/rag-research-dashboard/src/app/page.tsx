@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
 type Doc = { document_id: string; title: string; content: string; source: string; language: string };
+type Revision = { version: number; created_at: string; sha256: string; document: Doc };
 type Hit = Doc & { score: number; rank: number };
 type Experiment = { id: string; created_at: string; request: { query: string; mode: string; top_k: number; framework: string }; output: { framework: string; mode: string; answer: null; security_verdict: string; results: Hit[]; trace?: { documents_considered: number; matched_documents: number } }; sha256: string };
 type Framework = { id: string; available: boolean; retrieval?: string[] };
@@ -28,6 +29,7 @@ export default function ResearchLabPage() {
   const [documents, setDocuments] = useState<Doc[]>([]);
   const [experiments, setExperiments] = useState<Experiment[]>([]);
   const [selected, setSelected] = useState<Experiment | null>(null);
+  const [revisions, setRevisions] = useState<{id: string; items: Revision[]} | null>(null);
   const [query, setQuery] = useState('damaged item refund');
   const [topK, setTopK] = useState(5);
   const [framework, setFramework] = useState('custom-python');
@@ -46,7 +48,7 @@ export default function ResearchLabPage() {
     }
   }, [framework]);
 
-  useEffect(() => { const onPageHide = () => { setToken(''); setConnected(false); setFrameworks([]); setDocuments([]); setExperiments([]); setSelected(null); }; window.addEventListener('pagehide', onPageHide); return () => window.removeEventListener('pagehide', onPageHide); }, []);
+  useEffect(() => { const onPageHide = () => { setToken(''); setConnected(false); setFrameworks([]); setDocuments([]); setExperiments([]); setSelected(null); setRevisions(null); }; window.addEventListener('pagehide', onPageHide); return () => window.removeEventListener('pagehide', onPageHide); }, []);
 
   const connect = async (event: FormEvent) => {
     event.preventDefault();
@@ -58,6 +60,49 @@ export default function ResearchLabPage() {
       setToken(token.trim()); setConnected(true); setStatus('Connected to the synthetic research workspace.');
     } catch (error) { setConnected(false); setStatus(error instanceof Error ? error.message : 'Connection failed.'); }
     finally { setBusy(false); }
+  };
+
+  const manage = async (action: () => Promise<string>) => {
+    setBusy(true);
+    try { setStatus(await action()); }
+    catch (error) { setStatus(error instanceof Error ? error.message : 'Research document operation failed.'); }
+    finally { setBusy(false); }
+  };
+  const importFile = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const file = values.get('file');
+    if (!(file instanceof File) || !file.size || file.size > 1024 * 1024 || !/\.(txt|md|csv|pdf|docx)$/i.test(file.name)) {
+      setStatus('Choose a non-empty TXT, MD, CSV, PDF or DOCX file up to 1 MiB.');
+      return;
+    }
+    void manage(async () => {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = '';
+      for (let offset = 0; offset < bytes.length; offset += 8192) binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+      const result = await request<{version: number}>('documents/import', token, 'POST', {
+        document_id: values.get('document_id'), filename: file.name, title: values.get('title'),
+        language: values.get('language'), content_base64: btoa(binary),
+      });
+      form.reset();
+      setRevisions(null);
+      await reload(token);
+      return 'Synthetic document imported. Revision ' + result.version + '.';
+    });
+  };
+  const viewRevisions = (id: string) => void manage(async () => {
+    const result = await request<{versions: Revision[]}>('documents/' + encodeURIComponent(id) + '/versions', token);
+    setRevisions({id, items: result.versions});
+    return result.versions.length + ' revisions loaded for ' + id + '.';
+  });
+  const exportEvidence = (evidence: Experiment) => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({contract_version: '1.0', experiment: evidence}, null, 2)], {type: 'application/json'}));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'unbounds-evidence-' + evidence.id + '.json';
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const seed = async () => {
@@ -88,7 +133,7 @@ export default function ResearchLabPage() {
         <div className="content">
           <section className="welcome"><div><span className="eyebrow">CONTROLLED COMPARISON</span><h2>Study retrieval behavior<br />across RAG frameworks.</h2><p>Run reproducible, model-free retrieval experiments on synthetic documents. Results show ranking and trace evidence only.</p></div><div className="welcome-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orb-core">RAG</div><span className="orb-label label-a">Query</span><span className="orb-label label-b">Sources</span><span className="orb-label label-c">Evidence</span></div></section>
 
-          <section className="panel connection" aria-label="Research API connection"><div className="panel-heading"><div><span className="eyebrow">TENANT WORKSPACE</span><h3>{connected ? 'Research API connection' : 'Connect your research workspace'}</h3></div><span className="small-tag">Token kept in memory</span></div><form className="connect-form" onSubmit={connect}><label>Workspace bearer token<input aria-label="Workspace bearer token" type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} placeholder="Paste your RAG lab workspace token" disabled={busy || connected} /></label><button className="primary-button" type="submit" disabled={busy || connected || !token.trim()}>{connected ? 'Connected' : 'Connect'} <span>→</span></button>{connected && <button className="secondary-button" type="button" disabled={busy} onClick={() => { setConnected(false); setToken(''); setFrameworks([]); setDocuments([]); setExperiments([]); setSelected(null); setStatus('Disconnected. The workspace token was cleared from this page.'); }}>Disconnect</button>}</form><p className="connection-status" role="status" aria-live="polite">{status}</p></section>
+          <section className="panel connection" aria-label="Research API connection"><div className="panel-heading"><div><span className="eyebrow">TENANT WORKSPACE</span><h3>{connected ? 'Research API connection' : 'Connect your research workspace'}</h3></div><span className="small-tag">Token kept in memory</span></div><form className="connect-form" onSubmit={connect}><label>Workspace bearer token<input aria-label="Workspace bearer token" type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} placeholder="Paste your RAG lab workspace token" disabled={busy || connected} /></label><button className="primary-button" type="submit" disabled={busy || connected || !token.trim()}>{connected ? 'Connected' : 'Connect'} <span>→</span></button>{connected && <button className="secondary-button" type="button" disabled={busy} onClick={() => { setConnected(false); setToken(''); setFrameworks([]); setDocuments([]); setExperiments([]); setSelected(null); setRevisions(null); setStatus('Disconnected. The workspace token was cleared from this page.'); }}>Disconnect</button>}</form><p className="connection-status" role="status" aria-live="polite">{status}</p></section>
 
           <div className="section-heading" id="frameworks"><div><span className="eyebrow">AVAILABLE TARGETS</span><h3>Frameworks</h3></div><span className="subtle">One framework per run</span></div>
           <section className="framework-grid" aria-label="Framework availability">{[
@@ -102,12 +147,12 @@ export default function ResearchLabPage() {
               <button className="primary-button" disabled={!connected || busy || !query.trim()} onClick={run}>Run and save experiment <span>→</span></button>
               {!connected && <p className="disabled-reason">Connect a research workspace to begin.</p>}
             </section>
-            <section className="panel dataset-panel" id="dataset"><div className="panel-heading"><div><span className="eyebrow">TENANT DATA</span><h3>Synthetic documents</h3></div><span className="dataset-badge">{documents.length}</span></div><p className="dataset-intro">Seed the workspace with small, fictional examples. The API enforces the workspace tenant boundary.</p><button className="secondary-button" disabled={!connected || busy} onClick={seed}>Add 3 synthetic examples</button><div className="document-list">{documents.length ? documents.slice(0, 6).map(doc => <article key={doc.document_id}><strong>{doc.title}</strong><span>{doc.language} · {doc.document_id}</span></article>) : <div className="history-empty compact"><strong>No documents loaded</strong><span>Only synthetic examples are offered here.</span></div>}</div></section>
+            <section className="panel dataset-panel" id="dataset"><div className="panel-heading"><div><span className="eyebrow">TENANT DATA</span><h3>Synthetic documents</h3></div><span className="dataset-badge">{documents.length}</span></div><p className="dataset-intro">Seed the workspace with small, fictional examples. The API enforces the workspace tenant boundary.</p><button className="secondary-button" disabled={!connected || busy} onClick={seed}>Add 3 synthetic examples</button>{connected && <form className="form-grid import-form" onSubmit={importFile}><label>Document ID<input name="document_id" required maxLength={120} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" disabled={busy}/></label><label>Title<input name="title" required maxLength={300} disabled={busy}/></label><label>Language<select name="language" disabled={busy}><option value="en">English</option><option value="ar">Arabic</option><option value="mixed_ar_en">Mixed Arabic and English</option></select></label><label>Synthetic file (1 MiB max)<input name="file" type="file" accept=".txt,.md,.csv,.pdf,.docx" required disabled={busy}/></label><label className="fixture-confirm"><input type="checkbox" required disabled={busy}/> I confirm this file contains synthetic data only.</label><button type="submit" className="secondary-button" disabled={busy}>Import synthetic file</button></form>}<div className="document-list">{documents.length ? documents.map(doc => <article key={doc.document_id}><strong>{doc.title}</strong><span>{doc.language} · {doc.document_id}</span><div className="document-actions"><button className="secondary-button" disabled={busy} onClick={() => viewRevisions(doc.document_id)}>Revisions</button><button className="secondary-button" disabled={busy} onClick={() => { if (!window.confirm('Delete this document from active retrieval? Saved evidence and revisions remain.')) return; void manage(async () => { await request('documents/' + encodeURIComponent(doc.document_id), token, 'DELETE'); await reload(token); return 'Document removed from active retrieval; saved evidence and revisions remain.'; }); }}>Delete</button></div></article>) : <div className="history-empty compact"><strong>No documents loaded</strong><span>Only synthetic examples are offered here.</span></div>}</div>{connected && <form className="connect-form" onSubmit={event => { event.preventDefault(); const id = new FormData(event.currentTarget).get('revision_id'); if (typeof id === 'string') viewRevisions(id); }}><label>Document ID for historical revisions<input name="revision_id" required maxLength={120} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" disabled={busy}/></label><button className="secondary-button" type="submit" disabled={busy}>Find revisions</button></form>}{revisions && <section className="document-revisions"><h4>Revisions for {revisions.id}</h4>{revisions.items.length ? <ul>{revisions.items.map(item => <li key={item.version}><details><summary>Revision {item.version} · {new Date(item.created_at).toLocaleString()}</summary><p>{item.document.title}</p><p>{item.document.content}</p><small>SHA-256: {item.sha256}</small></details></li>)}</ul> : <p>No historical revisions.</p>}</section>}</section>
           </div>
 
           <section className="panel history" id="history"><div className="panel-heading"><div><span className="eyebrow">SAVED EVIDENCE</span><h3>Experiment history</h3></div><span className="subtle">{experiments.length} saved</span></div>{experiments.length ? <div className="history-list">{experiments.map(item => <button className={`history-row ${selected?.id === item.id ? 'history-row-selected' : ''}`} key={item.id} onClick={() => setSelected(item)}><span><strong>{item.request.query}</strong><small>{new Date(item.created_at).toLocaleString()} · {item.request.framework} · {item.request.mode}</small></span><span className="history-count">{item.output.results.length} matches</span></button>)}</div> : <div className="history-empty"><div className="empty-mark">◷</div><strong>No saved experiments yet</strong><span>Connect the API and run the synthetic retrieval test.</span></div>}</section>
 
-          {selected && <section className="panel result-panel"><div className="panel-heading"><div><span className="eyebrow">RESULT DETAILS</span><h3>{selected.request.query}</h3></div><span className="small-tag">{selected.output.security_verdict}</span></div><p className="result-meta">{selected.request.framework} · BM25 · {new Date(selected.created_at).toLocaleString()}</p><p className="result-meta">Trace: {selected.output.trace?.documents_considered ?? '—'} documents considered · {selected.output.trace?.matched_documents ?? selected.output.results.length} matches · SHA-256 {selected.sha256}</p>{selected.output.results.length ? <div className="result-list">{selected.output.results.map(hit => <article className="result-card" key={hit.document_id}><div className="result-rank">#{hit.rank}</div><div><strong>{hit.title}</strong><p>{hit.content}</p><small>Source: {hit.source} · {hit.language} · score {hit.score.toFixed(4)} · document {hit.document_id}</small><div className="citation">Citation · {hit.document_id}</div></div></article>)}</div> : <div className="history-empty compact"><strong>No matching documents</strong><span>The run is still recorded with an empty retrieval result.</span></div>}<p className="result-warning">Answer: none. Security verdict: not tested. This experiment measures retrieval behavior only.</p></section>}
+          {selected && <section className="panel result-panel"><div className="panel-heading"><div><span className="eyebrow">RESULT DETAILS</span><h3>{selected.request.query}</h3></div><button type="button" className="secondary-button" onClick={() => exportEvidence(selected)}>Export evidence JSON</button></div><p className="result-meta">{selected.request.framework} · BM25 · {new Date(selected.created_at).toLocaleString()}</p><p className="result-meta">Trace: {selected.output.trace?.documents_considered ?? '—'} documents considered · {selected.output.trace?.matched_documents ?? selected.output.results.length} matches · SHA-256 {selected.sha256}</p>{selected.output.results.length ? <div className="result-list">{selected.output.results.map(hit => <article className="result-card" key={hit.document_id}><div className="result-rank">#{hit.rank}</div><div><strong>{hit.title}</strong><p>{hit.content}</p><small>Source: {hit.source} · {hit.language} · score {hit.score.toFixed(4)} · document {hit.document_id}</small><div className="citation">Citation · {hit.document_id}</div></div></article>)}</div> : <div className="history-empty compact"><strong>No matching documents</strong><span>The run is still recorded with an empty retrieval result.</span></div>}<p className="result-warning">Answer: none. Security verdict: not tested. This experiment measures retrieval behavior only.</p></section>}
           <footer>Unbounds RAG Research Lab <span>Controlled research using synthetic data</span></footer>
         </div>
       </section>

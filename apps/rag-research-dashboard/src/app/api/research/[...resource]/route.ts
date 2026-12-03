@@ -9,10 +9,10 @@ const rootMethods = new Map<string, Set<string>>([
 ]);
 const MAX_BODY_BYTES = 384 * 1024;
 
-async function boundedJsonBody(request: NextRequest): Promise<string | undefined> {
+async function boundedJsonBody(request: NextRequest, maxBytes: number): Promise<string | undefined> {
   if (['GET', 'DELETE'].includes(request.method)) return undefined;
   const declared = request.headers.get('content-length');
-  if (declared && (!/^\d+$/.test(declared) || Number(declared) > MAX_BODY_BYTES)) throw new Error('body-too-large');
+  if (declared && (!/^\d+$/.test(declared) || Number(declared) > maxBytes)) throw new Error('body-too-large');
   if (!request.body) return '';
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -21,7 +21,7 @@ async function boundedJsonBody(request: NextRequest): Promise<string | undefined
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > MAX_BODY_BYTES) { await reader.cancel(); throw new Error('body-too-large'); }
+    if (size > maxBytes) { await reader.cancel(); throw new Error('body-too-large'); }
     chunks.push(value);
   }
   const bytes = new Uint8Array(size);
@@ -32,11 +32,13 @@ async function boundedJsonBody(request: NextRequest): Promise<string | undefined
 
 /** Same-origin, path- and method-allowlisted proxy. Workspace bearer is never persisted. */
 async function proxy(request: NextRequest, parts: string[]) {
-  if (parts.length < 1 || parts.length > 2) return NextResponse.json({ detail: 'Unsupported research API operation.' }, { status: 404 });
+  if (parts.length < 1 || parts.length > 3) return NextResponse.json({ detail: 'Unsupported research API operation.' }, { status: 404 });
   const resource = parts[0];
+  const importRoute = resource === 'documents' && parts.length === 2 && parts[1] === 'import' && request.method === 'POST';
+  const versionsRoute = resource === 'documents' && parts.length === 3 && /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(parts[1]) && parts[2] === 'versions';
   const isDocumentItem = resource === 'documents' && parts.length === 2 && /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(parts[1]);
   const isExperimentItem = resource === 'experiments' && parts.length === 2 && /^[A-Za-z0-9_-]{1,120}$/.test(parts[1]);
-  const allowed = isDocumentItem ? new Set(['PUT', 'DELETE']) : isExperimentItem ? new Set(['GET']) : parts.length === 1 ? rootMethods.get(resource) : undefined;
+  const allowed = importRoute ? new Set(['POST']) : versionsRoute ? new Set(['GET']) : isDocumentItem ? new Set(['PUT', 'DELETE']) : isExperimentItem ? new Set(['GET']) : parts.length === 1 ? rootMethods.get(resource) : undefined;
   if (!allowed?.has(request.method)) return NextResponse.json({ detail: 'Unsupported research API operation.' }, { status: 404 });
   const token = request.headers.get('x-lab-token')?.trim();
   if (!token || token.length > 512 || !/^[\x21-\x7e]+$/.test(token)) return NextResponse.json({ detail: 'Enter your research workspace access token.' }, { status: 401 });
@@ -48,9 +50,9 @@ async function proxy(request: NextRequest, parts: string[]) {
   const timeout = setTimeout(() => controller.abort(), 10_000);
   try {
     let requestBody: string | undefined;
-    try { requestBody = await boundedJsonBody(request); }
+    try { requestBody = await boundedJsonBody(request, importRoute ? 1536 * 1024 : MAX_BODY_BYTES); }
     catch (error) {
-      if (error instanceof Error && error.message === 'body-too-large') return NextResponse.json({ detail: 'Research request body exceeds the 384 KiB limit.' }, { status: 413 });
+      if (error instanceof Error && error.message === 'body-too-large') return NextResponse.json({ detail: importRoute ? 'Import request exceeds the 1.5 MiB encoded limit.' : 'Research request exceeds the 384 KiB limit.' }, { status: 413 });
       return NextResponse.json({ detail: 'Research request body must be valid UTF-8 JSON.' }, { status: 400 });
     }
     if (requestBody !== undefined) {

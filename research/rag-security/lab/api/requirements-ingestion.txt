@@ -1,0 +1,5 @@
+# Optional document readers. The ingestion module lazily imports these only for the
+# selected binary format, so plain text and CSV remain usable without either package.
+# pypdf uses a BSD-style license; python-docx uses MIT. No OCR/image stack is installed.
+pypdf==7.2.0
+python-docx==1.2.0
