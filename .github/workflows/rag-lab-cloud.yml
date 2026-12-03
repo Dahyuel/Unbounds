@@ -35,7 +35,6 @@ jobs:
     env:
       RAG_LAB_TOKEN: rag-lab-throwaway-ci-token
       RAG_LAB_TENANT: rag-lab-ci-tenant
-      RAG_LAB_DB: ${{ runner.temp }}/rag-lab-web-e2e/rag-lab.sqlite3
       RAG_LAB_API_URL: http://127.0.0.1:8010
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
@@ -84,6 +83,7 @@ jobs:
         run: |
           set -euo pipefail
           tmp_dir="${RUNNER_TEMP}/rag-lab-web-e2e"
+          export RAG_LAB_DB="$tmp_dir/rag-lab.sqlite3"
           mkdir -p "$tmp_dir"
           api_pid=''
           web_pid=''
