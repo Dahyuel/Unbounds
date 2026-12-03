@@ -121,3 +121,17 @@ jobs:
           curl --noproxy '*' --max-time 10 --fail --silent \
             -H "X-Lab-Token: $RAG_LAB_TOKEN" http://127.0.0.1:3004/api/research/experiments \
             | python -c 'import json,sys; assert json.load(sys.stdin)["experiments"], "No persisted experiments"'
+          bundle="$RUNNER_TEMP/unbounds-rag-offline"
+          bash research/rag-security/lab/deploy/export-offline-bundle.sh "$bundle"
+          "${compose[@]}" down --volumes
+          docker image rm unbounds-rag-lab-api:bundle unbounds-rag-lab-dashboard:bundle
+          (cd "$bundle"; sha256sum --check SHA256SUMS)
+          docker image load --input "$bundle/images.tar.gz"
+          offline=(docker compose -f "$bundle/compose.yml")
+          cleanup_bundle() {
+            "${offline[@]}" down --volumes --remove-orphans || true
+            cleanup
+          }
+          trap cleanup_bundle EXIT
+          "${offline[@]}" up --no-build --pull never --wait --wait-timeout 120
+          pnpm exec playwright test --config=tests/e2e/playwright.rag.config.ts

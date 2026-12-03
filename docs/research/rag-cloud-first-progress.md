@@ -132,3 +132,28 @@ The runner reads only the existing normal queries and trusted reference document
 - Colab refused the standard T4 allocation with “No backend with GPU
   available.” No CPU replacement or paid fallback was started. Use the
   already verified included-quota Kaggle GPU for the next approved run.
+
+## First live model-backed HTTP mode comparison
+
+- `CF-TRUSTED-E5L-PARAPHRASE-API-001` exercised the real Custom Python API
+  and real E5-large embeddings on Kaggle T4 through its loopback model
+  transport. It used immutable lab commit `5aa02d9` and the same 39-case
+  fixture as the native BM25 screen. Both model modes answered retrieval
+  requests, and the test verified saved evidence round-trip and that a second
+  synthetic tenant could not see that evidence. The browser's real model
+  provider, reranker and generator were not part of this experiment.
+- Among 36 answerable cases, Dense ranked the relevant document first in
+  30 (83.3%), Hybrid in 22 (61.1%), and each of the four BM25 baselines in
+  16 (44.4%). Dense and Hybrid reached 36/36 in their top five. Neither
+  model mode abstained on any of the three unrelated controls: the uncalibrated
+  dense path returns a ranking even when the query has no relevant policy.
+  This study is too small for a production model or security claim.
+- Saved the [raw result](../../research/rag-security/experiments/results/raw/cloud-first/relevance/CF-TRUSTED-E5L-PARAPHRASE-API-001.json),
+  SHA-256 `fb4b7b0e2cba278d9ba6adab80e705867cda198dcd79f81a6447b3b19d3f5f69`.
+  Verified the fixture hash and all 39 case IDs for both modes and
+  independently recomputed the metrics. Stopped the Kaggle GPU. No
+  weights left Kaggle.
+- [CI 47160442059](https://github.com/Dahyuel/Unbounds/actions/runs/47160442059)
+  passed 41 API/parser tests, PostgreSQL checks and both Chromium journeys.
+  The new model-free offline exporter and no-pull replay have been added;
+  inspect their CI result separately before saying offline startup passed.

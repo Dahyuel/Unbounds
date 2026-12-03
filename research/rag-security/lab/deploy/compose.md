@@ -33,4 +33,4 @@ test database requires `down --volumes`.
 
 A first build needs access to container registries and Python/npm registries.
 Keeping images and locks is not proof of air-gapped installation or a backup.
-Bring separately prepared and tested images for offline use.
+For a bundle containing only the prebuilt images and runtime Compose manifest, see [offline launch](offline.md).

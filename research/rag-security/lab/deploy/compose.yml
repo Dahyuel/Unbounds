@@ -20,6 +20,7 @@ services:
     networks: [lab]
 
   api:
+    image: unbounds-rag-lab-api:bundle
     build:
       context: ../api
       dockerfile: ../deploy/api.Dockerfile
@@ -47,6 +48,7 @@ services:
     networks: [lab]
 
   dashboard:
+    image: unbounds-rag-lab-dashboard:bundle
     build:
       context: ../../../..
       dockerfile: research/rag-security/lab/deploy/dashboard.Dockerfile
