@@ -44,7 +44,7 @@ test('connects the branded research dashboard to Custom Python and clears the te
   expect(csv).toContain('custom-python');
 
   await page.getByRole('button', { name: 'Disconnect' }).click();
-  await expect(page.getByRole('status')).toContainText('Disconnected. The workspace token was cleared from this page.');
+  await expect(page.getByRole('status')).toContainText('Disconnected. The workspace token and imported comparison files were cleared from this page.');
   await expect(page.getByLabel('Workspace bearer token')).toBeEnabled();
   await expect(page.getByText('Synthetic refund policy')).toHaveCount(0);
   await expect(page.getByText('No saved experiments yet')).toBeVisible();
