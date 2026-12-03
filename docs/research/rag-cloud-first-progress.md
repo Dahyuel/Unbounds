@@ -42,8 +42,8 @@ The runner reads only the existing normal queries and trusted reference document
   disabled-provider behavior; no real model inference was performed.
 - Added an opt-in PostgreSQL adapter and disposable CI check for a restricted
   runtime role, row-level security, revisions and persisted experiments. Only
-  the runner's Docker and PostgreSQL readiness were confirmed before this
-  checkpoint. Adapter CI and browser rerun results must be checked separately.
+  [CI run 47151044048](https://github.com/Dahyuel/Unbounds/actions/runs/47151044048)
+  passed the restricted-role PostgreSQL adapter and connected Chromium checks.
 - Initial browser run reached a real saved retrieval with a citation. An exact-hit
   assertion failed because the original query also contained the word "order",
   matching a second fixture. The test now searches terms unique to the expected
@@ -54,3 +54,18 @@ The runner reads only the existing normal queries and trusted reference document
 - Still pending: real inference, reranker integration, compare/export completeness
   (including CSV from the dashboard), document-level permissions, full research
   profiles, Compose/offline validation, and additional GPU notebooks/experiments.
+
+## Fourth checkpoint: read-only document access and deployment
+- Synthetic document-reader grants filter by tenant and live document ID in
+  the storage adapter before ranking. These API-only credentials cannot edit,
+  read old versions or access operator evidence. Dot Cloud verified **30 API
+  and parser tests**; CI adds a disposable PostgreSQL check for the same rule.
+- The lab has a standalone Compose definition for dashboard, Custom Python
+  and restricted-role PostgreSQL. Only the dashboard publishes a loopback
+  port. The branch CI is configured to run the Chromium journey against
+  Compose and then verify persistence after recreating the containers.
+  This document is not evidence that the new run has passed.
+- Dashboard operators can compare runs from their current workspace and export
+  formula-safe CSV. This is not yet a joined view across separate native
+  framework service stores. The browser journey covers selecting and exporting
+  two real runs, including a benign spreadsheet formula marker.

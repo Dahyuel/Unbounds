@@ -1,0 +1,11 @@
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!apps/
+!apps/rag-research-dashboard/
+!apps/rag-research-dashboard/**
+**/node_modules
+**/.next
+**/.env*
+**/*.tsbuildinfo

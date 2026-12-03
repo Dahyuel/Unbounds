@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from uuid import uuid4
 
@@ -17,7 +18,11 @@ def main():
     tenant_a, tenant_b = f"test-a-{nonce}", f"test-b-{nonce}"
     os.environ["RAG_LAB_TENANT_TOKENS"] = f'{{"{tenant_a}":"check-a","{tenant_b}":"check-b"}}'
     os.environ["RAG_LAB_STORAGE"] = "postgres"
+    os.environ["RAG_LAB_DOCUMENT_READERS"] = json.dumps([
+        {"tenant": tenant_a, "token": "check-reader", "document_ids": ["document"]}
+    ])
     api = TestClient(build_from_env())
+    reader = {"Authorization": "Bearer check-reader"}
     a = {"Authorization": "Bearer check-a"}
     b = {"Authorization": "Bearer check-b"}
     doc_id = "document"
@@ -35,6 +40,18 @@ def main():
     assert item["output"]["results"][0]["document_id"] == doc_id
     assert api.get(f"/api/v1/experiments/{item['id']}", headers=b).status_code == 404
     assert TestClient(build_from_env()).get(f"/api/v1/experiments/{item['id']}", headers=a).json() == saved.json()
+
+    hidden = {**doc, "document_id": "other", "content": "sibling marker"}
+    assert api.put("/api/v1/documents/other", headers=a, json=hidden).status_code == 200
+    assert api.put(path, headers=b, json={**doc, "content": "cross-tenant marker"}).status_code == 200
+    assert [d["content"] for d in api.get("/api/v1/documents", headers=reader).json()["documents"]] == ["revised marker"]
+    scoped = api.post("/api/v1/query", headers=reader, json={"query": "marker"}).json()
+    assert scoped["trace"]["documents_considered"] == 1
+    assert [d["document_id"] for d in scoped["results"]] == [doc_id]
+    assert api.get(f"/api/v1/experiments/{item['id']}", headers=reader).status_code == 403
+    assert api.get(path + "/versions", headers=reader).status_code == 403
+    assert api.delete("/api/v1/documents/other", headers=a).status_code == 200
+    assert api.delete(path, headers=b).status_code == 200
 
     with psycopg.connect(dsn, connect_timeout=5) as conn:
         runtime = conn.execute("SELECT current_user, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user").fetchone()

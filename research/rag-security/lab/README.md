@@ -28,14 +28,14 @@ Open `http://127.0.0.1:3004`, enter the generated token from the API session, ad
 ## Contract v1.0
 
 - `GET /api/v1/health`: service and contract status.
-- `GET /api/v1/frameworks`: available capabilities. Only Custom Python is available through this API at this milestone.
+- `GET /api/v1/frameworks`: available capabilities. Only the active service framework is marked available.
 - `GET /api/v1/documents`, `PUT/DELETE /api/v1/documents/{id}`: tenant-scoped inline synthetic documents.
 - `POST /api/v1/query`: BM25 ranks with stable tie-breaking, document references, and counts. No answer generation.
 - `POST /api/v1/experiments` returns 201 and writes the request, ranked output, and evidence hash. `GET /api/v1/experiments` and `GET /api/v1/experiments/{id}` read only that credential's tenant history.
 
 All paths except API health require a bearer token. Tenant is derived from the credential, never from a caller-supplied tenant header. The evidence hash is SHA-256 over UTF-8 sorted-key compact JSON (no ASCII escaping) for the returned experiment record without the `sha256` field. This is an integrity check, not a signature or proof of origin. Model-free output deliberately returns `answer: null` and `security_verdict: not_tested`.
 
-SQLite is a lightweight development adapter, not the planned PostgreSQL deployment. The previous JSON store is not automatically imported or overwritten. Do not reuse a production database file or expose this prototype as a public service. Document-level permission roles, large-file ingestion, framework-native retrieval, profiles and model inference are separate milestones.
+SQLite is a lightweight development adapter, not the planned PostgreSQL deployment. The previous JSON store is not automatically imported or overwritten. Do not reuse a production database file or expose this prototype as a public service. The synthetic lab does not provide production identity, large-file ingestion or production model serving.
 
 ## Verify
 
@@ -60,7 +60,9 @@ with an 8-second wall limit and Linux process limits. It does not OCR or execute
 document content. Only use synthetic fixtures; the app is not a hosted upload
 gateway. Imported and inline documents share tenant scoping and are versioned.
 Deletion removes a document from active retrieval, not historical revisions or
-previously saved evidence. The dashboard can export the selected evidence as JSON.
+previously saved evidence. Export an individual run as JSON, or select runs
+from the active workspace history for side-by-side comparison and CSV
+export. The comparison does not aggregate separate framework workspaces.
 
 Run one framework at a time, with its own Python 3.12 environment and
 `RAG_LAB_DB` path. Use the shared API requirements along with the individual
@@ -96,3 +98,20 @@ The optional [PostgreSQL adapter](deploy/postgres.md) uses an isolated
 disposable database in CI for integration. SQLite remains the default. The
 [notebook queue](../../../docs/research/rag-cloud-gpu-queue.md) lists the next
 accelerated experiment separately from the already completed CPU E5 baseline.
+
+### Read-only document grants
+
+For API-only read access to a fixed set of live document IDs, configure
+`RAG_LAB_DOCUMENT_READERS` with a secure JSON array of objects shaped like
+`{"tenant":"synthetic-demo","token":"REPLACE_WITH_A_UNIQUE_RANDOM_TOKEN","document_ids":["doc-one"]}`.
+Each grant is bound to an existing tenant and distinct from all operator
+tokens. The API applies the grant before fetching the document bodies or
+ranking, so ungranted documents do not enter citations, traces, or embedding
+inputs. Reader credentials only support listing their live documents and
+unsaved queries; they cannot modify documents, read revisions or access saved
+runs. The dashboard currently requires an operator credential. Rotate the
+reader token and restart the API to revoke it. Avoid reusing a granted document
+ID for different sensitive material; grants follow live IDs, not versions.
+These service-level grants do not replace PostgreSQL tenant RLS or platform IAM.
+
+For the single-host, loopback-only PostgreSQL stack, see [Compose deployment](deploy/compose.md).

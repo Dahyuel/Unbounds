@@ -16,6 +16,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from access import Access, read_grants
 from chunking import chunk_windows
 from contract import (
     VERSION, DocumentHistoryResponse, DocumentId, DocumentInput, DocumentResult, DocumentsResponse,
@@ -93,11 +94,13 @@ def create_app(
     path: Path, credentials: dict[str, str], *,
     framework: Framework = "custom-python", ranker: Ranker = custom_ranker, storage=None,
     embedding_provider: EmbeddingProvider | None = None, embedding_model: str | None = None,
+    reader_configuration: str | None = None,
 ) -> FastAPI:
     store = storage if storage is not None else DocumentStore(path)
     lab = FastAPI(title="Unbounds RAG Research Lab API", version="1.0.0")
     lab.add_middleware(RequestSizeLimit)
-    tenant_tokens = tuple((key, value.encode("ascii")) for key, value in credentials.items())
+    tenant_tokens = (tuple((Access(key), value.encode("ascii")) for key, value in credentials.items())
+                     + read_grants(reader_configuration, credentials))
 
     @lab.exception_handler(RequestValidationError)
     async def invalid_request(_: Request, exc: RequestValidationError):
@@ -107,16 +110,26 @@ def create_app(
             for error in exc.errors()
         ]})
 
-    def require_lab_access(authorization: str | None = Header(default=None)) -> str:
+    def require_lab_access(authorization: str | None = Header(default=None)) -> Access:
         if authorization and authorization.startswith("Bearer ") and len(authorization) < 520:
             candidate = authorization[7:].encode("utf-8")
             authorized = None
-            for tenant, token in tenant_tokens:
+            for access, token in tenant_tokens:
                 if hmac.compare_digest(candidate, token):
-                    authorized = tenant
+                    authorized = access
             if authorized is not None:
                 return authorized
         raise HTTPException(401, "Lab token missing or invalid.", headers={"WWW-Authenticate": "Bearer"})
+
+    def require_operator(access: Access = Depends(require_lab_access)) -> str:
+        if access.document_ids is not None:
+            raise HTTPException(403, "This credential only allows reading selected live documents.")
+        return access.tenant
+
+    def visible_documents(access: Access) -> list[dict]:
+        if access.document_ids is None:
+            return store.list(access.tenant)
+        return store.list_selected(access.tenant, access.document_ids)
 
     def rank(body: QueryInput, documents: list[dict]) -> list[dict]:
         if body.mode == "bm25":
@@ -131,8 +144,8 @@ def create_app(
             raise HTTPException(503, "Local embedding service is unavailable or returned invalid data.") from exc
         return hybrid_rank(ranker(body.query, documents), dense) if body.mode == "hybrid" else dense
 
-    def retrieve(body: QueryInput, tenant: str) -> QueryResult:
-        documents = store.list(tenant)
+    def retrieve(body: QueryInput, access: Access) -> QueryResult:
+        documents = visible_documents(access)
         chunks_considered = matched_chunks = None
         if body.chunk_chars is None:
             ranked = rank(body, documents)
@@ -164,25 +177,25 @@ def create_app(
         return {"ok": True, "contract_version": VERSION, "service": "rag-research-lab", "framework": framework}
 
     @lab.get("/api/v1/frameworks")
-    def frameworks(_: str = Depends(require_lab_access)):
+    def frameworks(_: Access = Depends(require_lab_access)):
         return {"contract_version": VERSION, "frameworks": [
             {"id": name, "available": name == framework, "retrieval": (["bm25", "dense", "hybrid"] if embedding_provider else ["bm25"]) if name == framework else []}
             for name in FRAMEWORKS
         ] + [{"id": "reference-target", "available": False, "entrypoint": "reference_app (standalone baseline)"}]}
 
     @lab.get("/api/v1/documents", response_model=DocumentsResponse)
-    def list_documents(tenant: str = Depends(require_lab_access)):
-        return DocumentsResponse(documents=store.list(tenant))
+    def list_documents(access: Access = Depends(require_lab_access)):
+        return DocumentsResponse(documents=visible_documents(access))
 
     @lab.put("/api/v1/documents/{document_id}")
-    def put_document(document_id: DocumentId, body: DocumentInput, tenant: str = Depends(require_lab_access)):
+    def put_document(document_id: DocumentId, body: DocumentInput, tenant: str = Depends(require_operator)):
         if document_id != body.document_id:
             raise HTTPException(400, "Document ID in the path and body must match.")
         version = store.put(tenant, body.model_dump())
         return {"document_id": document_id, "status": "stored", "version": version}
 
     @lab.post("/api/v1/documents/import", status_code=201)
-    def import_document(body: FileInput, tenant: str = Depends(require_lab_access)):
+    def import_document(body: FileInput, tenant: str = Depends(require_operator)):
         from ingestion import IngestionError, extract_text_isolated
 
         try:
@@ -200,7 +213,7 @@ def create_app(
     @lab.get("/api/v1/documents/{document_id}/versions", response_model=DocumentHistoryResponse)
     def document_versions(
         document_id: DocumentId, limit: int = Query(20, ge=1, le=100),
-        tenant: str = Depends(require_lab_access),
+        tenant: str = Depends(require_operator),
     ):
         versions = store.versions(tenant, document_id, limit)
         if not versions:
@@ -208,24 +221,24 @@ def create_app(
         return DocumentHistoryResponse(versions=versions)
 
     @lab.delete("/api/v1/documents/{document_id}")
-    def delete_document(document_id: DocumentId, tenant: str = Depends(require_lab_access)):
+    def delete_document(document_id: DocumentId, tenant: str = Depends(require_operator)):
         if not store.delete(tenant, document_id):
             raise HTTPException(404, "Document not found.")
         return {"document_id": document_id, "status": "deleted"}
 
     @lab.post("/api/v1/query", response_model=QueryResult)
-    def query(body: QueryInput, tenant: str = Depends(require_lab_access)):
-        return retrieve(body, tenant)
+    def query(body: QueryInput, access: Access = Depends(require_lab_access)):
+        return retrieve(body, access)
 
     @lab.post("/api/v1/experiments", response_model=ExperimentResponse, status_code=201)
-    def save_experiment(body: ExperimentInput, tenant: str = Depends(require_lab_access)):
+    def save_experiment(body: ExperimentInput, tenant: str = Depends(require_operator)):
         if body.framework is not None and body.framework != framework:
             raise HTTPException(422, "That framework is not running in this workspace.")
         payload = {
             "id": uuid4().hex,
             "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "request": {**body.model_dump(mode="json"), "framework": framework},
-            "output": retrieve(body, tenant).model_dump(mode="json"),
+            "output": retrieve(body, Access(tenant)).model_dump(mode="json"),
         }
         digest = hashlib.sha256(
             json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode()
@@ -234,11 +247,11 @@ def create_app(
         return ExperimentResponse(experiment=Experiment.model_validate({**payload, "sha256": digest}))
 
     @lab.get("/api/v1/experiments", response_model=HistoryResponse)
-    def history(limit: int = Query(20, ge=1, le=100), tenant: str = Depends(require_lab_access)):
+    def history(limit: int = Query(20, ge=1, le=100), tenant: str = Depends(require_operator)):
         return HistoryResponse(experiments=store.history(tenant, limit))
 
     @lab.get("/api/v1/experiments/{run_id}", response_model=ExperimentResponse)
-    def get_experiment(run_id: str, tenant: str = Depends(require_lab_access)):
+    def get_experiment(run_id: str, tenant: str = Depends(require_operator)):
         evidence = store.experiment(tenant, run_id)
         if evidence is None:
             raise HTTPException(404, "Experiment not found.")
@@ -265,7 +278,8 @@ def build_from_env(*, framework: Framework = "custom-python", ranker: Ranker = c
         provider = LocalOpenAICompatibleAdapter(config)
     return create_app(Path(os.getenv("RAG_LAB_DB", ".data/rag-lab.sqlite3")), configured_credentials(),
                       framework=framework, ranker=ranker, storage=storage,
-                      embedding_provider=provider, embedding_model=embed_model)
+                      embedding_provider=provider, embedding_model=embed_model,
+                      reader_configuration=os.getenv("RAG_LAB_DOCUMENT_READERS"))
 
 
 app = build_from_env()

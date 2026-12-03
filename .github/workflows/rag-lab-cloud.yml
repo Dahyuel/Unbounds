@@ -94,38 +94,26 @@ jobs:
           pnpm --filter @unbounds/rag-research-dashboard build
       - name: Install Chromium for Playwright
         run: pnpm exec playwright install --with-deps chromium
-      - name: Run connected dashboard browser test
+      - name: Run connected browser test against isolated Compose deployment
         run: |
           set -euo pipefail
-          tmp_dir="${RUNNER_TEMP}/rag-lab-web-e2e"
-          export RAG_LAB_DB="$tmp_dir/rag-lab.sqlite3"
-          mkdir -p "$tmp_dir"
-          api_pid=''
-          web_pid=''
-          cleanup() {
-            for pid in "$web_pid" "$api_pid"; do
-              if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
-            done
-            rm -rf "$tmp_dir"
-          }
+          export RAG_LAB_TOKEN="$(openssl rand -hex 32)"
+          export RAG_LAB_DB_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          export RAG_LAB_DB_RUNTIME_PASSWORD="$(openssl rand -hex 24)"
+          for secret in "$RAG_LAB_TOKEN" "$RAG_LAB_DB_ADMIN_PASSWORD" "$RAG_LAB_DB_RUNTIME_PASSWORD"; do
+            echo "::add-mask::$secret"
+          done
+          compose=(docker compose -f research/rag-security/lab/deploy/compose.yml)
+          cleanup() { "${compose[@]}" down --volumes --remove-orphans; }
           trap cleanup EXIT
-
-          python -m uvicorn app:app --app-dir research/rag-security/lab/api \
-            --host 127.0.0.1 --port 8010 >"$tmp_dir/api.log" 2>&1 &
-          api_pid=$!
-          pnpm --filter @unbounds/rag-research-dashboard exec next start \
-            --hostname 127.0.0.1 --port 3004 >"$tmp_dir/dashboard.log" 2>&1 &
-          web_pid=$!
-
-          wait_http() {
-            local url="$1" pid="$2"
-            for attempt in $(seq 1 60); do
-              kill -0 "$pid" 2>/dev/null || return 1
-              if curl --noproxy '*' --max-time 2 -fsS "$url" >/dev/null 2>&1; then return 0; fi
-              sleep 1
-            done
-            return 1
-          }
-          wait_http http://127.0.0.1:8010/api/v1/health "$api_pid"
-          wait_http http://127.0.0.1:3004/ "$web_pid"
+          "${compose[@]}" config --quiet
+          "${compose[@]}" up --build --wait --wait-timeout 120
+          test -z "$("${compose[@]}" port api 8010 2>/dev/null || true)"
+          test -z "$("${compose[@]}" port db 5432 2>/dev/null || true)"
+          test "$("${compose[@]}" port dashboard 3004)" = '127.0.0.1:3004'
           pnpm exec playwright test --config=tests/e2e/playwright.rag.config.ts
+          "${compose[@]}" down
+          "${compose[@]}" up --wait --wait-timeout 120
+          curl --noproxy '*' --max-time 10 --fail --silent \
+            -H "X-Lab-Token: $RAG_LAB_TOKEN" http://127.0.0.1:3004/api/research/experiments \
+            | python -c 'import json,sys; assert json.load(sys.stdin)["experiments"], "No persisted experiments"'

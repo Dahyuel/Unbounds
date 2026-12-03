@@ -45,6 +45,17 @@ class DocumentStore:
             ).fetchall()
         return [json.loads(row[0]) for row in rows]
 
+    def list_selected(self, tenant: str, ids: tuple[str, ...]) -> list[dict[str, Any]]:
+        if not ids:
+            return []
+        placeholders = ",".join("?" for _ in ids)
+        with closing(self._connect()) as conn:
+            rows = conn.execute(
+                f"SELECT payload FROM documents WHERE tenant = ? AND id IN ({placeholders}) ORDER BY id",
+                (tenant, *ids),
+            ).fetchall()
+        return [json.loads(row[0]) for row in rows]
+
     def put(self, tenant: str, document: dict[str, Any]) -> int:
         document_id = document["document_id"]
         payload = json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=False)

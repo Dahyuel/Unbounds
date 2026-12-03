@@ -1,0 +1,73 @@
+name: unbounds-rag-lab
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: rag_lab
+      POSTGRES_USER: rag_lab_admin
+      POSTGRES_PASSWORD: "${RAG_LAB_DB_ADMIN_PASSWORD:?Set a dedicated database admin password}"
+      RAG_LAB_DB_RUNTIME_PASSWORD: "${RAG_LAB_DB_RUNTIME_PASSWORD:?Set a dedicated runtime password}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-schema.sql:/opt/rag-lab/postgres-schema.sql:ro
+      - ./compose-init.sh:/docker-entrypoint-initdb.d/10-compose-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$RAG_LAB_DB_RUNTIME_PASSWORD\" psql -h 127.0.0.1 -U rag_lab_runtime -d rag_lab -tAc 'SELECT 1 FROM rag_lab.documents LIMIT 0'"]
+      interval: 3s
+      timeout: 4s
+      retries: 25
+    networks: [lab]
+
+  api:
+    build:
+      context: ../api
+      dockerfile: ../deploy/api.Dockerfile
+    environment:
+      RAG_LAB_TENANT: "${RAG_LAB_TENANT:-synthetic-demo}"
+      RAG_LAB_TOKEN: "${RAG_LAB_TOKEN:?Set a unique workspace token}"
+      RAG_LAB_DOCUMENT_READERS: '${RAG_LAB_DOCUMENT_READERS:-[]}'
+      RAG_LAB_STORAGE: postgres
+      # Libpq environment variables avoid putting the secret into a URL.
+      PGPASSWORD: "${RAG_LAB_DB_RUNTIME_PASSWORD:?Set a dedicated runtime password}"
+      RAG_LAB_POSTGRES_DSN: "host=db dbname=rag_lab user=rag_lab_runtime"
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8010/api/v1/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 25
+    networks: [lab]
+
+  dashboard:
+    build:
+      context: ../../../..
+      dockerfile: research/rag-security/lab/deploy/dashboard.Dockerfile
+    environment:
+      RAG_LAB_API_URL: http://api:8010
+      NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3004:3004"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3004/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 4s
+      retries: 25
+    networks: [lab]
+
+networks:
+  lab:
+
+volumes:
+  pgdata:

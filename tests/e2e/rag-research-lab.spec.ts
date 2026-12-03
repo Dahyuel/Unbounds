@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 test('connects the branded research dashboard to Custom Python and clears the tenant view on disconnect', async ({ page }) => {
   const token = process.env.RAG_LAB_TOKEN;
@@ -24,9 +25,28 @@ test('connects the branded research dashboard to Custom Python and clears the te
   await expect(page.getByText(/SHA-256 [a-f0-9]{64}/i)).toBeVisible();
   await expect(page.getByText('Answer: none. Security verdict: not tested.')).toBeVisible();
 
+  await query.fill('=1+1');
+  await page.getByRole('button', { name: 'Run and save experiment' }).click();
+  await expect(page.getByRole('status')).toContainText('Experiment completed and saved.');
+  await page.getByLabel('Compare custom-python run damaged photo refunds').check();
+  await page.getByLabel('Compare custom-python run =1+1').check();
+  await expect(page.getByRole('heading', { name: 'Selected runs · 2' })).toBeVisible();
+  const comparison = page.getByRole('region', { name: 'Run comparison' });
+  await expect(comparison.getByText('damaged photo refunds', { exact: true })).toBeVisible();
+  await expect(comparison.getByText('=1+1', { exact: true })).toBeVisible();
+  const csvDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export comparison CSV' }).click();
+  const download = await csvDownload;
+  expect(download.suggestedFilename()).toBe('unbounds-research-comparison.csv');
+  const csv = await readFile((await download.path())!, 'utf8');
+  expect(csv).toContain('"experiment_id","created_at","query"');
+  expect(csv).toContain("'=1+1");
+  expect(csv).toContain('custom-python');
+
   await page.getByRole('button', { name: 'Disconnect' }).click();
   await expect(page.getByRole('status')).toContainText('Disconnected. The workspace token was cleared from this page.');
   await expect(page.getByLabel('Workspace bearer token')).toBeEnabled();
   await expect(page.getByText('Synthetic refund policy')).toHaveCount(0);
   await expect(page.getByText('No saved experiments yet')).toBeVisible();
+  await expect(comparison).toHaveCount(0);
 });

@@ -54,6 +54,17 @@ class PostgresStore:
             ).fetchall()
         return [row[0] for row in rows]
 
+    def list_selected(self, tenant: str, ids: tuple[str, ...]) -> list[dict[str, Any]]:
+        if not ids:
+            return []
+        with self._connect() as conn:
+            self._tenant(conn, tenant)
+            rows = conn.execute(
+                "SELECT payload FROM rag_lab.documents WHERE tenant = %s AND id = ANY(%s) ORDER BY id",
+                (tenant, list(ids)),
+            ).fetchall()
+        return [row[0] for row in rows]
+
     def put(self, tenant: str, document: dict[str, Any]) -> int:
         document_id = document["document_id"]
         payload = json.dumps(document, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
