@@ -3,6 +3,6 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /lab
 COPY requirements.txt requirements-ingestion.txt requirements-postgres.txt ./
 RUN pip install --no-cache-dir -r requirements.txt -r requirements-ingestion.txt -r requirements-postgres.txt
-COPY access.py app.py chunking.py contract.py dense_retrieval.py ingestion.py model_interfaces.py postgres_store.py retrieval.py store.py ./
+COPY access.py answering.py app.py chunking.py contract.py dense_retrieval.py ingestion.py model_interfaces.py postgres_store.py retrieval.py store.py ./
 USER 10001:10001
 CMD ["python", "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8010", "--no-access-log"]

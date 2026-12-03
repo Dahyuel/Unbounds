@@ -50,3 +50,36 @@ test('connects the branded research dashboard to Custom Python and clears the te
   await expect(page.getByText('No saved experiments yet')).toBeVisible();
   await expect(comparison).toHaveCount(0);
 });
+
+test('compares an explicitly imported framework export as unverified, keeps it local and neutralizes CSV formulas', async ({ page }) => {
+  const token = process.env.RAG_LAB_TOKEN;
+  if (!token) throw new Error('RAG_LAB_TOKEN must be supplied by the disposable test environment.');
+
+  await page.goto('/');
+  await page.getByLabel('Workspace bearer token').fill(token);
+  await page.getByRole('button', { name: 'Connect' }).click();
+  await expect(page.getByRole('status')).toContainText('Connected to the synthetic research workspace.');
+
+  const input = page.getByLabel('Import framework evidence JSON');
+  await input.setInputFiles('tests/e2e/fixtures/cross-framework-evidence.json');
+  await expect(page.getByRole('status')).toContainText('source and digest are not verified');
+  await page.getByLabel(/Compare imported llamaindex run/).check();
+  const comparison = page.getByRole('region', {name:'Run comparison'});
+  await expect(comparison.getByText('Local import · not server-verified')).toBeVisible();
+  await expect(comparison.getByText('Raw retrieval scores from different frameworks or configurations are not directly comparable.')).toBeVisible();
+  await expect(comparison.locator('mark')).toHaveCount(0);
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', {name:'Export comparison CSV'}).click();
+  const download = await downloadPromise;
+  const csv = await readFile((await download.path())!, 'utf8');
+  expect(csv).toContain('"origin","experiment_id"');
+  expect(csv).toContain("'=2+2");
+  expect(csv).toContain('local-import-unverified');
+  expect(csv).toContain('<mark>Literal markup</mark>');
+
+  await page.getByRole('button', {name:'Clear imported evidence'}).click();
+  await expect(page.getByText('external-lab-run-001')).toHaveCount(0);
+  await page.getByRole('button', {name:'Disconnect'}).click();
+  await expect(page.getByLabel('Import framework evidence JSON')).toHaveCount(0);
+});

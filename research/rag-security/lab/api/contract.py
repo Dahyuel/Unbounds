@@ -38,6 +38,8 @@ class QueryInput(Input):
     query: str = Field(min_length=1, max_length=2_000)
     mode: RetrievalMode = "bm25"
     top_k: int = Field(default=5, ge=1, le=20, strict=True)
+    rerank: bool = Field(False, strict=True, exclude_if=lambda value: not value)
+    generate: bool = Field(False, strict=True, exclude_if=lambda value: not value)
     chunk_chars: int | None = Field(default=None, ge=100, le=4000, strict=True, exclude_if=lambda value: value is None)
     chunk_overlap: int | None = Field(default=None, ge=0, le=1000, strict=True, exclude_if=lambda value: value is None)
 
@@ -71,6 +73,7 @@ class DocumentHistoryResponse(BaseModel):
 class DocumentResult(DocumentInput):
     score: float = Field(allow_inf_nan=False)
     rank: int = Field(ge=1)
+    rerank_score: float | None = Field(default=None, allow_inf_nan=False, exclude_if=lambda value: value is None)
     chunk_start: int | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
     chunk_end: int | None = Field(default=None, ge=1, exclude_if=lambda value: value is None)
 
@@ -87,7 +90,11 @@ class QueryResult(BaseModel):
     framework: Framework = "custom-python"
     mode: RetrievalMode = "bm25"
     embedding_model: str | None = Field(default=None, exclude_if=lambda value: value is None)
-    answer: None = None
+    reranker_model: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    generation_model: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    reranked_candidates: int | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
+    answer: str | None = None
+    citations: list[DocumentId] | None = Field(default=None, exclude_if=lambda value: value is None)
     security_verdict: Literal["not_tested"] = "not_tested"
     results: list[DocumentResult]
     trace: RetrievalTrace

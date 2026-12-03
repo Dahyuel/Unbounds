@@ -17,6 +17,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from access import Access, read_grants
+from answering import answer_with_citations, rerank_candidates
 from chunking import chunk_windows
 from contract import (
     VERSION, DocumentHistoryResponse, DocumentId, DocumentInput, DocumentResult, DocumentsResponse,
@@ -25,7 +26,10 @@ from contract import (
     QueryResult, RetrievalTrace,
 )
 from dense_retrieval import dense_rank, hybrid_rank
-from model_interfaces import EmbeddingProvider, LocalModelConfig, LocalOpenAICompatibleAdapter, ModelInterfaceError
+from model_interfaces import (
+    EmbeddingProvider, GenerationProvider, LocalModelConfig, LocalOpenAICompatibleAdapter,
+    ModelInterfaceError, RerankingProvider,
+)
 from retrieval import bm25
 from store import DocumentStore
 
@@ -95,6 +99,8 @@ def create_app(
     framework: Framework = "custom-python", ranker: Ranker = custom_ranker, storage=None,
     embedding_provider: EmbeddingProvider | None = None, embedding_model: str | None = None,
     reader_configuration: str | None = None,
+    reranking_provider: RerankingProvider | None = None, reranker_model: str | None = None,
+    generation_provider: GenerationProvider | None = None, generation_model: str | None = None,
 ) -> FastAPI:
     store = storage if storage is not None else DocumentStore(path)
     lab = FastAPI(title="Unbounds RAG Research Lab API", version="1.0.0")
@@ -145,6 +151,12 @@ def create_app(
         return hybrid_rank(ranker(body.query, documents), dense) if body.mode == "hybrid" else dense
 
     def retrieve(body: QueryInput, access: Access) -> QueryResult:
+        if access.document_ids is not None and (body.rerank or body.generate):
+            raise HTTPException(403, "Document readers may use retrieval only.")
+        if body.rerank and reranking_provider is None:
+            raise HTTPException(503, "Local reranking is not configured.")
+        if body.generate and generation_provider is None:
+            raise HTTPException(503, "Local generation is not configured.")
         documents = visible_documents(access)
         chunks_considered = matched_chunks = None
         if body.chunk_chars is None:
@@ -164,11 +176,26 @@ def create_app(
                 if parent not in by_document:
                     by_document[parent] = {**row, "document_id": parent, "chunk_start": start, "chunk_end": end}
             ranked = list(by_document.values())
+        matched = len(ranked)
+        candidate_count = None
+        answer = citations = None
+        try:
+            if body.rerank and reranking_provider is not None:
+                ranked = rerank_candidates(body.query, ranked, body.top_k, reranking_provider)
+                candidate_count = len(ranked)
+            ranked = ranked[:body.top_k]
+            if body.generate and generation_provider is not None:
+                answer, citations = answer_with_citations(body.query, ranked, generation_provider)
+        except ModelInterfaceError as exc:
+            raise HTTPException(503, "Local model is unavailable or returned invalid data.") from exc
         return QueryResult(
             framework=framework, mode=body.mode,
             embedding_model=embedding_model if body.mode != "bm25" else None,
-            results=[DocumentResult(**row, rank=index) for index, row in enumerate(ranked[:body.top_k], start=1)],
-            trace=RetrievalTrace(documents_considered=len(documents), matched_documents=len(ranked),
+            reranker_model=reranker_model if body.rerank else None,
+            generation_model=generation_model if body.generate else None,
+            reranked_candidates=candidate_count, answer=answer, citations=citations,
+            results=[DocumentResult(**row, rank=index) for index, row in enumerate(ranked, start=1)],
+            trace=RetrievalTrace(documents_considered=len(documents), matched_documents=matched,
                                  chunks_considered=chunks_considered, matched_chunks=matched_chunks),
         )
 
@@ -177,8 +204,14 @@ def create_app(
         return {"ok": True, "contract_version": VERSION, "service": "rag-research-lab", "framework": framework}
 
     @lab.get("/api/v1/frameworks")
-    def frameworks(_: Access = Depends(require_lab_access)):
-        return {"contract_version": VERSION, "frameworks": [
+    def frameworks(access: Access = Depends(require_lab_access)):
+        meta = {}
+        if access.document_ids is None:
+            if reranking_provider is not None:
+                meta["reranking"] = {"available": True, "model": reranker_model}
+            if generation_provider is not None:
+                meta["generation"] = {"available": True, "model": generation_model}
+        return {"contract_version": VERSION, **meta, "frameworks": [
             {"id": name, "available": name == framework, "retrieval": (["bm25", "dense", "hybrid"] if embedding_provider else ["bm25"]) if name == framework else []}
             for name in FRAMEWORKS
         ] + [{"id": "reference-target", "available": False, "entrypoint": "reference_app (standalone baseline)"}]}
@@ -268,18 +301,26 @@ def build_from_env(*, framework: Framework = "custom-python", ranker: Ranker = c
     if choice == "postgres":
         from postgres_store import PostgresStore
         storage = PostgresStore()
-    embed_model = os.getenv("RAG_LAB_EMBEDDING_MODEL")
-    provider = None
-    if os.getenv("RAG_LAB_ENABLE_EMBEDDINGS") == "1":
-        config = LocalModelConfig(enabled=True, model=embed_model or "",
-                                  base_url=os.getenv("RAG_LAB_MODEL_BASE_URL", ""),
-                                  api_key=os.getenv("RAG_LAB_MODEL_API_KEY"))
-        config.validated_base_url()  # Refuse a missing model or non-local endpoint at startup.
-        provider = LocalOpenAICompatibleAdapter(config)
+    def setup_model(flag: str, name: str, prefix: str):
+        model = os.getenv(name)
+        if os.getenv(flag) != "1":
+            return None, None
+        config = LocalModelConfig(enabled=True, model=model or "",
+                                  base_url=os.getenv(f"RAG_LAB_{prefix}_BASE_URL") or os.getenv("RAG_LAB_MODEL_BASE_URL", ""),
+                                  api_key=os.getenv(f"RAG_LAB_{prefix}_API_KEY") or os.getenv("RAG_LAB_MODEL_API_KEY"))
+        config.validated_base_url()
+        return LocalOpenAICompatibleAdapter(config), model
+
+    embedding, embed_model = setup_model("RAG_LAB_ENABLE_EMBEDDINGS", "RAG_LAB_EMBEDDING_MODEL", "EMBEDDING")
+    reranking, reranker_model = setup_model("RAG_LAB_ENABLE_RERANKING", "RAG_LAB_RERANKER_MODEL", "RERANKER")
+    generation, generation_model = setup_model("RAG_LAB_ENABLE_GENERATION", "RAG_LAB_GENERATION_MODEL", "GENERATION")
     return create_app(Path(os.getenv("RAG_LAB_DB", ".data/rag-lab.sqlite3")), configured_credentials(),
                       framework=framework, ranker=ranker, storage=storage,
-                      embedding_provider=provider, embedding_model=embed_model,
+                      embedding_provider=embedding, embedding_model=embed_model,
+                      reranking_provider=reranking, reranker_model=reranker_model,
+                      generation_provider=generation, generation_model=generation_model,
                       reader_configuration=os.getenv("RAG_LAB_DOCUMENT_READERS"))
+
 
 
 app = build_from_env()

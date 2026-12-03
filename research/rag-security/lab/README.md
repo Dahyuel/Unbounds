@@ -62,7 +62,7 @@ gateway. Imported and inline documents share tenant scoping and are versioned.
 Deletion removes a document from active retrieval, not historical revisions or
 previously saved evidence. Export an individual run as JSON, or select runs
 from the active workspace history for side-by-side comparison and CSV
-export. The comparison does not aggregate separate framework workspaces.
+export. To compare separate framework workspaces, import selected evidence JSON files into the dashboard. Imported evidence remains in page memory and is explicitly marked unverified.
 
 Run one framework at a time, with its own Python 3.12 environment and
 `RAG_LAB_DB` path. Use the shared API requirements along with the individual
@@ -91,8 +91,30 @@ model identifier. Credential configuration, if needed, is server-side only
 (`RAG_LAB_MODEL_API_KEY`). Do not route a hosted service through loopback.
 The API advertises dense and hybrid only when configured; if the local server
 fails, the request fails without silently switching providers or modes.
-Tests use a synthetic vector test double; no real embedding or generation
-result is implied. Reranking and chat generation are not wired into this API.
+Tests use a synthetic vector test double. The separate Kaggle notebook ran the
+E5-large model but does not back this live API.
+
+### Optional reranking and source-linked answers
+
+Both switches are off by default. To connect an already running loopback
+model service, set `RAG_LAB_ENABLE_RERANKING=1` and `RAG_LAB_RERANKER_MODEL`
+for an endpoint with indexed `/v1/rerank` results, or
+`RAG_LAB_ENABLE_GENERATION=1` and `RAG_LAB_GENERATION_MODEL` for an endpoint
+with `/v1/chat/completions`. Use `RAG_LAB_RERANKER_BASE_URL` or
+`RAG_LAB_GENERATION_BASE_URL` to override the common `RAG_LAB_MODEL_BASE_URL`.
+Set an optional separate `_API_KEY` only in server-side secret configuration.
+No server, default model, hosted fallback, or download is selected.
+
+An operator can set `rerank:true` or `generate:true` in a query or saved
+experiment; document-reader tokens cannot request these stages. All eligible
+passages come from the authenticated tenant. Reranking operates on a bounded
+candidate set and returns its score separately from the retrieval score.
+An answer uses at most five short excerpts and citations are checked against
+those excerpts on the server. Citation provenance does not prove the answer
+is factually supported; review generated text. No tools or external actions
+are passed to the model. If a provider fails or returns invalid output the
+run fails without writing a partial experiment. The default Compose stack
+has no model service and only the model-free path is enabled.
 
 The optional [PostgreSQL adapter](deploy/postgres.md) uses an isolated
 disposable database in CI for integration. SQLite remains the default. The

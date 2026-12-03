@@ -94,3 +94,16 @@ The runner reads only the existing normal queries and trusted reference document
   `afc5c61cc99639965534542e3d682a334ad3cc72c79795e29d79e5ff565463ef`.
   CSV SHA-256:
   `c86d3406acacfb8243f031063e0d7537c1519c7008fc2df58a8f39275b6e0f3a`.
+
+## Optional model steps and cross-workspace comparison
+
+- The API and dashboard can now request opt-in local reranking and source-linked
+  generated answers in any framework service. Default BM25 records retain the
+  original shape. Scoped reader grants never enable model answer/rerank stages.
+  Answer citation IDs are checked against the exact evidence sent, not against
+  factual entailment. Dot Cloud passed 35 API/parser tests, all four shared contracts and live HTTP through the dashboard proxy into deterministic loopback service doubles. Kaggle E5-large
+  results do not imply a live API model server or real reranker/generator runs.
+- Operators can import selected evidence JSON from separate framework workspaces
+  to compare with connected workspace history without uploading or persisting it.
+  Imported data is labelled unverified; raw retrieval scores are not comparable
+  across systems. Browser verification for this new import flow is in CI.

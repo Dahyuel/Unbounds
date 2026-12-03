@@ -1,6 +1,6 @@
 """Opt-in, loopback-only interfaces for local model services.
 
-This module is deliberately not wired into the research API. No model is enabled
+No model is enabled
 or selected by default, and there is no hosted-provider fallback.
 """
 from __future__ import annotations
@@ -123,7 +123,7 @@ class LocalModelConfig:
         return f"http://127.0.0.1:{port}" if host.lower() == "localhost" else f"http://{parsed.netloc}"
 
 
-class LocalOpenAICompatibleAdapter(EmbeddingProvider, GenerationProvider):
+class LocalOpenAICompatibleAdapter(EmbeddingProvider, RerankingProvider, GenerationProvider):
     """OpenAI-shaped embeddings/chat client restricted to a local loopback server."""
     def __init__(self, config: LocalModelConfig, transport: Transport | None = None):
         self.config = config
@@ -175,6 +175,29 @@ class LocalOpenAICompatibleAdapter(EmbeddingProvider, GenerationProvider):
                 raise ModelTransportError("Local model server returned invalid embeddings")
             vectors.append([float(x) for x in vector])
         return vectors
+
+    def rerank(self, query: str, documents: Sequence[str]) -> list[float]:
+        """Read all one-per-document results from a loopback /v1/rerank endpoint."""
+        if (not isinstance(query, str) or not query or len(query) > 2000
+                or not 1 <= len(documents) <= 40
+                or any(not isinstance(d, str) or not 1 <= len(d) <= 2500 for d in documents)):
+            raise ModelInterfaceError("Reranking request is invalid")
+        response = self._post_json("/v1/rerank", {
+            "model": self.config.model, "query": query, "documents": list(documents), "top_n": len(documents),
+        })
+        results = response.get("results")
+        if not isinstance(results, list) or len(results) != len(documents):
+            raise ModelTransportError("Local reranker returned invalid results")
+        scores: dict[int, float] = {}
+        for row in results:
+            if not isinstance(row, dict):
+                raise ModelTransportError("Local reranker returned invalid results")
+            i, score = row.get("index"), row.get("relevance_score")
+            if (type(i) is not int or i in scores or not 0 <= i < len(documents)
+                    or type(score) not in (int, float) or abs(score) > 1e100 or not math.isfinite(score)):
+                raise ModelTransportError("Local reranker returned invalid results")
+            scores[i] = float(score)
+        return [scores[i] for i in range(len(documents))]
 
     def generate(self, messages: Sequence[dict[str, str]], *, max_tokens: int = 512) -> str:
         if not messages or len(messages) > 64 or not (1 <= max_tokens <= 4096):

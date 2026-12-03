@@ -47,7 +47,8 @@ async function proxy(request: NextRequest, parts: string[]) {
   try { url = new URL(`/api/v1/${parts.map(encodeURIComponent).join('/')}`, base); }
   catch { return NextResponse.json({ detail: 'Research API is not configured.' }, { status: 503 }); }
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10_000);
+  const runOperation = request.method === 'POST' && parts.length === 1 && ['query', 'experiments'].includes(resource);
+  const timeout = setTimeout(() => controller.abort(), runOperation ? 50_000 : 10_000);
   try {
     let requestBody: string | undefined;
     try { requestBody = await boundedJsonBody(request, importRoute ? 1536 * 1024 : MAX_BODY_BYTES); }

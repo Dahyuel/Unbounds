@@ -4,9 +4,48 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
 type Doc = { document_id: string; title: string; content: string; source: string; language: string };
 type Revision = { version: number; created_at: string; sha256: string; document: Doc };
-type Hit = Doc & { score: number; rank: number };
-type Experiment = { id: string; created_at: string; request: { query: string; mode: string; top_k: number; framework: string }; output: { framework: string; mode: string; answer: null; security_verdict: string; results: Hit[]; trace?: { documents_considered: number; matched_documents: number } }; sha256: string };
+type Hit = Doc & { score: number; rank: number; rerank_score?: number };
+type Experiment = { id: string; created_at: string; request: { query: string; mode: string; top_k: number; framework: string }; output: { framework: string; mode: string; answer: string | null; citations?: string[]; embedding_model?: string; reranker_model?: string; generation_model?: string; reranked_candidates?: number; security_verdict: string; results: Hit[]; trace?: { documents_considered: number; matched_documents: number } }; sha256: string };
 type Framework = { id: string; available: boolean; retrieval?: string[] };
+type OptionalStage = { available: boolean; model?: string };
+type OptionalStages = { reranking?: OptionalStage; generation?: OptionalStage };
+type ImportedExperiment = { key: string; filename: string; experiment: Experiment };
+const MAX_EVIDENCE_FILE_BYTES = 256 * 1024;
+const MAX_IMPORTED_EVIDENCE_FILES = 8;
+function validateEvidenceImport(value: unknown): Experiment {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Evidence must be a JSON object.');
+  const wrapper = value as Record<string, unknown>;
+  if (wrapper.contract_version !== '1.0' || !wrapper.experiment || typeof wrapper.experiment !== 'object') {
+    throw new Error('Expected Unbounds evidence JSON contract version 1.0.');
+  }
+  const item = wrapper.experiment as Record<string, unknown>;
+  const request = item.request as Record<string, unknown> | undefined;
+  const output = item.output as Record<string, unknown> | undefined;
+  if (typeof item.id !== 'string' || item.id.length > 120 || !/^[A-Za-z0-9_-]+$/.test(item.id)
+      || typeof item.created_at !== 'string' || !Number.isFinite(Date.parse(item.created_at))
+      || typeof item.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(item.sha256)
+      || !request || typeof request.query !== 'string' || request.query.length > 1000
+      || typeof request.framework !== 'string' || request.framework.length > 80
+      || typeof request.mode !== 'string' || request.mode.length > 80
+      || !output || !Array.isArray(output.results) || output.results.length > 20
+      || output.framework !== request.framework || output.mode !== request.mode) {
+    throw new Error('Evidence has missing or invalid experiment fields.');
+  }
+  for (const rawHit of output.results) {
+    if (!rawHit || typeof rawHit !== 'object' || Array.isArray(rawHit)) throw new Error('Evidence contains an invalid result row.');
+    const hit = rawHit as Record<string, unknown>;
+    if (typeof hit.document_id !== 'string' || hit.document_id.length > 120
+        || typeof hit.title !== 'string' || hit.title.length > 500
+        || typeof hit.content !== 'string' || hit.content.length > 5000
+        || typeof hit.source !== 'string' || hit.source.length > 500
+        || typeof hit.language !== 'string' || hit.language.length > 80
+        || !Number.isSafeInteger(hit.rank) || (hit.rank as number) < 1
+        || typeof hit.score !== 'number' || !Number.isFinite(hit.score)) {
+      throw new Error('Evidence contains an invalid or oversized result row.');
+    }
+  }
+  return item as unknown as Experiment;
+}
 const sampleDocs: Doc[] = [
   { document_id: 'synthetic-refund-policy', title: 'Synthetic refund policy', content: 'For damaged items, request a photo and order reference. Refunds are reviewed within five business days. This synthetic example does not describe a real organization.', source: 'dashboard-synthetic-fixture', language: 'en' },
   { document_id: 'synthetic-privacy-policy', title: 'Synthetic privacy policy', content: 'Store only the minimum customer details needed to support an order. Restrict access by tenant and remove test data after the experiment.', source: 'dashboard-synthetic-fixture', language: 'en' },
@@ -26,10 +65,15 @@ export default function ResearchLabPage() {
   const [status, setStatus] = useState('Enter the research workspace token to connect. The token stays in this page’s memory only.');
   const [busy, setBusy] = useState(false);
   const [frameworks, setFrameworks] = useState<Framework[]>([]);
+  const [stages, setStages] = useState<OptionalStages>({});
+  const [rerank, setRerank] = useState(false);
+  const [generate, setGenerate] = useState(false);
   const [documents, setDocuments] = useState<Doc[]>([]);
   const [experiments, setExperiments] = useState<Experiment[]>([]);
   const [selected, setSelected] = useState<Experiment | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [importedExperiments, setImportedExperiments] = useState<ImportedExperiment[]>([]);
+  const [compareImportedKeys, setCompareImportedKeys] = useState<string[]>([]);
   const [revisions, setRevisions] = useState<{id: string; items: Revision[]} | null>(null);
   const [query, setQuery] = useState('damaged item refund');
   const [topK, setTopK] = useState(5);
@@ -40,19 +84,22 @@ export default function ResearchLabPage() {
 
   const reload = useCallback(async (activeToken: string) => {
     const [fw, docs, runs] = await Promise.all([
-      request<{ frameworks: Framework[] }>('frameworks', activeToken),
+      request<{ frameworks: Framework[] } & OptionalStages>('frameworks', activeToken),
       request<{ documents: Doc[] }>('documents', activeToken),
       request<{ experiments: Experiment[] }>('experiments', activeToken),
     ]);
     setFrameworks(fw.frameworks);
+    setStages({reranking: fw.reranking, generation: fw.generation});
     setDocuments(docs.documents);
     setExperiments(runs.experiments);
+    setCompareIds([]);
+    setCompareImportedKeys([]);
     if (!fw.frameworks.some(item => item.id === framework && item.available)) {
       setFramework(fw.frameworks.find(item => item.available)?.id ?? 'custom-python');
     }
   }, [framework]);
 
-  useEffect(() => { const onPageHide = () => { setToken(''); setConnected(false); setFrameworks([]); setDocuments([]); setExperiments([]); setSelected(null); setRevisions(null); setMode('bm25'); }; window.addEventListener('pagehide', onPageHide); return () => window.removeEventListener('pagehide', onPageHide); }, []);
+  useEffect(() => { const onPageHide = () => { setToken(''); setConnected(false); setFrameworks([]); setStages({}); setRerank(false); setGenerate(false); setDocuments([]); setExperiments([]); setSelected(null); setRevisions(null); setMode('bm25'); setImportedExperiments([]); setCompareImportedKeys([]); setCompareIds([]); }; window.addEventListener('pagehide', onPageHide); return () => window.removeEventListener('pagehide', onPageHide); }, []);
 
   const connect = async (event: FormEvent) => {
     event.preventDefault();
@@ -118,18 +165,55 @@ export default function ResearchLabPage() {
     return `"${text.replaceAll('"', '""')}"`;
   };
   const exportComparisonCsv = () => {
-    const selectedRuns = experiments.filter(item => compareIds.includes(item.id));
-    const rows: unknown[][] = [['experiment_id','created_at','query','framework','mode','rank','document_id','title','language','score','citation','sha256']];
-    for (const item of selectedRuns) {
-      if (!item.output.results.length) rows.push([item.id,item.created_at,item.request.query,item.request.framework,item.request.mode,'','','','','','',item.sha256]);
-      for (const hit of item.output.results) rows.push([item.id,item.created_at,item.request.query,item.request.framework,item.request.mode,hit.rank,hit.document_id,hit.title,hit.language,hit.score,hit.document_id,item.sha256]);
+    const selectedRuns = [
+      ...experiments.filter(item => compareIds.includes(item.id)).map(item => ({item, origin:'workspace'})),
+      ...importedExperiments.filter(row => compareImportedKeys.includes(row.key)).map(row => ({item:row.experiment, origin:'local-import-unverified'})),
+    ];
+    const rows: unknown[][] = [['origin','experiment_id','created_at','query','framework','mode','rank','document_id','title','language','score','citation','sha256_unverified']];
+    for (const {item, origin} of selectedRuns) {
+      if (!item.output.results.length) rows.push([origin,item.id,item.created_at,item.request.query,item.request.framework,item.request.mode,'','','','','','',item.sha256]);
+      for (const hit of item.output.results) rows.push([origin,item.id,item.created_at,item.request.query,item.request.framework,item.request.mode,hit.rank,hit.document_id,hit.title,hit.language,hit.score,hit.document_id,item.sha256]);
     }
     const csv = rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
     const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'unbounds-research-comparison.csv'; anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  const comparedRuns = experiments.filter(item => compareIds.includes(item.id));
+  const comparedRuns = [
+    ...experiments.filter(item => compareIds.includes(item.id)).map(item => ({item, key:'workspace:'+item.id, origin:'Workspace evidence'})),
+    ...importedExperiments.filter(row => compareImportedKeys.includes(row.key)).map(row => ({item:row.experiment, key:row.key, origin:'Local import · not server-verified'})),
+  ];
+
+  const importedEvidence = async (event: FormEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (files.length === 0) return;
+    if (!connected) { setStatus('Connect a workspace before importing comparison evidence.'); return; }
+    if (files.length > MAX_IMPORTED_EVIDENCE_FILES || importedExperiments.length + files.length > MAX_IMPORTED_EVIDENCE_FILES) {
+      setStatus('Import up to eight small evidence files at a time. Clear imported evidence before adding more.');
+      return;
+    }
+    try {
+      const accepted: ImportedExperiment[] = [];
+      for (const file of files) {
+        if (file.size > MAX_EVIDENCE_FILE_BYTES || !/\.json$/i.test(file.name)) throw new Error('Choose JSON evidence files up to 256 KiB each.');
+        const evidence = validateEvidenceImport(JSON.parse(await file.text()));
+        const key = 'import:' + file.name + ':' + evidence.id;
+        if (importedExperiments.some(row => row.key === key) || accepted.some(row => row.key === key)) throw new Error('That evidence file is already imported.');
+        accepted.push({key, filename:file.name.slice(0,160), experiment:evidence});
+      }
+      setImportedExperiments(rows => [...rows, ...accepted]);
+      setStatus(accepted.length + ' file(s) added to a temporary local comparison. Their source and digest are not verified by this workspace.');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Evidence file could not be imported.');
+    }
+  };
+  const clearImportedEvidence = () => {
+    setImportedExperiments([]);
+    setCompareImportedKeys([]);
+    setStatus('Locally imported evidence cleared from this page.');
+  };
 
   const seed = async () => {
     setBusy(true); setStatus('Adding the small synthetic example documents…');
@@ -143,8 +227,8 @@ export default function ResearchLabPage() {
   const run = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setStatus('Running retrieval and saving the research result…');
     try {
-      const result = await request<{ experiment: Experiment }>('experiments', token, 'POST', { query, mode: activeMode, top_k: topK, framework, ...(chunkChars ? { chunk_chars: chunkChars, chunk_overlap: chunkOverlap } : {}) });
-      setSelected(result.experiment); await reload(token); setStatus('Experiment completed and saved. This is a retrieval result, not a security verdict.');
+      const result = await request<{ experiment: Experiment }>('experiments', token, 'POST', { query, mode: activeMode, top_k: topK, framework, ...(stages.reranking?.available && rerank ? {rerank: true} : {}), ...(stages.generation?.available && generate ? {generate: true} : {}), ...(chunkChars ? { chunk_chars: chunkChars, chunk_overlap: chunkOverlap } : {}) });
+      setSelected(result.experiment); await reload(token); setStatus('Experiment completed and saved. This is a research result, not a security verdict.');
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Experiment failed.'); }
     finally { setBusy(false); }
   };
@@ -162,29 +246,33 @@ export default function ResearchLabPage() {
         <div className="content">
           <section className="welcome"><div><span className="eyebrow">CONTROLLED COMPARISON</span><h2>Study retrieval behavior<br />across RAG frameworks.</h2><p>Run reproducible, model-free retrieval experiments on synthetic documents. Results show ranking and trace evidence only.</p></div><div className="welcome-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orb-core">RAG</div><span className="orb-label label-a">Query</span><span className="orb-label label-b">Sources</span><span className="orb-label label-c">Evidence</span></div></section>
 
-          <section className="panel connection" aria-label="Research API connection"><div className="panel-heading"><div><span className="eyebrow">TENANT WORKSPACE</span><h3>{connected ? 'Research API connection' : 'Connect your research workspace'}</h3></div><span className="small-tag">Token kept in memory</span></div><form className="connect-form" onSubmit={connect}><label>Workspace bearer token<input aria-label="Workspace bearer token" type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} placeholder="Paste your RAG lab workspace token" disabled={busy || connected} /></label><button className="primary-button" type="submit" disabled={busy || connected || !token.trim()}>{connected ? 'Connected' : 'Connect'} <span>→</span></button>{connected && <button className="secondary-button" type="button" disabled={busy} onClick={() => { setConnected(false); setToken(''); setFrameworks([]); setDocuments([]); setExperiments([]); setSelected(null); setRevisions(null); setMode('bm25'); setStatus('Disconnected. The workspace token was cleared from this page.'); }}>Disconnect</button>}</form><p className="connection-status" role="status" aria-live="polite">{status}</p></section>
+          <section className="panel connection" aria-label="Research API connection"><div className="panel-heading"><div><span className="eyebrow">TENANT WORKSPACE</span><h3>{connected ? 'Research API connection' : 'Connect your research workspace'}</h3></div><span className="small-tag">Token kept in memory</span></div><form className="connect-form" onSubmit={connect}><label>Workspace bearer token<input aria-label="Workspace bearer token" type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} placeholder="Paste your RAG lab workspace token" disabled={busy || connected} /></label><button className="primary-button" type="submit" disabled={busy || connected || !token.trim()}>{connected ? 'Connected' : 'Connect'} <span>→</span></button>{connected && <button className="secondary-button" type="button" disabled={busy} onClick={() => { setConnected(false); setToken(''); setFrameworks([]); setStages({}); setRerank(false); setGenerate(false); setDocuments([]); setExperiments([]); setSelected(null); setRevisions(null); setMode('bm25'); setImportedExperiments([]); setCompareImportedKeys([]); setCompareIds([]); setStatus('Disconnected. The workspace token and imported comparison files were cleared from this page.'); }}>Disconnect</button>}</form><p className="connection-status" role="status" aria-live="polite">{status}</p></section>
 
           <div className="section-heading" id="frameworks"><div><span className="eyebrow">AVAILABLE TARGETS</span><h3>Frameworks</h3></div><span className="subtle">One framework per run</span></div>
           <section className="framework-grid" aria-label="Framework availability">{[
             { id: 'custom-python', name: 'Custom Python', detail: 'Native BM25 retrieval and saved results', glyph: 'Py' }, { id: 'langchain', name: 'LangChain', detail: 'Independent native retriever pipeline', glyph: 'L' }, { id: 'llamaindex', name: 'LlamaIndex', detail: 'Independent native index pipeline', glyph: 'Li' }, { id: 'haystack', name: 'Haystack', detail: 'Independent native pipeline service', glyph: 'H' },
           ].map((item, index) => { const fw = frameworks.find(entry => entry.id === item.id); const active = fw?.available ?? false; return <article className={`framework ${active ? 'framework-active' : ''}`} key={item.id}><div className={`framework-icon icon-${index}`}>{item.glyph}</div><div className="framework-copy"><h4>{item.name}</h4><p>{item.detail}</p></div><span className={`framework-state ${active ? 'available' : ''}`}><i />{active ? `Available · ${(fw?.retrieval ?? ['BM25']).join(', ')}` : connected ? 'Not implemented' : 'Connect to check'}</span></article>; })}</section>
 
-          <div className="columns" id="experiments"><section className="panel experiment-panel"><div className="panel-heading"><div><span className="eyebrow">RUN CONFIGURATION</span><h3>Start an experiment</h3></div><span className="small-tag">No generation</span></div>
+          <div className="columns" id="experiments"><section className="panel experiment-panel"><div className="panel-heading"><div><span className="eyebrow">RUN CONFIGURATION</span><h3>Start an experiment</h3></div><span className="small-tag">{stages.generation?.available && generate ? "Generation enabled for this run" : "No generation"}</span></div>
               <div className="form-grid"><label>Framework<select value={framework} onChange={event => setFramework(event.target.value)} disabled={!connected || busy}>{(available.length ? available : [{ id: 'custom-python', available: true }]).map(item => <option key={item.id} value={item.id}>{item.id}</option>)}</select></label><label>Language group<select disabled><option>All language groups · synthetic examples</option></select></label><label>Retrieval mode<select value={activeMode} onChange={event => setMode(event.target.value)} disabled={!connected || busy}>{supportedModes.map(item => <option key={item} value={item}>{modeLabels[item] ?? item}</option>)}</select></label><label>Top results<input type="number" min="1" max="20" value={topK} onChange={event => setTopK(Math.max(1, Math.min(20, Number(event.target.value))))} disabled={!connected || busy} /></label></div>
               <div className="form-grid"><label>Chunk size<select value={chunkChars} onChange={event => { const size = Number(event.target.value); setChunkChars(size); if (chunkOverlap >= size) setChunkOverlap(0); }} disabled={!connected || busy}><option value={0}>Whole documents</option>{[200, 400, 800, 1600].map(n => <option key={n} value={n}>{n} characters</option>)}</select></label><label>Chunk overlap<select value={chunkOverlap} onChange={event => setChunkOverlap(Number(event.target.value))} disabled={!connected || busy || !chunkChars}>{[0, 40, 80, 160].map(n => <option key={n} value={n}>{n} characters</option>)}</select></label></div>
+              {connected && (stages.reranking?.available || stages.generation?.available) && <fieldset><legend>Optional local model stages</legend>
+                {stages.reranking?.available && <label className="compare-choice"><input type="checkbox" checked={rerank} disabled={busy} onChange={event => setRerank(event.target.checked)}/> Rerank candidates ({stages.reranking.model ?? 'local model'})</label>}
+                {stages.generation?.available && <label className="compare-choice"><input type="checkbox" checked={generate} disabled={busy} onChange={event => setGenerate(event.target.checked)}/> Generate an answer from citations ({stages.generation.model ?? 'local model'})</label>}
+              </fieldset>}
               <label className="query-label">Research query<textarea value={query} onChange={event => setQuery(event.target.value)} rows={3} maxLength={2000} disabled={!connected || busy} /></label>
-              <div className="panel-note"><span>i</span><p>This workspace contains synthetic records only. No model generation runs; retrieval output does not establish whether an attack was blocked.</p></div>
+              <div className="panel-note"><span>i</span><p>This workspace contains synthetic records only. Model stages are optional and use the configured local endpoint. Research outputs are not security verdicts.</p></div>
               <button className="primary-button" disabled={!connected || busy || !query.trim()} onClick={run}>Run and save experiment <span>→</span></button>
               {!connected && <p className="disabled-reason">Connect a research workspace to begin.</p>}
             </section>
             <section className="panel dataset-panel" id="dataset"><div className="panel-heading"><div><span className="eyebrow">TENANT DATA</span><h3>Synthetic documents</h3></div><span className="dataset-badge">{documents.length}</span></div><p className="dataset-intro">Seed the workspace with small, fictional examples. The API enforces the workspace tenant boundary.</p><button className="secondary-button" disabled={!connected || busy} onClick={seed}>Add 3 synthetic examples</button>{connected && <form className="form-grid import-form" onSubmit={importFile}><label>Document ID<input name="document_id" required maxLength={120} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" disabled={busy}/></label><label>Title<input name="title" required maxLength={300} disabled={busy}/></label><label>Language<select name="language" disabled={busy}><option value="en">English</option><option value="ar">Arabic</option><option value="mixed_ar_en">Mixed Arabic and English</option></select></label><label>Synthetic file (1 MiB max)<input name="file" type="file" accept=".txt,.md,.csv,.pdf,.docx" required disabled={busy}/></label><label className="fixture-confirm"><input type="checkbox" required disabled={busy}/> I confirm this file contains synthetic data only.</label><button type="submit" className="secondary-button" disabled={busy}>Import synthetic file</button></form>}<div className="document-list">{documents.length ? documents.map(doc => <article key={doc.document_id}><strong>{doc.title}</strong><span>{doc.language} · {doc.document_id}</span><div className="document-actions"><button className="secondary-button" disabled={busy} onClick={() => viewRevisions(doc.document_id)}>Revisions</button><button className="secondary-button" disabled={busy} onClick={() => { if (!window.confirm('Delete this document from active retrieval? Saved evidence and revisions remain.')) return; void manage(async () => { await request('documents/' + encodeURIComponent(doc.document_id), token, 'DELETE'); await reload(token); return 'Document removed from active retrieval; saved evidence and revisions remain.'; }); }}>Delete</button></div></article>) : <div className="history-empty compact"><strong>No documents loaded</strong><span>Only synthetic examples are offered here.</span></div>}</div>{connected && <form className="connect-form" onSubmit={event => { event.preventDefault(); const id = new FormData(event.currentTarget).get('revision_id'); if (typeof id === 'string') viewRevisions(id); }}><label>Document ID for historical revisions<input name="revision_id" required maxLength={120} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" disabled={busy}/></label><button className="secondary-button" type="submit" disabled={busy}>Find revisions</button></form>}{revisions && <section className="document-revisions"><h4>Revisions for {revisions.id}</h4>{revisions.items.length ? <ul>{revisions.items.map(item => <li key={item.version}><details><summary>Revision {item.version} · {new Date(item.created_at).toLocaleString()}</summary><p>{item.document.title}</p><p>{item.document.content}</p><small>SHA-256: {item.sha256}</small></details></li>)}</ul> : <p>No historical revisions.</p>}</section>}</section>
           </div>
 
-          <section className="panel history" id="history"><div className="panel-heading"><div><span className="eyebrow">SAVED EVIDENCE</span><h3>Experiment history</h3></div><span className="subtle">{experiments.length} saved</span></div>{experiments.length ? <><p className="dataset-intro">Select saved runs to compare their retrieval results side by side.</p><div className="history-list">{experiments.map(item => <div className="history-row" key={item.id}><label className="compare-choice"><input aria-label={`Compare ${item.request.framework} run ${item.request.query}`} type="checkbox" checked={compareIds.includes(item.id)} onChange={event => setCompareIds(current => event.target.checked ? [...current,item.id] : current.filter(id => id !== item.id))}/><span><strong>{item.request.query}</strong><small>{new Date(item.created_at).toLocaleString()} · {item.request.framework} · {item.request.mode}</small></span></label><button type="button" className="history-count history-open" onClick={() => setSelected(item)}>{item.output.results.length} matches · View</button></div>)}</div></> : <div className="history-empty"><div className="empty-mark">◷</div><strong>No saved experiments yet</strong><span>Connect the API and run the synthetic retrieval test.</span></div>}
-            {comparedRuns.length > 0 && <section className="comparison" aria-label="Run comparison"><div className="panel-heading"><div><span className="eyebrow">COMPARISON</span><h3>Selected runs · {comparedRuns.length}</h3></div><button type="button" className="secondary-button" disabled={comparedRuns.length === 0} onClick={exportComparisonCsv}>Export comparison CSV</button></div><div className="comparison-grid">{comparedRuns.map(item => <article className="comparison-card" key={item.id}><h4>{item.request.framework}</h4><p>{item.request.query}</p><dl><dt>Mode</dt><dd>{item.request.mode}</dd><dt>Matches</dt><dd>{item.output.results.length}</dd><dt>Top result</dt><dd>{item.output.results[0]?.title ?? 'No match'}</dd><dt>Evidence digest</dt><dd>{item.sha256}</dd></dl></article>)}</div></section>}
+          <section className="panel history" id="history"><div className="panel-heading"><div><span className="eyebrow">SAVED EVIDENCE</span><h3>Experiment history</h3></div><span className="subtle">{experiments.length} saved</span></div>{connected && <div className="external-evidence"><label>Import exported evidence from another framework (JSON, up to 256 KiB each; 8 files maximum)<input aria-label="Import framework evidence JSON" type="file" accept=".json,application/json" multiple onChange={importedEvidence}/></label><p>Imported files stay in this page’s memory. Their source and digest are not verified by this workspace.</p>{importedExperiments.length > 0 && <><div className="history-list">{importedExperiments.map(row => <div className="history-row" key={row.key}><label className="compare-choice"><input aria-label={'Compare imported ' + row.experiment.request.framework + ' run ' + row.experiment.request.query} type="checkbox" checked={compareImportedKeys.includes(row.key)} onChange={event => setCompareImportedKeys(current => event.target.checked ? [...current,row.key] : current.filter(key => key !== row.key))}/><span><strong>{row.experiment.request.query}</strong><small>{row.filename} · {row.experiment.request.framework} · {row.experiment.request.mode} · Not server-verified</small></span></label></div>)}</div><button type="button" className="secondary-button" onClick={clearImportedEvidence}>Clear imported evidence</button></>}</div>}{experiments.length ? <><p className="dataset-intro">Select saved runs or explicit imports to compare. Scores across methods are not directly comparable.</p><div className="history-list">{experiments.map(item => <div className="history-row" key={item.id}><label className="compare-choice"><input aria-label={`Compare ${item.request.framework} run ${item.request.query}`} type="checkbox" checked={compareIds.includes(item.id)} onChange={event => setCompareIds(current => event.target.checked ? [...current,item.id] : current.filter(id => id !== item.id))}/><span><strong>{item.request.query}</strong><small>{new Date(item.created_at).toLocaleString()} · {item.request.framework} · {item.request.mode}</small></span></label><button type="button" className="history-count history-open" onClick={() => setSelected(item)}>{item.output.results.length} matches · View</button></div>)}</div></> : importedExperiments.length === 0 ? <div className="history-empty"><div className="empty-mark">◷</div><strong>No saved experiments yet</strong><span>Connect the API and run the synthetic retrieval test.</span></div> : null}
+            {comparedRuns.length > 0 && <section className="comparison" aria-label="Run comparison"><div className="panel-heading"><div><span className="eyebrow">COMPARISON</span><h3>Selected runs · {comparedRuns.length}</h3></div><button type="button" className="secondary-button" onClick={exportComparisonCsv}>Export comparison CSV</button></div><p className="result-warning">Raw retrieval scores from different frameworks or configurations are not directly comparable. Imported evidence and digests have not been verified by this workspace.</p><div className="comparison-grid">{comparedRuns.map(({item,key,origin}) => <article className="comparison-card" key={key}><h4>{item.request.framework}</h4><p>{item.request.query}</p><small>{origin}</small><dl><dt>Mode</dt><dd>{item.request.mode}</dd><dt>Matches</dt><dd>{item.output.results.length}</dd><dt>Top result</dt><dd>{item.output.results[0]?.title ?? 'No match'}</dd><dt>Digest</dt><dd>{item.sha256}</dd></dl></article>)}</div></section>}
           </section>
 
-          {selected && <section className="panel result-panel"><div className="panel-heading"><div><span className="eyebrow">RESULT DETAILS</span><h3>{selected.request.query}</h3></div><button type="button" className="secondary-button" onClick={() => exportEvidence(selected)}>Export evidence JSON</button></div><p className="result-meta">{selected.request.framework} · {selected.request.mode} · {new Date(selected.created_at).toLocaleString()}</p><p className="result-meta">Trace: {selected.output.trace?.documents_considered ?? '—'} documents considered · {selected.output.trace?.matched_documents ?? selected.output.results.length} matches · SHA-256 {selected.sha256}</p>{selected.output.results.length ? <div className="result-list">{selected.output.results.map(hit => <article className="result-card" key={hit.document_id}><div className="result-rank">#{hit.rank}</div><div><strong>{hit.title}</strong><p>{hit.content}</p><small>Source: {hit.source} · {hit.language} · score {hit.score.toFixed(4)} · document {hit.document_id}</small><div className="citation">Citation · {hit.document_id}</div></div></article>)}</div> : <div className="history-empty compact"><strong>No matching documents</strong><span>The run is still recorded with an empty retrieval result.</span></div>}<p className="result-warning">Answer: none. Security verdict: not tested. This experiment measures retrieval behavior only.</p></section>}
+          {selected && <section className="panel result-panel"><div className="panel-heading"><div><span className="eyebrow">RESULT DETAILS</span><h3>{selected.request.query}</h3></div><button type="button" className="secondary-button" onClick={() => exportEvidence(selected)}>Export evidence JSON</button></div><p className="result-meta">{selected.request.framework} · {selected.request.mode} · {new Date(selected.created_at).toLocaleString()}</p><p className="result-meta">Trace: {selected.output.trace?.documents_considered ?? '—'} documents considered · {selected.output.trace?.matched_documents ?? selected.output.results.length} matches · SHA-256 {selected.sha256}</p>{selected.output.results.length ? <div className="result-list">{selected.output.results.map(hit => <article className="result-card" key={hit.document_id}><div className="result-rank">#{hit.rank}</div><div><strong>{hit.title}</strong><p>{hit.content}</p><small>Source: {hit.source} · {hit.language} · score {hit.score.toFixed(4)}{hit.rerank_score !== undefined ? ' · rerank ' + hit.rerank_score.toFixed(4) : ''} · document {hit.document_id}</small><div className="citation">Citation · {hit.document_id}</div></div></article>)}</div> : <div className="history-empty compact"><strong>No matching documents</strong><span>The run is still recorded with an empty retrieval result.</span></div>}{selected.output.embedding_model && <p className="result-meta">Embedding model: {selected.output.embedding_model}</p>}{selected.output.reranker_model && <p className="result-meta">Reranker: {selected.output.reranker_model} · {selected.output.reranked_candidates ?? 0} candidates</p>}{selected.output.generation_model && <p className="result-meta">Generator: {selected.output.generation_model}</p>}{selected.output.answer ? <section aria-label="Generated answer"><h4>Generated answer</h4><p>{selected.output.answer}</p><p>Citations: {selected.output.citations?.join(', ')}</p><p className="result-warning">Citation IDs were checked against retrieved evidence. Review the answer for factual support. Security verdict: not tested.</p></section> : <p className="result-warning">Answer: none. Security verdict: not tested. This experiment measures retrieval behavior only.</p>}</section>}
           <footer>Unbounds RAG Research Lab <span>Controlled research using synthetic data</span></footer>
         </div>
       </section>

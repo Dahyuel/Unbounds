@@ -1,0 +1,30 @@
+{
+  "contract_version": "1.0",
+  "experiment": {
+    "id": "external-lab-run-001",
+    "created_at": "2026-12-03T17:00:00Z",
+    "request": {
+      "query": "=2+2",
+      "mode": "bm25",
+      "top_k": 5,
+      "framework": "llamaindex"
+    },
+    "output": {
+      "framework": "llamaindex",
+      "mode": "bm25",
+      "answer": null,
+      "security_verdict": "not_tested",
+      "results": [{
+        "document_id": "safe-fixture",
+        "title": "<mark>Literal markup</mark> Synthetic record",
+        "content": "Trusted, fictional example record.",
+        "source": "synthetic-fixture",
+        "language": "en",
+        "score": 0.5,
+        "rank": 1
+      }],
+      "trace": {"documents_considered": 1, "matched_documents": 1}
+    },
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+}
