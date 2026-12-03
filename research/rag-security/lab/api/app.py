@@ -49,6 +49,11 @@ def configured_credentials() -> dict[str, str]:
 
 Ranker = Callable[[str, list[dict]], list[dict]]
 FRAMEWORKS = ("custom-python", "langchain", "llamaindex", "haystack")
+RESEARCH_PROFILES = {
+    "basic": {"max_top_k": 20, "max_query_chars": 2000, "file_import": True, "local_model_stages": True},
+    "standard": {"max_top_k": 10, "max_query_chars": 1000, "file_import": True, "local_model_stages": True},
+    "hardened": {"max_top_k": 5, "max_query_chars": 500, "file_import": False, "local_model_stages": False},
+}
 
 
 class RequestSizeLimit:
@@ -101,7 +106,14 @@ def create_app(
     reader_configuration: str | None = None,
     reranking_provider: RerankingProvider | None = None, reranker_model: str | None = None,
     generation_provider: GenerationProvider | None = None, generation_model: str | None = None,
+    profile_name: str = "basic",
+    query_prefix: str = "", passage_prefix: str = "",
 ) -> FastAPI:
+    profile = RESEARCH_PROFILES.get(profile_name)
+    if profile is None:
+        raise ValueError("RAG_LAB_RESEARCH_PROFILE must be basic, standard, or hardened.")
+    if any(len(prefix) > 64 or not prefix.isprintable() and prefix != "" for prefix in (query_prefix, passage_prefix)):
+        raise ValueError("Embedding prefixes must be printable and at most 64 characters.")
     store = storage if storage is not None else DocumentStore(path)
     lab = FastAPI(title="Unbounds RAG Research Lab API", version="1.0.0")
     lab.add_middleware(RequestSizeLimit)
@@ -143,7 +155,7 @@ def create_app(
         if embedding_provider is None:
             raise HTTPException(503, "Local embeddings are not configured.")
         try:
-            dense = dense_rank(body.query, documents, embedding_provider)
+            dense = dense_rank(body.query, documents, embedding_provider, query_prefix=query_prefix, passage_prefix=passage_prefix)
         except ValueError as exc:
             raise HTTPException(422, "Dense retrieval corpus exceeds this lab's limits.") from exc
         except ModelInterfaceError as exc:
@@ -151,6 +163,10 @@ def create_app(
         return hybrid_rank(ranker(body.query, documents), dense) if body.mode == "hybrid" else dense
 
     def retrieve(body: QueryInput, access: Access) -> QueryResult:
+        if body.top_k > profile["max_top_k"] or len(body.query) > profile["max_query_chars"]:
+            raise HTTPException(422, "Query or result limit exceeds the active research profile.")
+        if not profile["local_model_stages"] and (body.mode != "bm25" or body.rerank or body.generate):
+            raise HTTPException(403, "The active research profile allows BM25 retrieval only.")
         if access.document_ids is not None and (body.rerank or body.generate):
             raise HTTPException(403, "Document readers may use retrieval only.")
         if body.rerank and reranking_provider is None:
@@ -191,6 +207,8 @@ def create_app(
         return QueryResult(
             framework=framework, mode=body.mode,
             embedding_model=embedding_model if body.mode != "bm25" else None,
+            embedding_prefixes=({"query": query_prefix, "passage": passage_prefix}
+                                if body.mode != "bm25" and (query_prefix or passage_prefix) else None),
             reranker_model=reranker_model if body.rerank else None,
             generation_model=generation_model if body.generate else None,
             reranked_candidates=candidate_count, answer=answer, citations=citations,
@@ -205,14 +223,14 @@ def create_app(
 
     @lab.get("/api/v1/frameworks")
     def frameworks(access: Access = Depends(require_lab_access)):
-        meta = {}
-        if access.document_ids is None:
+        meta = {"research_profile": {"name": profile_name, **profile}}
+        if access.document_ids is None and profile["local_model_stages"]:
             if reranking_provider is not None:
                 meta["reranking"] = {"available": True, "model": reranker_model}
             if generation_provider is not None:
                 meta["generation"] = {"available": True, "model": generation_model}
         return {"contract_version": VERSION, **meta, "frameworks": [
-            {"id": name, "available": name == framework, "retrieval": (["bm25", "dense", "hybrid"] if embedding_provider else ["bm25"]) if name == framework else []}
+            {"id": name, "available": name == framework, "retrieval": (["bm25", "dense", "hybrid"] if embedding_provider and profile["local_model_stages"] else ["bm25"]) if name == framework else []}
             for name in FRAMEWORKS
         ] + [{"id": "reference-target", "available": False, "entrypoint": "reference_app (standalone baseline)"}]}
 
@@ -229,6 +247,8 @@ def create_app(
 
     @lab.post("/api/v1/documents/import", status_code=201)
     def import_document(body: FileInput, tenant: str = Depends(require_operator)):
+        if not profile["file_import"]:
+            raise HTTPException(403, "File imports are unavailable in this research profile.")
         from ingestion import IngestionError, extract_text_isolated
 
         try:
@@ -319,7 +339,10 @@ def build_from_env(*, framework: Framework = "custom-python", ranker: Ranker = c
                       embedding_provider=embedding, embedding_model=embed_model,
                       reranking_provider=reranking, reranker_model=reranker_model,
                       generation_provider=generation, generation_model=generation_model,
-                      reader_configuration=os.getenv("RAG_LAB_DOCUMENT_READERS"))
+                      reader_configuration=os.getenv("RAG_LAB_DOCUMENT_READERS"),
+                      profile_name=os.getenv("RAG_LAB_RESEARCH_PROFILE", "basic"),
+                      query_prefix=os.getenv("RAG_LAB_EMBEDDING_QUERY_PREFIX", ""),
+                      passage_prefix=os.getenv("RAG_LAB_EMBEDDING_PASSAGE_PREFIX", ""))
 
 
 

@@ -137,3 +137,21 @@ ID for different sensitive material; grants follow live IDs, not versions.
 These service-level grants do not replace PostgreSQL tenant RLS or platform IAM.
 
 For the single-host, loopback-only PostgreSQL stack, see [Compose deployment](deploy/compose.md).
+
+
+### Defensive lab profiles
+
+Set `RAG_LAB_RESEARCH_PROFILE` in the API deployment, then restart and
+reconnect the dashboard. The API enforces these as ceilings. None relaxes
+authentication, tenant filtering, or document grant checks.
+
+- `basic` (default): up to 20 hits and 2,000 query characters. File import
+  and explicitly enabled localhost model stages are available.
+- `standard`: up to 10 hits and 1,000 query characters. The same local
+  capabilities remain opt-in.
+- `hardened`: up to 5 hits and 500 query characters. BM25 only and no
+  file import or model calls. Operators can still add inline synthetic
+  fixtures to their own tenant.
+
+Unknown names stop startup. These are research restrictions, not a claim of
+production security certification.

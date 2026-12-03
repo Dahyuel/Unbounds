@@ -27,6 +27,7 @@ services:
       RAG_LAB_TENANT: "${RAG_LAB_TENANT:-synthetic-demo}"
       RAG_LAB_TOKEN: "${RAG_LAB_TOKEN:?Set a unique workspace token}"
       RAG_LAB_DOCUMENT_READERS: '${RAG_LAB_DOCUMENT_READERS:-[]}'
+      RAG_LAB_RESEARCH_PROFILE: "${RAG_LAB_RESEARCH_PROFILE:-basic}"
       RAG_LAB_STORAGE: postgres
       # Libpq environment variables avoid putting the secret into a URL.
       PGPASSWORD: "${RAG_LAB_DB_RUNTIME_PASSWORD:?Set a dedicated runtime password}"

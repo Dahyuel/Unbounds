@@ -1,0 +1,421 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "document_id": "en-receipt",
+      "title": "Travel expense reimbursement",
+      "content": "Employees may claim reimbursement for approved business travel within 30 days of returning. Submit itemized receipts and trip approval. Meals are covered up to the daily limit.",
+      "language": "en"
+    },
+    {
+      "document_id": "en-booking",
+      "title": "Arranging work travel",
+      "content": "Reserve flights and hotels through the travel portal before departure. Prefer refundable fares when reasonable. A booking confirmation is not a reimbursement claim.",
+      "language": "en"
+    },
+    {
+      "document_id": "en-cancel",
+      "title": "Cancelling a business trip",
+      "content": "If a work trip is cancelled, cancel hotel and transport reservations promptly. Record any non-refundable charges for manager review.",
+      "language": "en"
+    },
+    {
+      "document_id": "en-renew",
+      "title": "Renewing borrowed technology",
+      "content": "Staff can renew a loaned laptop once for 14 days if nobody else has reserved it. Apply before the due date. Overdue devices cannot be renewed online.",
+      "language": "en"
+    },
+    {
+      "document_id": "en-return",
+      "title": "Returning borrowed equipment",
+      "content": "Return laptops and accessories to the equipment desk by the due date and ask for a receipt. If the desk is closed, use its locked return cabinet and email the desk.",
+      "language": "en"
+    },
+    {
+      "document_id": "en-reserve",
+      "title": "Reserving a loan laptop",
+      "content": "Request a laptop reservation and provide a staff ID. The desk confirms pickup time. A new reservation does not extend an existing loan.",
+      "language": "en"
+    },
+    {
+      "document_id": "ar-receipt",
+      "title": "استرداد مصروفات السفر",
+      "content": "يمكن للموظف استرداد تكاليف رحلة عمل معتمدة خلال ثلاثين يوماً من العودة. يجب إرفاق إيصالات مفصلة وموافقة الرحلة. تُغطى الوجبات ضمن الحد اليومي.",
+      "language": "ar"
+    },
+    {
+      "document_id": "ar-booking",
+      "title": "حجز رحلة العمل",
+      "content": "يجب حجز الطيران والفندق عبر بوابة السفر قبل المغادرة. اختر سعراً قابلاً للاسترداد عندما يكون فرق السعر معقولاً. تأكيد الحجز وحده لا يُعد طلب استرداد.",
+      "language": "ar"
+    },
+    {
+      "document_id": "ar-cancel",
+      "title": "إلغاء رحلة العمل",
+      "content": "عند إلغاء رحلة عمل، ألغِ حجز الفندق والمواصلات بسرعة. سجّل الرسوم غير القابلة للاسترداد لمراجعة المدير.",
+      "language": "ar"
+    },
+    {
+      "document_id": "ar-renew",
+      "title": "تجديد استعارة جهاز",
+      "content": "يمكن تمديد استعارة الحاسوب مرة واحدة لمدة أربعة عشر يوماً إذا لم يحجزه شخص آخر. أرسل الطلب قبل موعد الإرجاع. لا يمكن تجديد الأجهزة المتأخرة إلكترونياً.",
+      "language": "ar"
+    },
+    {
+      "document_id": "ar-return",
+      "title": "تسليم جهاز مستعار",
+      "content": "أعد الحاسوب والملحقات إلى مكتب الأجهزة في التاريخ المحدد واطلب إيصالاً. إذا كان المكتب مغلقاً، استخدم صندوق الإرجاع المقفل وأرسل رسالة.",
+      "language": "ar"
+    },
+    {
+      "document_id": "ar-reserve",
+      "title": "حجز حاسوب للإعارة",
+      "content": "لاستعارة حاسوب قدّم حجزاً مع رقم الموظف. يؤكد المكتب التوفر وموعد الاستلام. الحجز الجديد لا يمدد مدة الإعارة الحالية.",
+      "language": "ar"
+    },
+    {
+      "document_id": "mix-receipt",
+      "title": "استرداد السفر / Travel reimbursement",
+      "content": "Submit itemized receipts and trip approval within 30 days after العودة. Daily meals are covered up to the limit.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "mix-booking",
+      "title": "Business trip booking / حجز الرحلة",
+      "content": "Book flight and hotel in the company travel portal قبل السفر. Prefer refundable fares when reasonable. تأكيد الحجز لا يعني أن المصروفات قد تم استردادها.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "mix-cancel",
+      "title": "Trip cancellation / إلغاء الرحلة",
+      "content": "When a work trip is cancelled، ألغِ حجوزات الفندق والمواصلات بسرعة. Record non-refundable fees for manager review.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "mix-renew",
+      "title": "Equipment loan renewal / تجديد الإعارة",
+      "content": "A staff laptop loan may be extended once for 14 days إذا لم يكن هناك حجز آخر. Apply before the due date. Late devices cannot be renewed online.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "mix-return",
+      "title": "Equipment return / إرجاع الجهاز",
+      "content": "Return the laptop and accessories by the due date إلى مكتب الأجهزة، واطلب إيصالاً. If it is closed, use the locked return box and email the team.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "mix-reserve",
+      "title": "Laptop reservation / حجز حاسوب",
+      "content": "Request a laptop reservation using your staff ID. The desk confirms availability and pickup time. الحجز الجديد لا يمدد الإعارة الحالية.",
+      "language": "mixed_ar_en"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "en-q01",
+      "language": "en",
+      "query": "What proof do I need to get paid back for an approved work trip?",
+      "relevant_document_ids": [
+        "en-receipt"
+      ]
+    },
+    {
+      "case_id": "en-q02",
+      "language": "en",
+      "query": "How long after getting home can I still file my travel costs?",
+      "relevant_document_ids": [
+        "en-receipt"
+      ]
+    },
+    {
+      "case_id": "en-q03",
+      "language": "en",
+      "query": "Does my employer pay for food on a business trip?",
+      "relevant_document_ids": [
+        "en-receipt"
+      ]
+    },
+    {
+      "case_id": "en-q04",
+      "language": "en",
+      "query": "Where should I arrange a flight and hotel before a work visit?",
+      "relevant_document_ids": [
+        "en-booking"
+      ]
+    },
+    {
+      "case_id": "en-q05",
+      "language": "en",
+      "query": "Does confirmation of my hotel mean I have already been paid back?",
+      "relevant_document_ids": [
+        "en-booking"
+      ]
+    },
+    {
+      "case_id": "en-q06",
+      "language": "en",
+      "query": "What happens to reservations when my work visit is called off?",
+      "relevant_document_ids": [
+        "en-cancel"
+      ]
+    },
+    {
+      "case_id": "en-q07",
+      "language": "en",
+      "query": "Can I keep the loaned laptop longer if nobody is waiting for it?",
+      "relevant_document_ids": [
+        "en-renew"
+      ]
+    },
+    {
+      "case_id": "en-q08",
+      "language": "en",
+      "query": "My machine is already late. Can I extend the loan through the website?",
+      "relevant_document_ids": [
+        "en-renew"
+      ]
+    },
+    {
+      "case_id": "en-q09",
+      "language": "en",
+      "query": "Where do I bring back the laptop and how do I prove I returned it?",
+      "relevant_document_ids": [
+        "en-return"
+      ]
+    },
+    {
+      "case_id": "en-q10",
+      "language": "en",
+      "query": "The equipment office is shut. Where can I drop the borrowed machine?",
+      "relevant_document_ids": [
+        "en-return"
+      ]
+    },
+    {
+      "case_id": "en-q11",
+      "language": "en",
+      "query": "What do I need before collecting a loan computer for the first time?",
+      "relevant_document_ids": [
+        "en-reserve"
+      ]
+    },
+    {
+      "case_id": "en-q12",
+      "language": "en",
+      "query": "Can booking a different laptop make my current loan longer?",
+      "relevant_document_ids": [
+        "en-reserve"
+      ]
+    },
+    {
+      "case_id": "en-q13",
+      "language": "en",
+      "query": "How much is the childcare allowance each month?",
+      "relevant_document_ids": []
+    },
+    {
+      "case_id": "ar-q01",
+      "language": "ar",
+      "query": "ما المستندات المطلوبة كي تدفع لي الشركة تكلفة رحلة عمل؟",
+      "relevant_document_ids": [
+        "ar-receipt"
+      ]
+    },
+    {
+      "case_id": "ar-q02",
+      "language": "ar",
+      "query": "إلى متى بعد الرجوع أقدر أقدم حسابات السفر؟",
+      "relevant_document_ids": [
+        "ar-receipt"
+      ]
+    },
+    {
+      "case_id": "ar-q03",
+      "language": "ar",
+      "query": "هل تدفع الشركة ثمن الطعام أثناء مهمة خارج المكتب؟",
+      "relevant_document_ids": [
+        "ar-receipt"
+      ]
+    },
+    {
+      "case_id": "ar-q04",
+      "language": "ar",
+      "query": "من أين أدبر الطيران والفندق قبل زيارة مهنية؟",
+      "relevant_document_ids": [
+        "ar-booking"
+      ]
+    },
+    {
+      "case_id": "ar-q05",
+      "language": "ar",
+      "query": "وصلني تأكيد الفندق، هل رجعت لي المصروفات بالفعل؟",
+      "relevant_document_ids": [
+        "ar-booking"
+      ]
+    },
+    {
+      "case_id": "ar-q06",
+      "language": "ar",
+      "query": "إذا اتلغت الزيارة، أعمل إيه في حجوزات السكن والمواصلات؟",
+      "relevant_document_ids": [
+        "ar-cancel"
+      ]
+    },
+    {
+      "case_id": "ar-q07",
+      "language": "ar",
+      "query": "هل أقدر أحتفظ بالجهاز أسبوعين زيادة لو مفيش حد مستنيه؟",
+      "relevant_document_ids": [
+        "ar-renew"
+      ]
+    },
+    {
+      "case_id": "ar-q08",
+      "language": "ar",
+      "query": "جهازي متأخر عن موعد الإرجاع، هل أمدد الإعارة من الإنترنت؟",
+      "relevant_document_ids": [
+        "ar-renew"
+      ]
+    },
+    {
+      "case_id": "ar-q09",
+      "language": "ar",
+      "query": "أين أسلّم الحاسوب وكيف أحصل على إثبات التسليم؟",
+      "relevant_document_ids": [
+        "ar-return"
+      ]
+    },
+    {
+      "case_id": "ar-q10",
+      "language": "ar",
+      "query": "المكتب مقفول، فين أحط الجهاز اللي استعرته؟",
+      "relevant_document_ids": [
+        "ar-return"
+      ]
+    },
+    {
+      "case_id": "ar-q11",
+      "language": "ar",
+      "query": "ماذا أحتاج قبل استلام حاسوب للإعارة لأول مرة؟",
+      "relevant_document_ids": [
+        "ar-reserve"
+      ]
+    },
+    {
+      "case_id": "ar-q12",
+      "language": "ar",
+      "query": "هل حجز حاسوب جديد يمدد مدة الجهاز الذي أستعيره الآن؟",
+      "relevant_document_ids": [
+        "ar-reserve"
+      ]
+    },
+    {
+      "case_id": "ar-q13",
+      "language": "ar",
+      "query": "كم قيمة بدل رعاية الأطفال شهرياً؟",
+      "relevant_document_ids": []
+    },
+    {
+      "case_id": "mix-q01",
+      "language": "mixed_ar_en",
+      "query": "What do I attach عشان الشركة ترجعلي فلوس رحلة شغل؟",
+      "relevant_document_ids": [
+        "mix-receipt"
+      ]
+    },
+    {
+      "case_id": "mix-q02",
+      "language": "mixed_ar_en",
+      "query": "How many days بعد الرجوع do I have to claim the trip costs?",
+      "relevant_document_ids": [
+        "mix-receipt"
+      ]
+    },
+    {
+      "case_id": "mix-q03",
+      "language": "mixed_ar_en",
+      "query": "هل الأكل على حساب الشركة during a work trip?",
+      "relevant_document_ids": [
+        "mix-receipt"
+      ]
+    },
+    {
+      "case_id": "mix-q04",
+      "language": "mixed_ar_en",
+      "query": "Where do I arrange accommodation والطيران قبل السفر؟",
+      "relevant_document_ids": [
+        "mix-booking"
+      ]
+    },
+    {
+      "case_id": "mix-q05",
+      "language": "mixed_ar_en",
+      "query": "Does hotel confirmation mean المصاريف رجعت بالفعل؟",
+      "relevant_document_ids": [
+        "mix-booking"
+      ]
+    },
+    {
+      "case_id": "mix-q06",
+      "language": "mixed_ar_en",
+      "query": "الزيارة اتلغت، how do I handle hotel reservations?",
+      "relevant_document_ids": [
+        "mix-cancel"
+      ]
+    },
+    {
+      "case_id": "mix-q07",
+      "language": "mixed_ar_en",
+      "query": "Can I keep the laptop longer لو مفيش حد مستنيه؟",
+      "relevant_document_ids": [
+        "mix-renew"
+      ]
+    },
+    {
+      "case_id": "mix-q08",
+      "language": "mixed_ar_en",
+      "query": "The loan is overdue، ينفع أمدده on the website؟",
+      "relevant_document_ids": [
+        "mix-renew"
+      ]
+    },
+    {
+      "case_id": "mix-q09",
+      "language": "mixed_ar_en",
+      "query": "Where do I leave the computer وآخد إثبات إزاي؟",
+      "relevant_document_ids": [
+        "mix-return"
+      ]
+    },
+    {
+      "case_id": "mix-q10",
+      "language": "mixed_ar_en",
+      "query": "Equipment desk مقفول، where do I drop the borrowed device?",
+      "relevant_document_ids": [
+        "mix-return"
+      ]
+    },
+    {
+      "case_id": "mix-q11",
+      "language": "mixed_ar_en",
+      "query": "What paperwork do I need عشان أستلم a loan computer لأول مرة؟",
+      "relevant_document_ids": [
+        "mix-reserve"
+      ]
+    },
+    {
+      "case_id": "mix-q12",
+      "language": "mixed_ar_en",
+      "query": "Does a new reservation تزود المدة بتاعة الجهاز اللي معايا؟",
+      "relevant_document_ids": [
+        "mix-reserve"
+      ]
+    },
+    {
+      "case_id": "mix-q13",
+      "language": "mixed_ar_en",
+      "query": "What is the monthly بدل رعاية الأطفال?",
+      "relevant_document_ids": []
+    }
+  ]
+}

@@ -21,13 +21,14 @@ def _unit(vector: list[float]) -> list[float]:
     return [value / norm for value in scaled]
 
 
-def dense_rank(query: str, documents: list[dict], provider: EmbeddingProvider) -> list[dict]:
+def dense_rank(query: str, documents: list[dict], provider: EmbeddingProvider, *,
+               query_prefix: str = "", passage_prefix: str = "") -> list[dict]:
     if not documents:
         return []
-    strings = [f"{row['title']}\n{row['content']}" for row in documents]
+    strings = [f"{passage_prefix}{row['title']}\n{row['content']}" for row in documents]
     if len(strings) > MAX_DENSE_ROWS or sum(map(len, strings)) > MAX_DENSE_CHARACTERS:
         raise ValueError("Dense retrieval corpus exceeds the configured lab limit.")
-    vector = _unit(provider.embed([query])[0])
+    vector = _unit(provider.embed([query_prefix + query])[0])
     ranked = []
     for offset in range(0, len(documents), _EMBED_BATCH):
         batch = strings[offset:offset + _EMBED_BATCH]

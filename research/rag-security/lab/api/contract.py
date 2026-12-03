@@ -90,6 +90,7 @@ class QueryResult(BaseModel):
     framework: Framework = "custom-python"
     mode: RetrievalMode = "bm25"
     embedding_model: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    embedding_prefixes: dict[str, str] | None = Field(default=None, exclude_if=lambda value: value is None)
     reranker_model: str | None = Field(default=None, exclude_if=lambda value: value is None)
     generation_model: str | None = Field(default=None, exclude_if=lambda value: value is None)
     reranked_candidates: int | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)

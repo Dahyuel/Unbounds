@@ -107,3 +107,28 @@ The runner reads only the existing normal queries and trusted reference document
   to compare with connected workspace history without uploading or persisting it.
   Imported data is labelled unverified; raw retrieval scores are not comparable
   across systems. Browser verification for this new import flow is in CI.
+
+## Harder multilingual retrieval and defensive profiles
+
+- [CI 47159572095](https://github.com/Dahyuel/Unbounds/actions/runs/47159572095)
+  passed both Chromium tests, including local cross-framework evidence import.
+  The previous failure was an assertion that still expected the old
+  disconnect message; no tenant boundary was loosened.
+- Basic, Standard and Hardened are server-enforced research profiles.
+  Hardened disallows file import and model calls, and caps both query size and
+  results. All profiles retain authentication, grants and storage isolation.
+  Dot Cloud ran 41 API/parser tests and built the dashboard.
+- In `CF-TRUSTED-PARAPHRASE-001`, all four native BM25 engines ranked the
+  correct policy first for 16/36 answerable paraphrases and retrieved it
+  among the first five for 32/36. They differed slightly on rank order
+  (MRR@10 0.631 to 0.648). Each returned no documents for just one of three
+  unrelated controls. This small synthetic test does not establish a winner,
+  quality on real corpora, or a security rating.
+- [Fixture and protocol](../../research/rag-security/datasets/relevance/) and
+  [four raw rankings](../../research/rag-security/experiments/results/raw/cloud-first/relevance/)
+  are preserved. The [new GPU notebook](../../research/rag-security/notebooks/11_cloud_e5_large_lab_api.ipynb)
+  is designed to test real E5-large through the API on the same fixture;
+  no new model-backed result is claimed until that notebook runs.
+- Colab refused the standard T4 allocation with “No backend with GPU
+  available.” No CPU replacement or paid fallback was started. Use the
+  already verified included-quota Kaggle GPU for the next approved run.
