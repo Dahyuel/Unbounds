@@ -108,9 +108,13 @@ jobs:
           trap cleanup EXIT
           "${compose[@]}" config --quiet
           "${compose[@]}" up --build --wait --wait-timeout 120
-          test -z "$("${compose[@]}" port api 8010 2>/dev/null || true)"
-          test -z "$("${compose[@]}" port db 5432 2>/dev/null || true)"
-          test "$("${compose[@]}" port dashboard 3004)" = '127.0.0.1:3004'
+          for service in api db; do
+            docker inspect --format '{{json .NetworkSettings.Ports}}' "$("${compose[@]}" ps -q "$service")" \
+              | python -c 'import json,sys; ports = json.load(sys.stdin) or {}; assert not any(ports.values()), ports'
+          done
+          docker inspect --format '{{json .NetworkSettings.Ports}}' "$("${compose[@]}" ps -q dashboard)" \
+            | python -c 'import json,sys; ports = json.load(sys.stdin); assert ports["3004/tcp"] == [{"HostIp":"127.0.0.1","HostPort":"3004"}], ports'
+          echo "Verified API and DB have no published ports and dashboard binds loopback only."
           pnpm exec playwright test --config=tests/e2e/playwright.rag.config.ts
           "${compose[@]}" down
           "${compose[@]}" up --wait --wait-timeout 120
