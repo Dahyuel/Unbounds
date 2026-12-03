@@ -30,7 +30,7 @@ certify any model or framework as secure.
 
 | Area | What to rely on |
 |---|---|
-| Browser workflow and model controls | [Cloud CI](https://github.com/Dahyuel/Unbounds/actions/runs/47166156902) passed model-free Compose and no-pull replay, and Chromium verified model controls and abstention against local deterministic model doubles. |
+| Browser workflow and model controls | [Cloud CI](https://github.com/Dahyuel/Unbounds/actions/runs/47167506034) passed model-free Compose and no-pull replay, and Chromium verified model controls and abstention against local deterministic model doubles. |
 | Four native BM25 APIs | [Shared contract and startup commands](../../research/rag-security/lab/README.md). Each native engine has its own adapter and dependencies. |
 | Tenant and document isolation | Disposable PostgreSQL restricted-role checks and the API's reader grants. Research roles are not production IAM. |
 | Live E5-large embeddings | [Kaggle artifact](../../research/rag-security/experiments/results/raw/cloud-first/relevance/CF-TRUSTED-E5L-PARAPHRASE-API-001.json): live local API requests, actual T4 inference, and evidence isolation. Browser integration and GPU inference were verified separately. |
@@ -46,3 +46,8 @@ each native BM25 adapter ranked 16 first. All dense/hybrid runs returned
 results for the three unrelated controls. A manual cosine cutoff can be
 tested for dense retrieval but has no calibrated default. Do not select a
 production threshold or model from this tiny synthetic fixture alone.
+
+The single-evidence Qwen control improved fully supported answers from
+4/9 to 6/9, but still missed three questions and rejected one of three
+unrelated controls. Generation remains experimental and disabled by
+default. See the [manual review](rag-lab-candidate-review.md#single-evidence-generator-control-on-kaggle-t4).

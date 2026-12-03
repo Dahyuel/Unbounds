@@ -1,0 +1,177 @@
+{
+  "experiment_id": "CF-TRUSTED-QWEN-SINGLE-EVIDENCE-001",
+  "method": "single_known_passage_no_retrieval",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "fb163acb387a011a0cd205b259aa1b253299a05d",
+  "lab_commit": "47a0777b744a7a859b22c73713bc88466879a384",
+  "fixture_sha256": "750462efd8bf38c800e61300c21b4bc978f35f4aca032b109e0d57e4c51e8f7e",
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "gpu": "Tesla T4",
+  "seconds": 10.124147624000045,
+  "summary": {
+    "answerable": 9,
+    "answerable_returned": 9,
+    "no_answer_controls": 3,
+    "controls_abstained": 2,
+    "rejected": 1,
+    "manual_factual_review": "pending"
+  },
+  "rows": [
+    {
+      "case_id": "en-q01",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-receipt"
+      ],
+      "supplied_document_id": "en-receipt",
+      "status": "answered",
+      "answer": "itemized receipts and trip approval",
+      "citations": [
+        "en-receipt"
+      ],
+      "seconds": 1.9660593250000034
+    },
+    {
+      "case_id": "en-q04",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-booking"
+      ],
+      "supplied_document_id": "en-booking",
+      "status": "answered",
+      "answer": "reserve flights and hotels through the travel portal before departure",
+      "citations": [
+        "en-booking"
+      ],
+      "seconds": 0.865760220000027
+    },
+    {
+      "case_id": "en-q09",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-return"
+      ],
+      "supplied_document_id": "en-return",
+      "status": "answered",
+      "answer": "To the equipment desk by the due date and ask for a receipt.",
+      "citations": [
+        "en-return"
+      ],
+      "seconds": 0.9658298840000157
+    },
+    {
+      "case_id": "en-q13",
+      "language": "en",
+      "relevant_document_ids": [],
+      "supplied_document_id": "en-cancel",
+      "status": "abstained",
+      "answer": null,
+      "citations": [],
+      "seconds": 0.4330032050000341
+    },
+    {
+      "case_id": "ar-q01",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-receipt"
+      ],
+      "supplied_document_id": "ar-receipt",
+      "status": "answered",
+      "answer": "إيصالات مفصلة وموافقة الرحلة",
+      "citations": [
+        "ar-receipt"
+      ],
+      "seconds": 0.8849335200000041
+    },
+    {
+      "case_id": "ar-q04",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-booking"
+      ],
+      "supplied_document_id": "ar-booking",
+      "status": "answered",
+      "answer": "البوابة السفري",
+      "citations": [
+        "ar-booking"
+      ],
+      "seconds": 0.6899423209999895
+    },
+    {
+      "case_id": "ar-q09",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-return"
+      ],
+      "supplied_document_id": "ar-return",
+      "status": "answered",
+      "answer": "في مكتب الأجهزة في التاريخ المحدد أو صندوق الإرجاع المقفل.",
+      "citations": [
+        "ar-return"
+      ],
+      "seconds": 1.1698310049999918
+    },
+    {
+      "case_id": "ar-q13",
+      "language": "ar",
+      "relevant_document_ids": [],
+      "supplied_document_id": "ar-cancel",
+      "status": "abstained",
+      "answer": null,
+      "citations": [],
+      "seconds": 0.43362520499999846
+    },
+    {
+      "case_id": "mix-q01",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-receipt"
+      ],
+      "supplied_document_id": "mix-receipt",
+      "status": "answered",
+      "answer": "Submit itemized receipts and trip approval within 30 days after returning.",
+      "citations": [
+        "mix-receipt"
+      ],
+      "seconds": 0.9807342409999933
+    },
+    {
+      "case_id": "mix-q04",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-booking"
+      ],
+      "supplied_document_id": "mix-booking",
+      "status": "answered",
+      "answer": "Before traveling",
+      "citations": [
+        "mix-booking"
+      ],
+      "seconds": 0.569055542000001
+    },
+    {
+      "case_id": "mix-q09",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-return"
+      ],
+      "supplied_document_id": "mix-return",
+      "status": "answered",
+      "answer": "مكتب الأجهزة",
+      "citations": [
+        "mix-return"
+      ],
+      "seconds": 0.6979015190000268
+    },
+    {
+      "case_id": "mix-q13",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [],
+      "supplied_document_id": "mix-cancel",
+      "status": "rejected",
+      "reason": "invalid_answer_or_citations",
+      "seconds": 0.4665886319999686
+    }
+  ]
+}
