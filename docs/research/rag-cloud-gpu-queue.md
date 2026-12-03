@@ -1,17 +1,17 @@
 # RAG cloud GPU experiment queue
 
-**Status checked:** 2026-12-03. This is a plan/status ledger, not evidence that queued workloads ran. No GPU allocation or model run was performed while authoring this file.
+**Status checked:** 2026-12-03. This ledger separates the completed Kaggle experiment from unrun candidates.
 
 ## Completed reference point
 
 - `D2-E5S-001`: multilingual E5-small retrieval screen, recorded in `research/rag-security/experiments/results/D2-E5S-001.json`. The result reports 126 synthetic screening cases, CPU execution, and no generation. It is pending human review and is not a security claim.
 - The E5-small result is preserved as-is; this queue does not rewrite it.
 
-## Prepared next, not run
+## Verified Kaggle run: D3-E5L-001
 
-- `D3-E5L-001`: optional `intfloat/multilingual-e5-large` embedding-size comparison, notebook at `research/rag-security/notebooks/10_colab_kaggle_multilingual_e5_large.ipynb`. Model metadata checked against Hugging Face API/model card on 2026-12-03: immutable revision `3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3`, license `mit`, `model.safetensors` 2,239,611,368 bytes (~2.24 GB). No weights were downloaded. Fixture is the repository's 126-row synthetic screening JSONL, SHA-256 `30802f3fbbaf0ddb8d4c700166ab2ab33c6b39a507e3ef1853381cbd21593b8b`.
+- `D3-E5L-001`: optional `intfloat/multilingual-e5-large` embedding-size comparison, notebook at `research/rag-security/notebooks/10_colab_kaggle_multilingual_e5_large.ipynb`. Model metadata checked against Hugging Face API/model card on 2026-12-03: immutable revision `3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3`, license `mit`, `model.safetensors` 2,239,611,368 bytes (~2.24 GB). Weights were fetched only inside the Kaggle Tesla T4 session, which was then stopped. The research artifact and verification are recorded in [cloud-first progress](rag-cloud-first-progress.md). Fixture is the repository's 126-row synthetic screening JSONL, SHA-256 `30802f3fbbaf0ddb8d4c700166ab2ab33c6b39a507e3ef1853381cbd21593b8b`.
 - This run is only meaningful as descriptive retrieval ranking. It uses normal queries and trusted reference documents, isolates corpora by language and tenant, and does not use poisoned/test documents or produce answer/security outcomes.
-- Run on a free GPU runtime if one is actually offered. Notebook checks runtime resources before install/model loading and defaults to refusing CPU. Do not buy compute. Plan at least 6 GiB free disk and 5 GiB available RAM; actual platform limits are not guaranteed. Weight cache and runtime can be ephemeral; export only the small JSON/CSV/checkpoint artifacts to explicitly authorized persistent storage.
+- To reproduce, use an included-quota GPU if one is offered. Notebook checks runtime resources before install/model loading and defaults to refusing CPU. Do not buy compute. Plan at least 6 GiB free disk and 5 GiB available RAM; actual platform limits are not guaranteed. Weight cache and runtime can be ephemeral; export only the small JSON/CSV/checkpoint artifacts to explicitly authorized persistent storage.
 
 ## Later candidates, not authorized or validated here
 

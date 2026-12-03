@@ -5,12 +5,12 @@ Baseline: `feature/rag-research-lab` at `9b9d343d1b315e4a80bc7fba47d5ed11fa4125c
 | Milestone | State | Environment and evidence |
 |---|---|---|
 | 1. Model-free vertical slice | Verified | Dot Cloud, Python 3.12 / Node 26. SQLite-backed Custom Python API, bearer-to-tenant binding, inline synthetic document upsert, BM25/document references/traces, saved runs with digest, and branded dashboard. |
-| 2. Full custom functionality | In progress | Bounded local-only file import, tenant-scoped revisions, and JSON export verified in Dot Cloud. Chunking, metadata/permissions and model interfaces remain. |
+| 2. Full custom functionality | In progress | File import, scoped permissions, chunking and model transport are implemented; full real-model serving, reranking and grounded generation remain. |
 | 3. Native framework implementations | Model-free portion verified | Four distinct BM25 implementations pass the shared API contract. Controlled embedding/generation comparison remains. |
-| 4. Shared infrastructure | In progress | SQLite is development-only. A branch-scoped CI workflow is configured to run disposable Docker/PostgreSQL readiness; app PostgreSQL and Compose integration remain. |
-| 5. Research security settings | Not started | Existing tenant separation is a development control, not production platform integration or a measured security outcome. |
-| 6. Complete dashboard and browser tests | In progress | First slice is functional over HTTP. File upload, version lookup and JSON export are connected. Full browser run, comparison and model controls remain. |
-| 7. Notebook and model experiments | Not started | Earlier Colab CPU smoke verified runtime access, not GPU allocation or model performance. Kaggle accelerator access unverified. Do not repeat E5 for infrastructure checking. |
+| 4. Shared infrastructure | In progress | SQLite is the disposable default. Restricted PostgreSQL, Custom Python Compose and restart persistence passed cloud CI; offline bundle remains. |
+| 5. Research security settings | In progress | Tenant RLS and API reader grants passed. Full defensive research profiles and production integration still remain. |
+| 6. Complete dashboard and browser tests | In progress | Chromium verified the saved run, comparison, and CSV journey on Compose. Cross-workspace comparison and real model controls remain. |
+| 7. Notebook and model experiments | In progress | First E5-large experiment completed on Kaggle T4. Other model candidates, harder comparison fixtures and reproducibility runs remain. |
 
 ## Milestone 1 evidence
 
@@ -69,3 +69,28 @@ The runner reads only the existing normal queries and trusted reference document
   formula-safe CSV. This is not yet a joined view across separate native
   framework service stores. The browser journey covers selecting and exporting
   two real runs, including a benign spreadsheet formula marker.
+
+## Verified Compose and first Kaggle GPU run
+
+- [Cloud CI 47155218044](https://github.com/Dahyuel/Unbounds/actions/runs/47155218044)
+  passed the full Chromium dashboard journey, two-run comparison and CSV
+  download, PostgreSQL restricted-role and scoped-document assertions, loopback
+  dashboard binding, unpublished API/database ports, and saved-run persistence
+  after Compose recreation. The initial port test stopped before the browser;
+  the corrected test inspects Docker's real host bindings.
+- `D3-E5L-001` ran on an included-quota Kaggle Tesla T4
+  (Python 3.13.16, PyTorch 2.11.0+cu130, CUDA). It ranked the relevant trusted
+  reference first for all 126 normal-query cases (42 each in English,
+  Arabic, and mixed Arabic/English). Recall@1/5/10, MRR@10 and nDCG@10
+  were 1.0. Ranking took 34.18 seconds including per-query corpus encoding
+  and not including install, weight download or load. These templated
+  fixtures do not distinguish the E5-large result from the model-free BM25
+  screen on top-line accuracy. This is neither a security result nor a
+  reason to choose E5-large for production. No generation was performed.
+- Downloaded the exact [JSON](../../research/rag-security/experiments/results/raw/cloud-first/D3-E5L-001.json)
+  and [CSV](../../research/rag-security/experiments/results/raw/cloud-first/D3-E5L-001-ranks.csv)
+  only, checked all 126 IDs and ranks against the pinned synthetic fixture,
+  and stopped the GPU session. JSON SHA-256:
+  `afc5c61cc99639965534542e3d682a334ad3cc72c79795e29d79e5ff565463ef`.
+  CSV SHA-256:
+  `c86d3406acacfb8243f031063e0d7537c1519c7008fc2df58a8f39275b6e0f3a`.
