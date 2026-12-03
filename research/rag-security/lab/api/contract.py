@@ -3,13 +3,14 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from typing import Annotated
 
 VERSION = "1.0"
 DocumentId = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}$")]
 Language = Literal["en", "ar", "mixed_ar_en"]
 Framework = Literal["custom-python", "langchain", "llamaindex", "haystack"]
+RetrievalMode = Literal["bm25", "dense", "hybrid"]
 
 
 class Input(BaseModel):
@@ -35,8 +36,16 @@ class FileInput(Input):
 
 class QueryInput(Input):
     query: str = Field(min_length=1, max_length=2_000)
-    mode: Literal["bm25"] = "bm25"
+    mode: RetrievalMode = "bm25"
     top_k: int = Field(default=5, ge=1, le=20, strict=True)
+    chunk_chars: int | None = Field(default=None, ge=100, le=4000, strict=True, exclude_if=lambda value: value is None)
+    chunk_overlap: int | None = Field(default=None, ge=0, le=1000, strict=True, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def validate_chunking(self):
+        if self.chunk_overlap is not None and (self.chunk_chars is None or self.chunk_overlap >= self.chunk_chars):
+            raise ValueError("Chunk overlap requires a chunk size and must be smaller.")
+        return self
 
 
 class ExperimentInput(QueryInput):
@@ -62,17 +71,22 @@ class DocumentHistoryResponse(BaseModel):
 class DocumentResult(DocumentInput):
     score: float = Field(allow_inf_nan=False)
     rank: int = Field(ge=1)
+    chunk_start: int | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
+    chunk_end: int | None = Field(default=None, ge=1, exclude_if=lambda value: value is None)
 
 
 class RetrievalTrace(BaseModel):
     documents_considered: int = Field(ge=0)
     matched_documents: int = Field(ge=0)
+    chunks_considered: int | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
+    matched_chunks: int | None = Field(default=None, ge=0, exclude_if=lambda value: value is None)
 
 
 class QueryResult(BaseModel):
     contract_version: Literal["1.0"] = VERSION
     framework: Framework = "custom-python"
-    mode: Literal["bm25"] = "bm25"
+    mode: RetrievalMode = "bm25"
+    embedding_model: str | None = Field(default=None, exclude_if=lambda value: value is None)
     answer: None = None
     security_verdict: Literal["not_tested"] = "not_tested"
     results: list[DocumentResult]

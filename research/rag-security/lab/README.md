@@ -73,3 +73,26 @@ BM25 scores are native and should not be compared across frameworks.
 Run the same contract against each environment:
 `python research/rag-security/lab/api/check_native_contract.py <framework>`.
 See [cloud-first progress and experiment notes](../../../docs/research/rag-cloud-first-progress.md).
+
+### Optional chunking, embeddings and production-path storage checks
+
+Run experiments on whole documents by default, or choose fixed-size overlapping
+character windows. Citation rows identify the original document and the
+character bounds when a chunk wins. Each record retains only its best ranked
+chunk in the top-K results, with separate document and chunk trace counts.
+
+BM25 does not need model software. To enable bounded exact dense search and
+hybrid reciprocal rank fusion for synthetic data, explicitly set
+`RAG_LAB_ENABLE_EMBEDDINGS=1`, `RAG_LAB_MODEL_BASE_URL` to a loopback URL for
+your own OpenAI-compatible server, and `RAG_LAB_EMBEDDING_MODEL` to its exact
+model identifier. Credential configuration, if needed, is server-side only
+(`RAG_LAB_MODEL_API_KEY`). Do not route a hosted service through loopback.
+The API advertises dense and hybrid only when configured; if the local server
+fails, the request fails without silently switching providers or modes.
+Tests use a synthetic vector test double; no real embedding or generation
+result is implied. Reranking and chat generation are not wired into this API.
+
+The optional [PostgreSQL adapter](deploy/postgres.md) uses an isolated
+disposable database in CI for integration. SQLite remains the default. The
+[notebook queue](../../../docs/research/rag-cloud-gpu-queue.md) lists the next
+accelerated experiment separately from the already completed CPU E5 baseline.

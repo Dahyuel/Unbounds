@@ -68,11 +68,26 @@ jobs:
           pnpm install --frozen-lockfile
           python -m pip install -r research/rag-security/lab/api/requirements.txt \
             -r research/rag-security/lab/api/requirements-test.txt \
-            -r research/rag-security/lab/api/requirements-ingestion.txt
+            -r research/rag-security/lab/api/requirements-ingestion.txt \
+            -r research/rag-security/lab/api/requirements-postgres.txt
       - name: Run research API and original reference RAG tests
         run: |
           python -m unittest discover -s research/rag-security/lab/api -p 'test_*.py' -v
           python -m unittest discover -s research/rag-security/reference_app -p 'test_*.py' -v
+      - name: Verify lab PostgreSQL adapter and row-level isolation
+        run: |
+          set -euo pipefail
+          pg_container="$(docker ps --format '{{.ID}} {{.Image}}' | awk '$2 ~ /^postgres:16/ {print $1; exit}')"
+          test -n "$pg_container"
+          admin='postgresql://rag_smoke:rag_smoke_only@127.0.0.1:5432/rag_smoke'
+          docker exec -i "$pg_container" psql "$admin" -v ON_ERROR_STOP=1 \
+            < research/rag-security/lab/deploy/postgres-schema.sql
+          pw="$(openssl rand -hex 24)"
+          echo "::add-mask::$pw"
+          printf "ALTER ROLE rag_lab_runtime PASSWORD :'password';\n" | \
+            docker exec -i "$pg_container" psql "$admin" -v ON_ERROR_STOP=1 -v "password=$pw"
+          RAG_LAB_POSTGRES_DSN="postgresql://rag_lab_runtime:$pw@127.0.0.1:5432/rag_smoke" \
+            python research/rag-security/lab/api/check_postgres_integration.py
       - name: Type-check and build research dashboard
         run: |
           pnpm --filter @unbounds/rag-research-dashboard lint

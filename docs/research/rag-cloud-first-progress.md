@@ -33,3 +33,24 @@ Use the [lab startup guide](../../research/rag-security/lab/README.md) and [HTTP
 ### Preliminary CPU screen: CF-TRUSTED-BM25-001
 
 The runner reads only the existing normal queries and trusted reference documents, and groups the corpus by tenant and language. It never runs the synthetic attack queries, uses no untrusted test documents, and calls no models. Each engine returned the relevant reference first for all **42 English, 42 Arabic and 42 mixed-language** cases: Recall@1/5/10, MRR@10 and nDCG@10 were 1.0 for every engine and language group. Existing unique lexical policy identifiers make this an easy fixture. It cannot distinguish model quality or security and does not replace the earlier E5 and BM25 screens. Raw ranks and reproduction metadata: [cloud-first results](../../research/rag-security/experiments/results/raw/cloud-first/). Commands: run `screen_native_retrieval.py <framework> --output <file>` from each pinned Python 3.12 environment.
+
+## Third checkpoint: optional retrieval and storage
+
+- Added configurable overlapping character windows with document citation offsets.
+  Optional dense retrieval and hybrid fusion use a loopback-only embedding adapter;
+  BM25 remains the model-free default. Unit tests exercise synthetic vectors and
+  disabled-provider behavior; no real model inference was performed.
+- Added an opt-in PostgreSQL adapter and disposable CI check for a restricted
+  runtime role, row-level security, revisions and persisted experiments. Only
+  the runner's Docker and PostgreSQL readiness were confirmed before this
+  checkpoint. Adapter CI and browser rerun results must be checked separately.
+- Initial browser run reached a real saved retrieval with a citation. An exact-hit
+  assertion failed because the original query also contained the word "order",
+  matching a second fixture. The test now searches terms unique to the expected
+  fixture and still requires the exact one-document trace.
+- Added the portable pinned [E5-large notebook and experiment queue](rag-cloud-gpu-queue.md).
+  Its structure and syntax are verified; no accelerator allocation or model
+  weight download has been confirmed.
+- Still pending: real inference, reranker integration, compare/export completeness
+  (including CSV from the dashboard), document-level permissions, full research
+  profiles, Compose/offline validation, and additional GPU notebooks/experiments.

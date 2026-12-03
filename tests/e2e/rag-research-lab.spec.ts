@@ -14,10 +14,10 @@ test('connects the branded research dashboard to Custom Python and clears the te
   await expect(page.locator('.dataset-panel').getByText('Synthetic refund policy')).toBeVisible();
 
   const query = page.getByRole('textbox', { name: 'Research query' });
-  await query.fill('damaged item photo order reference');
+  await query.fill('damaged photo refunds');
   await page.getByRole('button', { name: 'Run and save experiment' }).click();
   await expect(page.getByRole('status')).toContainText('Experiment completed and saved.');
-  await expect(page.getByRole('heading', { name: 'damaged item photo order reference' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'damaged photo refunds' })).toBeVisible();
   await expect(page.locator('.result-panel').getByText('Synthetic refund policy')).toBeVisible();
   await expect(page.getByText(/Citation · synthetic-refund-policy/)).toBeVisible();
   await expect(page.getByText(/Trace: 3 documents considered · 1 matches/)).toBeVisible();

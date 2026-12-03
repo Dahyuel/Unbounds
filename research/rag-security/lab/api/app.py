@@ -16,12 +16,15 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from chunking import chunk_windows
 from contract import (
     VERSION, DocumentHistoryResponse, DocumentId, DocumentInput, DocumentResult, DocumentsResponse,
     FileInput, Framework,
     Experiment, ExperimentInput, ExperimentResponse, HistoryResponse, QueryInput,
     QueryResult, RetrievalTrace,
 )
+from dense_retrieval import dense_rank, hybrid_rank
+from model_interfaces import EmbeddingProvider, LocalModelConfig, LocalOpenAICompatibleAdapter, ModelInterfaceError
 from retrieval import bm25
 from store import DocumentStore
 
@@ -88,9 +91,10 @@ def custom_ranker(query: str, documents: list[dict]) -> list[dict]:
 
 def create_app(
     path: Path, credentials: dict[str, str], *,
-    framework: Framework = "custom-python", ranker: Ranker = custom_ranker,
+    framework: Framework = "custom-python", ranker: Ranker = custom_ranker, storage=None,
+    embedding_provider: EmbeddingProvider | None = None, embedding_model: str | None = None,
 ) -> FastAPI:
-    store = DocumentStore(path)
+    store = storage if storage is not None else DocumentStore(path)
     lab = FastAPI(title="Unbounds RAG Research Lab API", version="1.0.0")
     lab.add_middleware(RequestSizeLimit)
     tenant_tokens = tuple((key, value.encode("ascii")) for key, value in credentials.items())
@@ -114,13 +118,45 @@ def create_app(
                 return authorized
         raise HTTPException(401, "Lab token missing or invalid.", headers={"WWW-Authenticate": "Bearer"})
 
+    def rank(body: QueryInput, documents: list[dict]) -> list[dict]:
+        if body.mode == "bm25":
+            return ranker(body.query, documents)
+        if embedding_provider is None:
+            raise HTTPException(503, "Local embeddings are not configured.")
+        try:
+            dense = dense_rank(body.query, documents, embedding_provider)
+        except ValueError as exc:
+            raise HTTPException(422, "Dense retrieval corpus exceeds this lab's limits.") from exc
+        except ModelInterfaceError as exc:
+            raise HTTPException(503, "Local embedding service is unavailable or returned invalid data.") from exc
+        return hybrid_rank(ranker(body.query, documents), dense) if body.mode == "hybrid" else dense
+
     def retrieve(body: QueryInput, tenant: str) -> QueryResult:
         documents = store.list(tenant)
-        ranked = ranker(body.query, documents)
+        chunks_considered = matched_chunks = None
+        if body.chunk_chars is None:
+            ranked = rank(body, documents)
+        else:
+            overlap = body.chunk_overlap or 0
+            stride = body.chunk_chars - overlap
+            # Refuse large in-memory research jobs instead of generating unbounded windows.
+            if sum((len(row["content"]) + stride - 1) // stride for row in documents) > 2000:
+                raise HTTPException(422, "Too many chunks. Increase chunk size or reduce the workspace corpus.")
+            chunks, positions = chunk_windows(documents, body.chunk_chars, overlap)
+            chunk_hits = rank(body, chunks)
+            chunks_considered, matched_chunks = len(chunks), len(chunk_hits)
+            by_document = {}
+            for row in chunk_hits:
+                parent, start, end = positions[row["document_id"]]
+                if parent not in by_document:
+                    by_document[parent] = {**row, "document_id": parent, "chunk_start": start, "chunk_end": end}
+            ranked = list(by_document.values())
         return QueryResult(
             framework=framework, mode=body.mode,
+            embedding_model=embedding_model if body.mode != "bm25" else None,
             results=[DocumentResult(**row, rank=index) for index, row in enumerate(ranked[:body.top_k], start=1)],
-            trace=RetrievalTrace(documents_considered=len(documents), matched_documents=len(ranked)),
+            trace=RetrievalTrace(documents_considered=len(documents), matched_documents=len(ranked),
+                                 chunks_considered=chunks_considered, matched_chunks=matched_chunks),
         )
 
     @lab.get("/api/v1/health")
@@ -130,7 +166,7 @@ def create_app(
     @lab.get("/api/v1/frameworks")
     def frameworks(_: str = Depends(require_lab_access)):
         return {"contract_version": VERSION, "frameworks": [
-            {"id": name, "available": name == framework, "retrieval": ["bm25"] if name == framework else []}
+            {"id": name, "available": name == framework, "retrieval": (["bm25", "dense", "hybrid"] if embedding_provider else ["bm25"]) if name == framework else []}
             for name in FRAMEWORKS
         ] + [{"id": "reference-target", "available": False, "entrypoint": "reference_app (standalone baseline)"}]}
 
@@ -212,8 +248,24 @@ def create_app(
 
 
 def build_from_env(*, framework: Framework = "custom-python", ranker: Ranker = custom_ranker) -> FastAPI:
+    choice = os.getenv("RAG_LAB_STORAGE", "sqlite")
+    if choice not in ("sqlite", "postgres"):
+        raise ValueError("RAG_LAB_STORAGE must be sqlite or postgres.")
+    storage = None
+    if choice == "postgres":
+        from postgres_store import PostgresStore
+        storage = PostgresStore()
+    embed_model = os.getenv("RAG_LAB_EMBEDDING_MODEL")
+    provider = None
+    if os.getenv("RAG_LAB_ENABLE_EMBEDDINGS") == "1":
+        config = LocalModelConfig(enabled=True, model=embed_model or "",
+                                  base_url=os.getenv("RAG_LAB_MODEL_BASE_URL", ""),
+                                  api_key=os.getenv("RAG_LAB_MODEL_API_KEY"))
+        config.validated_base_url()  # Refuse a missing model or non-local endpoint at startup.
+        provider = LocalOpenAICompatibleAdapter(config)
     return create_app(Path(os.getenv("RAG_LAB_DB", ".data/rag-lab.sqlite3")), configured_credentials(),
-                      framework=framework, ranker=ranker)
+                      framework=framework, ranker=ranker, storage=storage,
+                      embedding_provider=provider, embedding_model=embed_model)
 
 
 app = build_from_env()

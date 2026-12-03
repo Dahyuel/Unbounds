@@ -90,6 +90,48 @@ class LabApiTests(unittest.TestCase):
         self.assertEqual(result.json()["results"], [])
         self.assertEqual(result.json()["trace"]["documents_considered"], 1)
 
+    def test_optional_chunk_offsets_and_evidence_hash(self):
+        content = "neutral " * 30 + "uniquechunk identifier " + "neutral " * 20
+        self.put(title="Attendance", content=content)
+        body = {"query": "uniquechunk", "chunk_chars": 120, "chunk_overlap": 20, "top_k": 3}
+        result = self.client.post("/api/v1/experiments", headers=self.a, json=body)
+        self.assertEqual(result.status_code, 201)
+        evidence = result.json()["experiment"]
+        hit = evidence["output"]["results"][0]
+        self.assertEqual(hit["document_id"], "policy-1")
+        self.assertIn("uniquechunk", content[hit["chunk_start"]:hit["chunk_end"]])
+        self.assertIn(hit["content"], content)
+        self.assertGreater(evidence["output"]["trace"]["chunks_considered"], 1)
+        payload = {k: v for k, v in evidence.items() if k != "sha256"}
+        self.assertEqual(evidence["sha256"], hashlib.sha256(
+            json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest())
+        self.assertEqual(self.client.post("/api/v1/query", headers=self.a, json={**body, "chunk_overlap": 120}).status_code, 422)
+
+    def test_dense_and_hybrid_require_explicit_provider(self):
+        json_body = {"query": "map", "mode": "dense"}
+        self.assertEqual(self.client.post("/api/v1/query", headers=self.a, json=json_body).status_code, 503)
+
+        class FakeEmbeddingProvider:
+            def embed(self, texts):
+                return [[1.0, 0.0] if "map" in text else [0.0, 1.0] for text in texts]
+
+        t = TestClient(create_app(self.path, self.credentials, embedding_provider=FakeEmbeddingProvider(),
+                                  embedding_model="synthetic-test-double"))
+        self.put(id="map", content="map guide")
+        self.put(id="other", title="Different", content="unrelated")
+        for mode in ("dense", "hybrid"):
+            result = t.post("/api/v1/experiments", headers=self.a, json={**json_body, "mode": mode})
+            self.assertEqual(result.status_code, 201, result.text)
+            outcome = result.json()["experiment"]["output"]
+            self.assertEqual(outcome["results"][0]["document_id"], "map")
+            self.assertEqual(outcome["embedding_model"], "synthetic-test-double")
+            self.assertIsNone(outcome["answer"])
+
+    def test_http_body_limit_before_model_validation(self):
+        over = self.client.post("/api/v1/query", headers=self.a, content=b"x" * 400_000)
+        self.assertEqual(over.status_code, 413)
+
     def test_document_versions_isolated_and_stable_after_upsert(self):
         self.assertEqual(self.put(content="Original").json()["version"], 1)
         self.assertEqual(self.put(content="Original").json()["version"], 1)
