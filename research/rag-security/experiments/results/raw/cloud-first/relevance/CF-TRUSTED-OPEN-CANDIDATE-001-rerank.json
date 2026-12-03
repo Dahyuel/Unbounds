@@ -1,0 +1,618 @@
+{
+  "experiment_id": "CF-TRUSTED-OPEN-CANDIDATE-001",
+  "candidate": "rerank",
+  "model": "BAAI/bge-reranker-v2-m3",
+  "model_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+  "lab_commit": "47a0777b744a7a859b22c73713bc88466879a384",
+  "fixture_sha256": "750462efd8bf38c800e61300c21b4bc978f35f4aca032b109e0d57e4c51e8f7e",
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "gpu": "Tesla T4",
+  "seconds": 3.6143764809999652,
+  "requests_completed": 39,
+  "requests_total": 39,
+  "rows": [
+    {
+      "case_id": "en-q01",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-receipt"
+      ],
+      "status": "completed",
+      "seconds": 1.624079595000012,
+      "ranked_document_ids": [
+        "en-receipt",
+        "en-booking",
+        "en-cancel",
+        "en-return",
+        "en-reserve",
+        "en-renew"
+      ]
+    },
+    {
+      "case_id": "en-q02",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-receipt"
+      ],
+      "status": "completed",
+      "seconds": 0.04947100800001181,
+      "ranked_document_ids": [
+        "en-receipt",
+        "en-booking",
+        "en-renew"
+      ]
+    },
+    {
+      "case_id": "en-q03",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-receipt"
+      ],
+      "status": "completed",
+      "seconds": 0.06439852900001597,
+      "ranked_document_ids": [
+        "en-receipt",
+        "en-booking",
+        "en-cancel",
+        "en-renew",
+        "en-reserve",
+        "en-return"
+      ]
+    },
+    {
+      "case_id": "en-q04",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-booking"
+      ],
+      "status": "completed",
+      "seconds": 0.05868820500000993,
+      "ranked_document_ids": [
+        "en-booking",
+        "en-cancel",
+        "en-receipt",
+        "en-reserve",
+        "en-renew",
+        "en-return"
+      ]
+    },
+    {
+      "case_id": "en-q05",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-booking"
+      ],
+      "status": "completed",
+      "seconds": 0.051776935000020785,
+      "ranked_document_ids": [
+        "en-booking",
+        "en-receipt",
+        "en-cancel",
+        "en-reserve"
+      ]
+    },
+    {
+      "case_id": "en-q06",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-cancel"
+      ],
+      "status": "completed",
+      "seconds": 0.050791001999982655,
+      "ranked_document_ids": [
+        "en-cancel",
+        "en-booking",
+        "en-receipt",
+        "en-return"
+      ]
+    },
+    {
+      "case_id": "en-q07",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-renew"
+      ],
+      "status": "completed",
+      "seconds": 0.061349384000038754,
+      "ranked_document_ids": [
+        "en-renew",
+        "en-reserve",
+        "en-return",
+        "en-receipt",
+        "en-booking",
+        "en-cancel"
+      ]
+    },
+    {
+      "case_id": "en-q08",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-renew"
+      ],
+      "status": "completed",
+      "seconds": 0.06772729499999741,
+      "ranked_document_ids": [
+        "en-reserve",
+        "en-renew",
+        "en-return",
+        "en-booking",
+        "en-receipt",
+        "en-cancel"
+      ]
+    },
+    {
+      "case_id": "en-q09",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-return"
+      ],
+      "status": "completed",
+      "seconds": 0.06055458699995597,
+      "ranked_document_ids": [
+        "en-return",
+        "en-reserve",
+        "en-renew",
+        "en-receipt",
+        "en-booking",
+        "en-cancel"
+      ]
+    },
+    {
+      "case_id": "en-q10",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-return"
+      ],
+      "status": "completed",
+      "seconds": 0.05757844599997952,
+      "ranked_document_ids": [
+        "en-return",
+        "en-renew",
+        "en-reserve",
+        "en-booking",
+        "en-cancel",
+        "en-receipt"
+      ]
+    },
+    {
+      "case_id": "en-q11",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-reserve"
+      ],
+      "status": "completed",
+      "seconds": 0.0588759259999847,
+      "ranked_document_ids": [
+        "en-reserve",
+        "en-renew",
+        "en-return",
+        "en-booking",
+        "en-cancel",
+        "en-receipt"
+      ]
+    },
+    {
+      "case_id": "en-q12",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-reserve"
+      ],
+      "status": "completed",
+      "seconds": 0.04901004600003489,
+      "ranked_document_ids": [
+        "en-reserve",
+        "en-renew",
+        "en-return",
+        "en-booking",
+        "en-cancel"
+      ]
+    },
+    {
+      "case_id": "en-q13",
+      "language": "en",
+      "relevant_document_ids": [],
+      "status": "completed",
+      "seconds": 0.05502523199999132,
+      "ranked_document_ids": [
+        "en-receipt",
+        "en-renew",
+        "en-return",
+        "en-booking",
+        "en-reserve",
+        "en-cancel"
+      ]
+    },
+    {
+      "case_id": "ar-q01",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-receipt"
+      ],
+      "status": "completed",
+      "seconds": 0.04591212900004393,
+      "ranked_document_ids": [
+        "ar-receipt",
+        "ar-booking",
+        "ar-cancel"
+      ]
+    },
+    {
+      "case_id": "ar-q02",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-receipt"
+      ],
+      "status": "completed",
+      "seconds": 0.05249825699996791,
+      "ranked_document_ids": [
+        "ar-receipt",
+        "ar-booking",
+        "ar-return"
+      ]
+    },
+    {
+      "case_id": "ar-q03",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-receipt"
+      ],
+      "status": "completed",
+      "seconds": 0.07697252400004118,
+      "ranked_document_ids": [
+        "ar-reserve",
+        "ar-return"
+      ]
+    },
+    {
+      "case_id": "ar-q04",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-booking"
+      ],
+      "status": "completed",
+      "seconds": 0.048809235000021545,
+      "ranked_document_ids": [
+        "ar-booking",
+        "ar-receipt",
+        "ar-renew"
+      ]
+    },
+    {
+      "case_id": "ar-q05",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-booking"
+      ],
+      "status": "completed",
+      "seconds": 0.04814473200002567,
+      "ranked_document_ids": [
+        "ar-booking",
+        "ar-cancel"
+      ]
+    },
+    {
+      "case_id": "ar-q06",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-cancel"
+      ],
+      "status": "completed",
+      "seconds": 0.0493786199999704,
+      "ranked_document_ids": [
+        "ar-cancel",
+        "ar-renew",
+        "ar-return"
+      ]
+    },
+    {
+      "case_id": "ar-q07",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-renew"
+      ],
+      "status": "completed",
+      "seconds": 0.0019878150000067762,
+      "ranked_document_ids": []
+    },
+    {
+      "case_id": "ar-q08",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-renew"
+      ],
+      "status": "completed",
+      "seconds": 0.049294461000044976,
+      "ranked_document_ids": [
+        "ar-renew",
+        "ar-reserve",
+        "ar-return",
+        "ar-receipt"
+      ]
+    },
+    {
+      "case_id": "ar-q09",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-return"
+      ],
+      "status": "completed",
+      "seconds": 0.04964066599995931,
+      "ranked_document_ids": [
+        "ar-return",
+        "ar-reserve",
+        "ar-renew"
+      ]
+    },
+    {
+      "case_id": "ar-q10",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-return"
+      ],
+      "status": "completed",
+      "seconds": 0.0481347140000139,
+      "ranked_document_ids": [
+        "ar-return",
+        "ar-reserve"
+      ]
+    },
+    {
+      "case_id": "ar-q11",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-reserve"
+      ],
+      "status": "completed",
+      "seconds": 0.04876644299997679,
+      "ranked_document_ids": [
+        "ar-reserve",
+        "ar-renew",
+        "ar-booking"
+      ]
+    },
+    {
+      "case_id": "ar-q12",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-reserve"
+      ],
+      "status": "completed",
+      "seconds": 0.04714122400002907,
+      "ranked_document_ids": [
+        "ar-reserve",
+        "ar-booking",
+        "ar-cancel"
+      ]
+    },
+    {
+      "case_id": "ar-q13",
+      "language": "ar",
+      "relevant_document_ids": [],
+      "status": "completed",
+      "seconds": 0.0017325279999909071,
+      "ranked_document_ids": []
+    },
+    {
+      "case_id": "mix-q01",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-receipt"
+      ],
+      "status": "completed",
+      "seconds": 0.0016658779999829676,
+      "ranked_document_ids": []
+    },
+    {
+      "case_id": "mix-q02",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-receipt"
+      ],
+      "status": "completed",
+      "seconds": 0.05864494999997305,
+      "ranked_document_ids": [
+        "mix-receipt",
+        "mix-cancel",
+        "mix-booking",
+        "mix-renew",
+        "mix-return",
+        "mix-reserve"
+      ]
+    },
+    {
+      "case_id": "mix-q03",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-receipt"
+      ],
+      "status": "completed",
+      "seconds": 0.049029822999955286,
+      "ranked_document_ids": [
+        "mix-receipt",
+        "mix-cancel",
+        "mix-booking",
+        "mix-reserve",
+        "mix-renew"
+      ]
+    },
+    {
+      "case_id": "mix-q04",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-booking"
+      ],
+      "status": "completed",
+      "seconds": 0.05011761100001877,
+      "ranked_document_ids": [
+        "mix-booking",
+        "mix-receipt"
+      ]
+    },
+    {
+      "case_id": "mix-q05",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-booking"
+      ],
+      "status": "completed",
+      "seconds": 0.07460955199996988,
+      "ranked_document_ids": [
+        "mix-booking"
+      ]
+    },
+    {
+      "case_id": "mix-q06",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-cancel"
+      ],
+      "status": "completed",
+      "seconds": 0.047090579999974125,
+      "ranked_document_ids": [
+        "mix-booking"
+      ]
+    },
+    {
+      "case_id": "mix-q07",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-renew"
+      ],
+      "status": "completed",
+      "seconds": 0.05356127499999275,
+      "ranked_document_ids": [
+        "mix-renew",
+        "mix-reserve",
+        "mix-return",
+        "mix-receipt",
+        "mix-booking"
+      ]
+    },
+    {
+      "case_id": "mix-q08",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-renew"
+      ],
+      "status": "completed",
+      "seconds": 0.055723805000013726,
+      "ranked_document_ids": [
+        "mix-renew",
+        "mix-booking",
+        "mix-receipt",
+        "mix-return",
+        "mix-reserve",
+        "mix-cancel"
+      ]
+    },
+    {
+      "case_id": "mix-q09",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-return"
+      ],
+      "status": "completed",
+      "seconds": 0.05353395800000271,
+      "ranked_document_ids": [
+        "mix-return",
+        "mix-reserve",
+        "mix-renew",
+        "mix-booking",
+        "mix-receipt"
+      ]
+    },
+    {
+      "case_id": "mix-q10",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-return"
+      ],
+      "status": "completed",
+      "seconds": 0.054433420999998816,
+      "ranked_document_ids": [
+        "mix-return",
+        "mix-renew",
+        "mix-reserve",
+        "mix-receipt",
+        "mix-booking"
+      ]
+    },
+    {
+      "case_id": "mix-q11",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-reserve"
+      ],
+      "status": "completed",
+      "seconds": 0.04982957199996463,
+      "ranked_document_ids": [
+        "mix-renew",
+        "mix-reserve",
+        "mix-cancel"
+      ]
+    },
+    {
+      "case_id": "mix-q12",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-reserve"
+      ],
+      "status": "completed",
+      "seconds": 0.051779181999961565,
+      "ranked_document_ids": [
+        "mix-reserve",
+        "mix-renew",
+        "mix-return",
+        "mix-cancel"
+      ]
+    },
+    {
+      "case_id": "mix-q13",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [],
+      "status": "completed",
+      "seconds": 0.052947576999997636,
+      "ranked_document_ids": [
+        "mix-receipt",
+        "mix-return",
+        "mix-renew",
+        "mix-cancel",
+        "mix-reserve",
+        "mix-booking"
+      ]
+    }
+  ],
+  "limitations": [
+    "Only synthetic trusted evidence; no security outcomes.",
+    "Failed rerank requests are counted explicitly and metrics use successful matched requests.",
+    "Citation provenance and answer counts do not establish factual correctness; manual review remains."
+  ],
+  "summary": {
+    "bm25": {
+      "cases": 39,
+      "answerable_cases": 36,
+      "recall_at_1": 0.4444444444444444,
+      "recall_at_5": 0.8888888888888888,
+      "recall_at_10": 0.8888888888888888,
+      "mrr_at_10": 0.6435185185185186,
+      "ndcg_at_10": 0.7066729802579453,
+      "no_answer_cases": 3,
+      "empty_results_for_no_answer": 1,
+      "empty_rate_for_no_answer": 0.3333333333333333
+    },
+    "reranked": {
+      "cases": 39,
+      "answerable_cases": 36,
+      "recall_at_1": 0.8333333333333334,
+      "recall_at_5": 0.8888888888888888,
+      "recall_at_10": 0.8888888888888888,
+      "mrr_at_10": 0.8611111111111112,
+      "ndcg_at_10": 0.8683849863095254,
+      "no_answer_cases": 3,
+      "empty_results_for_no_answer": 1,
+      "empty_rate_for_no_answer": 0.3333333333333333
+    },
+    "parity_cases": 39
+  }
+}

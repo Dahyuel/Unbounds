@@ -21,12 +21,12 @@
   uncalibrated model mode returned an empty list for the three unrelated
   queries. The browser's model transport and the GPU API were verified separately.
 
-## Candidate validation prepared; no weights or results yet
+## Approved candidate validation completed
 
 The [candidate notebook](../../research/rag-security/notebooks/12_cloud_optional_rerank_and_generation.ipynb)
-leaves the test candidate blank. Ahmed's approval is required before selecting
-a run; it does not establish a production default. Only included-quota
-Kaggle or Colab compute is allowed.
+leaves the test candidate blank for reproduction. Ahmed approved both candidates
+for the lab experiment only. Both ran on included-quota Kaggle T4, and the
+GPU sessions were stopped. See [measured results and factual review](rag-lab-candidate-review.md).
 
 1. **Reranker:** [BAAI/bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3/tree/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e)
    (Apache-2.0; `model.safetensors` 2,271,071,852 bytes). Use only the

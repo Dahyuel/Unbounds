@@ -20,7 +20,11 @@ certify any model or framework as secure.
    evidence exports for comparison. A local import is not server-verified.
 4. The [offline guide](../../research/rag-security/lab/deploy/offline.md)
    covers export checksums and no-pull startup of the model-free Compose
-   stack. Do not commit the archive or use a real customer database.
+   stack. [CI](https://github.com/Dahyuel/Unbounds/actions/runs/47163112876)
+   verified checksums, reloaded all three images and passed both Chromium
+   tests with no build or image pull. This verifies Linux Docker,
+   not Windows or offline inference. Do not commit the archive or use a
+   real customer database.
 
 ## Evidence available now
 
@@ -30,7 +34,9 @@ certify any model or framework as secure.
 | Four native BM25 APIs | [Shared contract and startup commands](../../research/rag-security/lab/README.md). Each native engine has its own adapter and dependencies. |
 | Tenant and document isolation | Disposable PostgreSQL restricted-role checks and the API's reader grants. Research roles are not production IAM. |
 | Live E5-large embeddings | [Kaggle artifact](../../research/rag-security/experiments/results/raw/cloud-first/relevance/CF-TRUSTED-E5L-PARAPHRASE-API-001.json): live local API requests, actual T4 inference, and evidence isolation. Browser integration and GPU inference were verified separately. |
-| Offline replay, experimental abstention and candidates | Check the [latest verification log](rag-cloud-first-progress.md) and [GPU queue](rag-cloud-gpu-queue.md) before treating any item as shipped or run. |
+| Model-free offline Compose | [Verified no-pull replay](https://github.com/Dahyuel/Unbounds/actions/runs/47163112876): imported images, Chromium workflow, PostgreSQL. |
+| BGE reranking | [Kaggle artifact](../../research/rag-security/experiments/results/raw/cloud-first/relevance/CF-TRUSTED-OPEN-CANDIDATE-001-rerank.json): 39/39 successful HTTP requests, 30/36 relevant documents first. |
+| Experimental abstention and generator | [Qwen factual review](rag-lab-candidate-review.md) and [latest verification log](rag-cloud-first-progress.md). Generation is opt-in and the dense cutoff has no calibrated default. |
 
 ## Interpret the current experiment
 

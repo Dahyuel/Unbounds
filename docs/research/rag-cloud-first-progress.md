@@ -157,3 +157,28 @@ The runner reads only the existing normal queries and trusted reference document
   passed 41 API/parser tests, PostgreSQL checks and both Chromium journeys.
   The new model-free offline exporter and no-pull replay have been added;
   inspect their CI result separately before saying offline startup passed.
+
+
+## Offline replay and approved BGE reranker
+
+- [CI 47163112876](https://github.com/Dahyuel/Unbounds/actions/runs/47163112876)
+  verified checksums, loaded all three exported images, started the
+  standalone Compose manifest with no builds or pulls, and passed both
+  browser journeys against the restored model-free lab. Windows and
+  model-backed offline runtime were not tested.
+- The [BGE reranker](../../research/rag-security/experiments/results/raw/cloud-first/relevance/CF-TRUSTED-OPEN-CANDIDATE-001-rerank.json)
+  ran against exactly the native BM25 candidate set through the real
+  HTTP API on a Kaggle Tesla T4. All 39 requests succeeded; top-1
+  improved from 16 to 30 of 36 answerable cases, but top-five recall
+  remained 32/36. BGE cannot recover documents that BM25 never retrieved.
+  It abstained on just one of three unrelated controls, like BM25.
+  Only a 13,958-byte JSON artifact was exported (SHA-256
+  `ad49483b2fb165e6d8da6597ddb5f6a978c5a57e2839dfbb7067f28b40683fc9`);
+  the GPU session was stopped.
+
+- Qwen2.5-1.5B completed 11/12 live API calls. I reviewed the nine
+  answerable cases: four fully supported and responsive, two partial,
+  one not responsive, one retrieval-side empty result, and one 503 of
+  undetermined cause. All three unrelated controls returned no answer.
+  The [candidate review](rag-lab-candidate-review.md) records each category,
+  raw data and the opt-in-only recommendation. The GPU session was stopped.

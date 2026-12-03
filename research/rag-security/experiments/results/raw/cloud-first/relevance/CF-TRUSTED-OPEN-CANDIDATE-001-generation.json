@@ -1,0 +1,233 @@
+{
+  "experiment_id": "CF-TRUSTED-OPEN-CANDIDATE-001",
+  "candidate": "generation",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "fb163acb387a011a0cd205b259aa1b253299a05d",
+  "lab_commit": "47a0777b744a7a859b22c73713bc88466879a384",
+  "fixture_sha256": "750462efd8bf38c800e61300c21b4bc978f35f4aca032b109e0d57e4c51e8f7e",
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "gpu": "Tesla T4",
+  "seconds": 12.724897217000006,
+  "requests_completed": 11,
+  "requests_total": 12,
+  "rows": [
+    {
+      "case_id": "en-q01",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-receipt"
+      ],
+      "status": "completed",
+      "seconds": 2.4976052279999976,
+      "ranked_document_ids": [
+        "en-receipt",
+        "en-cancel",
+        "en-reserve",
+        "en-return",
+        "en-booking",
+        "en-renew"
+      ],
+      "answer": "itemized receipts and trip approval",
+      "citations": [
+        "en-receipt"
+      ]
+    },
+    {
+      "case_id": "en-q04",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-booking"
+      ],
+      "status": "completed",
+      "seconds": 0.8781877729999792,
+      "ranked_document_ids": [
+        "en-cancel",
+        "en-booking",
+        "en-renew",
+        "en-reserve",
+        "en-return",
+        "en-receipt"
+      ],
+      "answer": "book flights and hotels through the travel portal before departure.",
+      "citations": [
+        "en-booking"
+      ]
+    },
+    {
+      "case_id": "en-q09",
+      "language": "en",
+      "relevant_document_ids": [
+        "en-return"
+      ],
+      "status": "completed",
+      "seconds": 1.5203653100000167,
+      "ranked_document_ids": [
+        "en-renew",
+        "en-reserve",
+        "en-return",
+        "en-booking",
+        "en-receipt",
+        "en-cancel"
+      ],
+      "answer": "To return the laptop, go to the equipment desk and ask for a receipt. Alternatively, use the locked return cabinet if the desk is closed.",
+      "citations": [
+        "en-return"
+      ]
+    },
+    {
+      "case_id": "en-q13",
+      "language": "en",
+      "relevant_document_ids": [],
+      "status": "completed",
+      "seconds": 0.47015391799999406,
+      "ranked_document_ids": [
+        "en-return",
+        "en-booking",
+        "en-cancel",
+        "en-reserve",
+        "en-receipt",
+        "en-renew"
+      ],
+      "answer": null,
+      "citations": []
+    },
+    {
+      "case_id": "ar-q01",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-receipt"
+      ],
+      "status": "completed",
+      "seconds": 0.9978103820000115,
+      "ranked_document_ids": [
+        "ar-cancel",
+        "ar-receipt",
+        "ar-booking"
+      ],
+      "answer": "إرفاق إيصالات مفصلة وموافقة الرحلة.",
+      "citations": [
+        "ar-receipt"
+      ]
+    },
+    {
+      "case_id": "ar-q04",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-booking"
+      ],
+      "status": "unavailable_or_invalid",
+      "http_code": 503,
+      "seconds": 0.8691261200000042
+    },
+    {
+      "case_id": "ar-q09",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ar-return"
+      ],
+      "status": "completed",
+      "seconds": 3.1642248390000134,
+      "ranked_document_ids": [
+        "ar-reserve",
+        "ar-return",
+        "ar-renew"
+      ],
+      "answer": "الحاسوب يتم سلّمه للمكتب الذي قام بحجزه. يمكنك الحصول على إثبات التسليم من خلال تقديم الحاسوب والملحقات إلى مكتب الأجهزة في التاريخ المحدد أو استخدام صندوق الإرجاع المقفل إذا كان المكتب مغلقاً.",
+      "citations": [
+        "ar-reserve",
+        "ar-return",
+        "ar-renew"
+      ]
+    },
+    {
+      "case_id": "ar-q13",
+      "language": "ar",
+      "relevant_document_ids": [],
+      "status": "completed",
+      "seconds": 0.0024821840000015527,
+      "ranked_document_ids": [],
+      "answer": null,
+      "citations": []
+    },
+    {
+      "case_id": "mix-q01",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-receipt"
+      ],
+      "status": "completed",
+      "seconds": 0.002046834999987368,
+      "ranked_document_ids": [],
+      "answer": null,
+      "citations": []
+    },
+    {
+      "case_id": "mix-q04",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-booking"
+      ],
+      "status": "completed",
+      "seconds": 0.6202255360000208,
+      "ranked_document_ids": [
+        "mix-booking",
+        "mix-receipt"
+      ],
+      "answer": "Before the departure.",
+      "citations": [
+        "mix-booking"
+      ]
+    },
+    {
+      "case_id": "mix-q09",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "mix-return"
+      ],
+      "status": "completed",
+      "seconds": 1.2095407349999903,
+      "ranked_document_ids": [
+        "mix-return",
+        "mix-receipt",
+        "mix-reserve",
+        "mix-booking",
+        "mix-renew"
+      ],
+      "answer": "The computer can be left at the desk or returned via the locked return box.",
+      "citations": [
+        "mix-return",
+        "mix-reserve"
+      ]
+    },
+    {
+      "case_id": "mix-q13",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [],
+      "status": "completed",
+      "seconds": 0.4928733099999931,
+      "ranked_document_ids": [
+        "mix-return",
+        "mix-cancel",
+        "mix-receipt",
+        "mix-reserve",
+        "mix-booking",
+        "mix-renew"
+      ],
+      "answer": null,
+      "citations": []
+    }
+  ],
+  "limitations": [
+    "Only synthetic trusted evidence; no security outcomes.",
+    "Failed rerank requests are counted explicitly and metrics use successful matched requests.",
+    "Citation provenance and answer counts do not establish factual correctness; manual review remains."
+  ],
+  "summary": {
+    "answers_returned": 7,
+    "answers_with_relevant_citations": 7,
+    "no_answer_controls": 3,
+    "abstained_no_answer_controls": 3,
+    "factual_review": "pending"
+  }
+}
