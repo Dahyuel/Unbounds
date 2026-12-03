@@ -39,7 +39,7 @@ def dense_rank(query: str, documents: list[dict], provider: EmbeddingProvider, *
             if len(embedding) != len(vector):
                 raise ModelTransportError("Local model returned inconsistent vector dimensions.")
             score = math.fsum(left * right for left, right in zip(vector, _unit(embedding)))
-            ranked.append({**row, "score": score})
+            ranked.append({**row, "score": max(-1.0, min(1.0, score))})
     return sorted(ranked, key=lambda row: (-row["score"], row["document_id"]))
 
 

@@ -160,6 +160,8 @@ def create_app(
             raise HTTPException(422, "Dense retrieval corpus exceeds this lab's limits.") from exc
         except ModelInterfaceError as exc:
             raise HTTPException(503, "Local embedding service is unavailable or returned invalid data.") from exc
+        if body.minimum_similarity is not None:
+            dense = [row for row in dense if row["score"] >= body.minimum_similarity]
         return hybrid_rank(ranker(body.query, documents), dense) if body.mode == "hybrid" else dense
 
     def retrieve(body: QueryInput, access: Access) -> QueryResult:
@@ -207,6 +209,7 @@ def create_app(
         return QueryResult(
             framework=framework, mode=body.mode,
             embedding_model=embedding_model if body.mode != "bm25" else None,
+            minimum_similarity=body.minimum_similarity,
             embedding_prefixes=({"query": query_prefix, "passage": passage_prefix}
                                 if body.mode != "bm25" and (query_prefix or passage_prefix) else None),
             reranker_model=reranker_model if body.rerank else None,

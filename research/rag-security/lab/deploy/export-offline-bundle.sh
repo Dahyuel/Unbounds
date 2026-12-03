@@ -10,12 +10,19 @@ destination="$1"
 # Refuse overwrite; build outside this tool and use separate storage for the bundle.
 mkdir -- "$destination"
 compose=(docker compose -f "$abs_dir/compose.yml")
-images=()
-for service in db api dashboard; do
-  image="$("${compose[@]}" config --images "$service")"
-  [[ "$image" != *$'\n'* && -n "$image" ]] || exit 1
-  docker image inspect "$image" >/dev/null
-  images+=("$image")
+# Compose returns the image set for the configured stack. Treat it as a set,
+# not a service-to-image lookup; installed Compose versions differ on filtering.
+configured_images="$("${compose[@]}" config --images)"
+mapfile -t images < <(printf '%s\n' "$configured_images" | sed '/^[[:space:]]*$/d' | sort -u)
+if [[ ${#images[@]} -ne 3 ]]; then
+  printf 'Expected three local lab images, got %s.\n' "${#images[@]}" >&2
+  exit 1
+fi
+for image in "${images[@]}"; do
+  docker image inspect "$image" >/dev/null || {
+    printf 'Missing local image: %s. Build and start the stack first.\n' "$image" >&2
+    exit 1
+  }
 done
 # Remove the two build contexts; the offline host need not have the repo.
 awk '

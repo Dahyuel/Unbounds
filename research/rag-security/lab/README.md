@@ -155,3 +155,12 @@ authentication, tenant filtering, or document grant checks.
 
 Unknown names stop startup. These are research restrictions, not a claim of
 production security certification.
+
+
+For a dense experiment, the optional dashboard or API
+`minimum_similarity` field applies a cosine cutoff between -1 and 1.
+Below-threshold hits are dropped before reranking or answer generation.
+A run can therefore return no match even when documents exist. BM25 and hybrid
+do not accept the cosine cutoff; their scores measure something different.
+There is no tuned default. Compare cutoffs on labelled holdout queries before
+choosing one, and do not treat the cutoff as a security or truth guarantee.

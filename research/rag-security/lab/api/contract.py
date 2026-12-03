@@ -38,13 +38,17 @@ class QueryInput(Input):
     query: str = Field(min_length=1, max_length=2_000)
     mode: RetrievalMode = "bm25"
     top_k: int = Field(default=5, ge=1, le=20, strict=True)
+    minimum_similarity: float | None = Field(default=None, ge=-1.0, le=1.0, allow_inf_nan=False,
+                                             strict=True, exclude_if=lambda value: value is None)
     rerank: bool = Field(False, strict=True, exclude_if=lambda value: not value)
     generate: bool = Field(False, strict=True, exclude_if=lambda value: not value)
     chunk_chars: int | None = Field(default=None, ge=100, le=4000, strict=True, exclude_if=lambda value: value is None)
     chunk_overlap: int | None = Field(default=None, ge=0, le=1000, strict=True, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
-    def validate_chunking(self):
+    def validate_retrieval_options(self):
+        if self.minimum_similarity is not None and self.mode != "dense":
+            raise ValueError("Minimum similarity only applies to dense retrieval.")
         if self.chunk_overlap is not None and (self.chunk_chars is None or self.chunk_overlap >= self.chunk_chars):
             raise ValueError("Chunk overlap requires a chunk size and must be smaller.")
         return self
@@ -90,6 +94,8 @@ class QueryResult(BaseModel):
     framework: Framework = "custom-python"
     mode: RetrievalMode = "bm25"
     embedding_model: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    minimum_similarity: float | None = Field(default=None, ge=-1.0, le=1.0, allow_inf_nan=False,
+                                             exclude_if=lambda value: value is None)
     embedding_prefixes: dict[str, str] | None = Field(default=None, exclude_if=lambda value: value is None)
     reranker_model: str | None = Field(default=None, exclude_if=lambda value: value is None)
     generation_model: str | None = Field(default=None, exclude_if=lambda value: value is None)
