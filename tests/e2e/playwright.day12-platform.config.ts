@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: '.',
-  testMatch: 'platform-account-security.spec.ts',
+  testMatch: ['platform-account-security.spec.ts', 'platform-organization-roles.spec.ts'],
   timeout: 60_000,
   expect: { timeout: 10_000 },
   workers: 1,

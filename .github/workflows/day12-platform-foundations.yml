@@ -199,11 +199,6 @@ jobs:
           UNBOUNDS_TEST_ORIGIN=http://127.0.0.1:3005 UNBOUNDS_TEST_EXPECT_MODULE_HEALTH=ready node --test \
             tests/integration/platform.mjs tests/integration/platform-mfa.mjs
 
-      - name: Remove disposable database and local credentials
-        if: always()
-        run: |
-          docker rm -f -v unbounds-day12-postgres >/dev/null 2>&1 || true
-          rm -f .env
           # A separately rate-limited process runs the five-user RBAC suite.
           API_PORT=3007 DASHBOARD_URL=http://127.0.0.1:3007 RAG_ENGINE_TOKEN= \
             pnpm --filter @unbounds/api exec tsx src/main.ts \
@@ -212,3 +207,9 @@ jobs:
           curl --noproxy '*' --max-time 6 --retry 8 --retry-connrefused --fail --silent \
             http://127.0.0.1:3007/health/ready >/dev/null
           UNBOUNDS_TEST_ORIGIN=http://127.0.0.1:3007 node --test tests/integration/platform-rbac.mjs
+
+      - name: Remove disposable database and local credentials
+        if: always()
+        run: |
+          docker rm -f -v unbounds-day12-postgres >/dev/null 2>&1 || true
+          rm -f .env
