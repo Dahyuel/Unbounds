@@ -2,7 +2,7 @@ name: RAG lab cloud validation
 
 on:
   push:
-    branches: [feature/rag-lab-cloud-first]
+    branches: [feature/rag-lab-cloud-first, feature/day1-day2-finalization]
   workflow_dispatch:
 
 permissions:
@@ -13,9 +13,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  native-contract:
+    if: github.ref == 'refs/heads/feature/rag-lab-cloud-first' || github.ref == 'refs/heads/feature/day1-day2-finalization'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [custom-python, langchain, llamaindex, haystack]
+    env:
+      FRAMEWORK: ${{ matrix.framework }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            research/rag-security/lab/api/requirements*.txt
+            research/rag-security/lab/services/*/requirements.txt
+      - name: Verify the native framework with a deterministic loopback provider
+        run: |
+          set -euo pipefail
+          lab=research/rag-security/lab
+          venv="$RUNNER_TEMP/native-$FRAMEWORK"
+          python -m venv "$venv"
+          requirements=(-r "$lab/api/requirements.txt" -r "$lab/api/requirements-test.txt")
+          if [[ "$FRAMEWORK" != custom-python ]]; then
+            requirements+=(-r "$lab/services/$FRAMEWORK/requirements.txt")
+          fi
+          "$venv/bin/python" -m pip install "${requirements[@]}"
+          "$venv/bin/python" "$lab/api/check_native_contract.py" "$FRAMEWORK" --loopback-model-double
   rag-lab:
-    # Guard workflow_dispatch too: this job only uses the approved cloud-first branch.
-    if: github.ref == 'refs/heads/feature/rag-lab-cloud-first'
+    # Guard workflow_dispatch too: this job only uses the approved research branches.
+    if: github.ref == 'refs/heads/feature/rag-lab-cloud-first' || github.ref == 'refs/heads/feature/day1-day2-finalization'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:

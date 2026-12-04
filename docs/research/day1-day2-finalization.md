@@ -1,0 +1,109 @@
+# Unbounds Days 1–2 finalization
+
+**Goal open (2026-12-04).** Close approved shared-platform and four-framework
+research-lab requirements; leave a verified interface and evidence handoff for
+Days 3–4. This is not a production qualification or an expansion of the lab.
+The user checkpoint is `a4d696af9e5dc1e5ec1d38d6be83571b2106a80d`, on
+`feature/rag-lab-cloud-first`, with
+[passing CI](https://github.com/Dahyuel/Unbounds/actions/runs/47176386461).
+Continuation: `feature/day1-day2-finalization`. The original
+`feature/rag-research-lab` remains at `9b9d343d1b315e4a80bc7fba47d5ed11fa4125c9`.
+Every milestone must record its commit, artifacts/CI, approvals, and its next
+action here. Approval-dependent items do not block unrelated work.
+
+## Controls and sources
+
+Read [contributor rules](../../AGENTS.md), [original roadmap](../roadmap/seven-day-rag-plan.md),
+[Phase 1 ADR](../decisions/0001-phase1.md), [historical Day 1–2 report](day1-day2-handover.md),
+[backlog](experiment-backlog.md), [migration handover](../handover/laptop-to-desktop-migration.md),
+[lab guide](../../research/rag-security/lab/README.md), [cloud progress](rag-cloud-first-progress.md),
+[candidate review](rag-lab-candidate-review.md), [GPU queue](rag-cloud-gpu-queue.md),
+and [latest lab handoff](rag-lab-release-handoff.md). Treat old handovers as dated
+snapshots: in particular, their statements that no Kaggle or generation run
+existed are not current. Preserve historical files, original reference results,
+and the comparison baseline. The goal is the complete approved product, not a
+reduced MVP; the production Attack and Evaluation Engines, Safe Harbor, MCP,
+and new RAG frameworks are outside this continuation.
+
+Use Dot Cloud CPU, GitHub Actions (Docker/PostgreSQL/Chromium), and free or
+included Colab/Kaggle only. Keep model weights out of Dot Cloud and Git.
+No PC, public dataset downloads, purchases, fine-tuning, PR merges, or
+production model selection. This continuation tests trusted synthetic queries
+and defensive controls, not exploit reproduction or offensive workflows.
+Keep the present model-free deployment default until separately reviewed.
+
+**Status vocabulary:** V = verified complete for the stated boundary;
+I = implemented but not fully verified; P = partially implemented;
+N = not implemented; B = blocked; D = explicitly deferred.
+A model double, build, historical status claim, or prepared notebook is never
+sufficient proof of live behavior. Evidence in the baseline rows refers to
+the handoff checkpoint; reruns and new findings go under milestones.
+
+## Day 1: shared platform
+
+| ID | Requirement | Status | Location / evidence | Environment, dependencies and next action |
+|---|---|---|---|---|
+| D1-01 | Repository boundaries and reproducible baseline | V | Both branch refs verified; baseline CI passed | GitHub; keep historical branches immutable |
+| D1-02 | Password authentication, session lifecycle and origin policy | I | `apps/platform-api/src/auth.ts`, `main.ts`, `tests/integration/platform.mjs` | GitHub Actions + disposable DB; verify complete session lifecycle |
+| D1-03 | Offline auth and recovery, no external email dependency | P | Local password identity, architecture/authentication; recovery unverified | Verify clean local setup and document operator recovery before claiming offline auth |
+| D1-04 | TOTP MFA and recovery codes | N | No enrollment/verification in the platform auth configuration | Implement and test approved TOTP and recovery behavior |
+| D1-05 | Organization management and membership lifecycle | P | Organization create/list and membership boundary in platform `main.ts` | Expand verified membership management and preserve continuity |
+| D1-06 | Owner, Admin, Analyst, Viewer and permission enforcement | P | Current SQL accepts owner/member, not four approved roles | Additive migration; map legacy meaning explicitly; authorization regression |
+| D1-07 | PostgreSQL schema organization and migrations | P | `apps/platform-api/src/database/`, `migrate.ts` | Inventory and verify fresh + upgrade paths; resolve schema/grant strategy without rewriting migrations |
+| D1-08 | PostgreSQL runtime roles, RLS, tenant isolation | I | Platform policies; laboratory restricted role verified separately | Test under low-privilege platform identity, not the migration administrator |
+| D1-09 | Project and target metadata registry | I | Platform controller and contracts; registration is metadata only | Verify create/read/update and allowed per-role access; no target probing |
+| D1-10 | Independent modules and registration/health | P | `packages/shared-contracts`, module docs, platform module listing | Test live health vs registered metadata and report unsupported capability explicitly |
+| D1-11 | Shared API contracts | I | Shared contracts and v1 platform routes; lab contract verified independently | Extend platform integration contracts without changing other team modules |
+| D1-12 | Service-to-service authentication | P | Existing module-specific configuration does not prove shared identity coverage | Inventory consumers, scope credentials, test rotation and denied identities before release |
+| D1-13 | Environment config, secrets and bootstrap | I | Platform `config.ts` and deployment guides | Verify fail-closed behavior, safe output, and separate runtime/migration secrets |
+| D1-14 | Evidence storage interfaces, backup/restore | P | PostgreSQL metadata and lab evidence; object-storage backend selection open | Design or test bounded generic compatibility; no account or purchase |
+| D1-15 | Observability and append-only audit | P | Platform `audit_events` and audit endpoint | Verify permissions, metadata-only payloads, and OTel export independently |
+| D1-16 | Durable queue: Redis vs PostgreSQL and BullMQ–Python | P | Architecture/backlog decision unresolved | Compare generic jobs, crash recovery, idempotency, and measurements; record trade-off, no engine implementation |
+| D1-17 | S3 and vector storage decisions | P | Evidence and retrieval abstractions exist; storage sizing/benchmark open | Compare free isolated implementations against same fixtures; publish findings before choosing |
+| D1-18 | Local model infrastructure and AI Gateway foundations | P | Local lab model interfaces; shared production choices open | Separate lab evidence from platform Gateway qualification; no rollout |
+| D1-19 | Reproducible platform environment | I | pnpm/Node and SQL migrations; lab Compose not proof of platform deployment | GitHub Actions clean platform boot + health and auth checks |
+
+## Day 2: four-service lab and research
+
+| ID | Requirement | Status | Location / evidence | Environment, dependencies and next action |
+|---|---|---|---|---|
+| D2-01 | Preserve reference app, baseline and historical artifacts | V | Reference test suite and recorded Day 1–2 outputs; handoff CI | Keep changes additive |
+| D2-02 | Independent native BM25 APIs and capability discovery | V | `lab/services/`, shared checker; real four-API Kaggle smoke | Put four clean isolated environments into continuation CI |
+| D2-03 | Document lifecycle and TXT/MD/CSV/PDF/DOCX | I | `lab/api/ingestion.py`, API/parser tests; browser coverage incomplete | Exercise real browser uploads and revision/delete lifecycle |
+| D2-04 | Chunk offsets, configurable retrieval and structured traces | I | Shared chunk/retrieval logic and API tests | Verify feature parity and observed trace fields against each running service |
+| D2-05 | Dense and hybrid retrieval | I | Real E5-large through Custom; common adapter path and deterministic contract | Run actual embeddings with every applicable framework |
+| D2-06 | Reranking and browser control | I | Real BGE through Custom; browser used deterministic provider | Verify actual reranker across service and browser paths |
+| D2-07 | Generation and citation validation | I | Real Qwen on all four APIs; Chromium through Custom only | Exercise remaining browser paths; quality and abstention are separate |
+| D2-08 | Conversation history and streaming | N | Saved single-turn experiments are not conversation history or streaming | Locate approved interface requirements before implementing |
+| D2-09 | Experiment persistence, evidence integrity and isolation | V | SQLite round trip and digest; isolated lab PostgreSQL; second tenant 404 in real generation smoke | Retest with each model stage and browser exports |
+| D2-10 | Document permissions and three defensive profiles | I | `access.py`, `test_access.py`, `test_profiles.py`, scope filtering before ranking | Verify live inference cannot see ungranted documents; test profile feature gates |
+| D2-11 | Dashboard controls, comparison and states | P | Next app supports model toggles, traces, history, JSON/CSV and imported-unverified comparison | Add verified service selection, model/profile and metric views where deployment supports them; no dummy metrics |
+| D2-12 | Complete embedding shortlist | P | E5-small Colab and E5-large Kaggle records, different runs/conditions | Official revision/license gate; compare approved remaining candidates on matching cases |
+| D2-13 | Complete reranker shortlist | P | BM25 vs BGE same-candidate result; two Qwen candidates not measured | Freeze candidate pools; track ordering vs recall; measure runtime and errors |
+| D2-14 | Complete generator shortlist | P | Qwen2.5-1.5B baseline with paired and gold-passage controls | Verify exact IDs; no substitutions; compare approved feasible candidates on separate held-out cases |
+| D2-15 | Dataset expansion and splits | P | 126-case screening, harder 39-query dataset, original plan for 420 scenario families / 1,260 language variants | Expand safe trusted fixtures with group-level splits and domain/language breakdown; keep originals |
+| D2-16 | Human review and historical worksheet | B | Historical 21-case worksheet missing; generated review queue does not establish human review | Record actual human reviewers separately from provisional labels; do not reconstruct historic results |
+| D2-17 | Research evaluation tooling | P | `evaluate_relevance.py`, existing raw receipts | Add paired metrics, config hashes, versions, resource/error reporting and uncertainty; no Day 4 implementation |
+| D2-18 | Held-out answer/abstention and cutoff calibration | P | Small Qwen paired/gold experiments; no calibrated threshold | Freeze held-out groups; tune only on development/validation; separate HTTP errors from abstentions |
+| D2-19 | Real browser connection across all four frameworks | P | Chromium verified with live Qwen via Custom only; native APIs separately verified | Run full browser journey across other three, including evidence reopening/export and cross-framework comparisons |
+| D2-20 | Multiple independent clean installs, startup and shutdown | I | Separate Kaggle Python environments and loopback starts | Add CI matrix; document model-free/model-enabled logs and shutdown |
+| D2-21 | Linux Compose, disposable PostgreSQL and no-pull replay | V | Handoff CI, checksum validation and restart persistence | Keep coverage on continuation branch |
+| D2-22 | Backup/restore and offline-model evidence | P | Linux no-pull image replay only; taken separately from offline install and inference | Test backup into new DB and verification; document model cache procedure as untested until measured |
+| D2-23 | Windows, authorized local hardware and physical air gap | B | No PC authorized or air-gap evidence | Prepare commands, resources and cleanup; no local execution without request |
+| D2-24 | Day 3 interface and defensive capabilities handoff | P | Reference/lab APIs, revision/reset behavior and trace locations | Inventory safe capabilities; distinguish synthetic fixtures from production targets |
+| D2-25 | Day 4 research evidence and expected-outcomes handoff | P | Evidence hashes, research metrics and preserved evaluator smoke | Map trace fields, failure classes, and human review limitations |
+| D2-26 | Public data, fine-tuning, new frameworks, production rollout | D | Explicitly excluded; Day 3/4 engines not started | Separate approval only |
+
+## Milestones and open decisions
+
+- **Baseline audit:** verified continuation base and original branches, mapped
+  requirements, and started focused independent review. This initial
+  classification is not the completed audit.
+- **First engineering checkpoint:** wire the continuation branch into the
+  existing lab CI and add an isolated native-contract matrix. Test inherited
+  model-free and deterministic loopback-provider behavior without changing
+  framework retrieval. This is not real model inference.
+- **Blockers / approvals:** human review requires actual people; local hardware
+  and physical air gap require authorization/evidence; exact candidate
+  availability and free cloud feasibility must be verified. Architecture
+  selections and final production model decisions remain subject to review.
