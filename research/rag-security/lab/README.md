@@ -191,3 +191,27 @@ Do not reuse a token or database across independent services. The legacy
 single-service dashboard connects using `RAG_LAB_API_URL` and the selected
 service's token. Use Ctrl+C when finished. The launcher requires
 credentials on startup and does not install Python packages or weights.
+
+### Dashboard connected to several independent services
+
+Single-service configuration still uses `RAG_LAB_API_URL`; the legacy
+endpoint may serve any one of the four native services. To make several
+already-running services selectable in one dashboard, set a subset of
+these server-only environment variables before starting the dashboard:
+
+```bash
+export RAG_LAB_API_URL_CUSTOM_PYTHON=http://127.0.0.1:8010
+export RAG_LAB_API_URL_LANGCHAIN=http://127.0.0.1:8021
+export RAG_LAB_API_URL_LLAMAINDEX=http://127.0.0.1:8022
+export RAG_LAB_API_URL_HAYSTACK=http://127.0.0.1:8023
+```
+
+An operator chooses a configured framework and supplies its own bearer
+token. The dashboard proxy accepts only framework IDs and checks the
+selected upstream service's framework identity before forwarding a
+tenant operation. No service address is displayed or accepted from
+the browser. Changing service clears the connected token, tenant data,
+queries, comparison imports and results; in-flight responses are
+discarded. Download evidence before switching if you want to compare
+it later. Imported files remain unverified until provenance is checked.
+This is not dynamic discovery or remote target registration.

@@ -232,3 +232,18 @@ review and resource gates.
   Both fixes are now in the probe only, never in platform dependencies.
   No comparative throughput or backend selection is claimed until
   actual results exist.
+
+- **D2-11/19.** Added explicitly configured switching without changing
+  native services or the legacy single-service option. From the
+  production-built dashboard's real proxy on Dot Cloud, verified
+  capability identity, synthetic document insert, experiment save,
+  separate credentials and invalid framework denial for all four
+  native services. This was an actual HTTP check, not browser or GPU
+  evidence. Added a separate Chromium test on four live model-free
+  services; verification is pending GitHub Actions.
+
+- **D1-16 evidence:** real cross-language queue baseline passed on both
+  Redis and PostgreSQL, 100/100 each with clean identity/digest checks.
+  See the [queue results](day12-foundation-candidates.md#first-queue-interoperability-result).
+  The item stays partial until durability/recovery experiments and an
+  approved backend decision.

@@ -43,3 +43,17 @@ leave an organization without an owner, and verify permissions using
 the real restricted role and allowed/denied HTTP actions. Offline
 onboarding should not assume username/email enumeration or an external
 email workflow.
+
+### First queue interoperability result
+
+[CI run 47376497286](https://github.com/Dahyuel/Unbounds/actions/runs/47376497286)
+and the [raw result](../../research/rag-security/experiments/results/raw/day12/queue-interoperability-001.json)
+verified BullMQ Node 6.7.12 enqueue to Python 3.7.0 consumption on both
+Redis and PostgreSQL. Each backend completed and read back 100/100
+synthetic tasks, with no failed, missing, duplicate or bad-digest
+receipts. Redis enqueue-to-start p50/p95 was 30/44 ms, PostgreSQL
+49/82 ms in this one small run on separate disposable runners. The
+observed whole-run rates include orchestration; they are not
+steady-state capacity. Retry, restart, persistence durability,
+cancellation, resource comparisons and Procrastinate remain unverified.
+No production backend has been selected.

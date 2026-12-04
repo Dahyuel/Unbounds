@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "status": "verified_cross_language_baseline_only",
+  "ci_run_id": 47376497286,
+  "commit": "c4bc1d166d0ab3a58bdf9976b0d76c4287ac423e",
+  "workload": {
+    "jobs_per_backend": 100,
+    "attempts": 1,
+    "worker_concurrency": 4,
+    "synthetic_only": true
+  },
+  "results": [
+    {
+      "backend": "redis",
+      "queueName": "day12-probe-redis-eedefae2-711f-46e7-af19-1a2707ea2562",
+      "bullmqNode": "6.7.12",
+      "bullmqPython": "3.7.0",
+      "jobsEnqueued": 100,
+      "completed": 100,
+      "failed": 0,
+      "completedReadback": 100,
+      "distinctCompletedIds": 100,
+      "receiptCount": 100,
+      "duplicateReceipts": 0,
+      "missingReceipts": 0,
+      "unexpectedReceipts": 0,
+      "wrongDigests": 0,
+      "enqueueMs": 12.81,
+      "elapsedMs": 900.06,
+      "jobsPerSecond": 111.1,
+      "enqueueToStartMs": {
+        "p50": 30,
+        "p95": 44
+      },
+      "workerExitCode": 0,
+      "ci_job_id": 145192888724
+    },
+    {
+      "backend": "postgres",
+      "queueName": "day12-probe-postgres-07cc8072-2b4e-4e10-8d57-d2f3de7b3dcb",
+      "bullmqNode": "6.7.12",
+      "bullmqPython": "3.7.0",
+      "jobsEnqueued": 100,
+      "completed": 100,
+      "failed": 0,
+      "completedReadback": 100,
+      "distinctCompletedIds": 100,
+      "receiptCount": 100,
+      "duplicateReceipts": 0,
+      "missingReceipts": 0,
+      "unexpectedReceipts": 0,
+      "wrongDigests": 0,
+      "enqueueMs": 10.32,
+      "elapsedMs": 886.81,
+      "jobsPerSecond": 112.76,
+      "enqueueToStartMs": {
+        "p50": 49,
+        "p95": 82
+      },
+      "workerExitCode": 0,
+      "ci_job_id": 145192888218
+    }
+  ],
+  "limitations": [
+    "Each backend ran once on a separate disposable GitHub Actions runner.",
+    "Elapsed time includes process setup and collection, not isolated steady-state throughput.",
+    "Crash recovery, retries, cancellation and Procrastinate were not evaluated. No production selection."
+  ]
+}

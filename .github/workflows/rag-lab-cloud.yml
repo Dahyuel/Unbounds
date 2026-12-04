@@ -200,3 +200,40 @@ jobs:
             curl --noproxy '*' --max-time 4 -fsS --retry 6 --retry-connrefused "$url" >/dev/null
           done
           pnpm exec playwright test --config=tests/e2e/playwright.rag-model.config.ts
+      - name: Verify Chromium switches across four native service environments
+        if: github.ref == 'refs/heads/feature/day1-day2-finalization'
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          pids=()
+          cleanup_mux() {
+            result=$?
+            if (( result )); then tail -n 25 "$tmp/"*.log || true; fi
+            for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; done
+            rm -rf -- "$tmp"
+          }
+          trap cleanup_mux EXIT
+          lab=research/rag-security/lab
+          for spec in custom-python:8320:CUSTOM_PYTHON langchain:8321:LANGCHAIN llamaindex:8322:LLAMAINDEX haystack:8323:HAYSTACK; do
+            IFS=: read -r framework port suffix <<< "$spec"
+            venv="$tmp/$framework"
+            python -m venv "$venv"
+            requirements=(-r "$lab/api/requirements.txt")
+            if [[ "$framework" != custom-python ]]; then requirements+=(-r "$lab/services/$framework/requirements.txt"); fi
+            "$venv/bin/python" -m pip install --disable-pip-version-check "${requirements[@]}" >"$tmp/$framework-install.log" 2>&1
+            credential="$(openssl rand -hex 32)"
+            echo "::add-mask::$credential"
+            export "RAG_MUX_${suffix}=$credential"
+            export "RAG_LAB_API_URL_${suffix}=http://127.0.0.1:$port"
+            RAG_LAB_TENANT="mux-$framework" RAG_LAB_TOKEN="$credential" RAG_LAB_PORT="$port" \
+              RAG_LAB_DB="$tmp/$framework.sqlite" RAG_LAB_PYTHON="$venv/bin/python" \
+              bash scripts/run-rag-native-service.sh "$framework" >"$tmp/$framework.log" 2>&1 &
+            pids+=("$!")
+            curl --noproxy '*' --max-time 4 -fsS --retry 6 --retry-connrefused \
+              "http://127.0.0.1:$port/api/v1/health" >/dev/null
+          done
+          node apps/rag-research-dashboard/node_modules/next/dist/bin/next start apps/rag-research-dashboard \
+            --hostname 127.0.0.1 --port 3016 >"$tmp/dashboard.log" 2>&1 &
+          pids+=("$!")
+          curl --noproxy '*' --max-time 4 -fsS --retry 6 --retry-connrefused http://127.0.0.1:3016/ >/dev/null
+          pnpm exec playwright test --config=tests/e2e/playwright.rag-mux.config.ts
