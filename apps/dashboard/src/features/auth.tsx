@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiFailure } from '../lib/api';
 
 function AccountIcon() {
@@ -44,6 +44,8 @@ function EnterIcon() {
 
 export function AuthForm({ signup }: { signup: boolean }) {
   const [busy, setBusy] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
@@ -167,20 +169,20 @@ export function AuthForm({ signup }: { signup: boolean }) {
             <h2>{twoFactor ? 'Verify it’s you' : signup ? 'Sign Up' : 'Sign In'}</h2>
 
             {twoFactor ? (
-              <form onSubmit={event => verifySecondFactor(event, backupCodeMode)} className="auth-form">
+              <form method="post" onSubmit={event => verifySecondFactor(event, backupCodeMode)} className="auth-form">
                 <p>{backupCodeMode ? 'Enter one unused recovery code.' : 'Enter the current code from your authenticator app. This browser will not be remembered.'}</p>
                 <div className="auth-field">
                   <label htmlFor="auth-totp-code" className="sr-only">{backupCodeMode ? 'Recovery code' : 'Authenticator code'}</label>
                   <input id="auth-totp-code" inputMode={backupCodeMode ? 'text' : 'numeric'} autoComplete={backupCodeMode ? 'off' : 'one-time-code'} value={twoFactorCode} onChange={event => setTwoFactorCode(event.target.value)} required maxLength={backupCodeMode ? 32 : 16} placeholder={backupCodeMode ? 'Recovery code' : '6-digit code'} />
                 </div>
                 {error && <p role="alert" className="auth-error">{error}</p>}
-                <button type="submit" disabled={busy} className="auth-submit-pill">{busy ? 'Please wait…' : 'Verify code'}</button>
+                <button type="submit" disabled={!hydrated || busy} className="auth-submit-pill">{busy ? 'Please wait…' : 'Verify code'}</button>
                 <button type="button" className="auth-accent-link" onClick={() => { setTwoFactorCode(''); setError(''); setTwoFactor(false); }}>Back to sign in</button>
                 <button type="button" className="auth-accent-link" onClick={() => { setBackupCodeMode(value => !value); setTwoFactorCode(''); setError(''); }}>{backupCodeMode ? 'Use authenticator app instead' : 'Use a recovery code'}</button>
               </form>
             ) : (
 
-            <form onSubmit={submit} className="auth-form">
+            <form method="post" onSubmit={submit} className="auth-form">
               {signup && (
                 <div className="auth-field">
                   <label htmlFor="auth-name" className="sr-only">
@@ -263,7 +265,7 @@ export function AuthForm({ signup }: { signup: boolean }) {
                 </p>
               )}
 
-              <button type="submit" disabled={busy} className="auth-submit-pill">
+              <button type="submit" disabled={!hydrated || busy} className="auth-submit-pill">
                 <EnterIcon />
                 <span>{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign In'}</span>
               </button>

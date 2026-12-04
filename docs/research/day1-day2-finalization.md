@@ -168,7 +168,7 @@ review and resource gates.
 - D2-22: wired a synthetic PostgreSQL logical restore into the lab CI
   job. It restores to a fresh database in the same disposable cluster,
   compares saved experiment and revision records, and checks restored
-  RLS with the restricted runtime login. CI result is not yet known.
+  RLS with the restricted runtime login. [Real restore and full lab CI passed](https://github.com/Dahyuel/Unbounds/actions/runs/47373508613).
   It is not a production restore or physical-air-gap check.
 - D2-12: added a pinned, GPU-gated Qwen3-Embedding-0.6B notebook for
   live BM25/dense/hybrid API tests with same-fixture E5 comparison.
@@ -177,3 +177,12 @@ review and resource gates.
 - D2-24/25: [Day 3–4 interfaces and evidence readiness](day12-day3-day4-readiness.md)
   documents existing capabilities, cleanup, review status, metrics and
   future integration limits without implementing either engine.
+
+### MFA verification follow-up
+
+- The [first MFA workflow](https://github.com/Dahyuel/Unbounds/actions/runs/47373508473)
+  proved local TOTP and single-use recovery over real HTTP, with
+  PostgreSQL migrations and the existing platform smoke passing. Initial
+  Chromium exposed a pre-hydration native form submission. Auth forms now
+  default to POST and the initial submit is disabled until hydration;
+  Chromium retest is required before marking platform MFA browser complete.
