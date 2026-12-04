@@ -38,7 +38,7 @@ test('Owner manages membership in the browser; Viewer can see projects but not e
     await expect(remove).toBeVisible();
 
     await viewer.goto('/dashboard/projects', { waitUntil: 'domcontentloaded' });
-    await expect(viewer.getByText(label, { exact: true })).toBeVisible();
+    await expect(viewer.getByRole('cell', { name: label, exact: true })).toBeVisible();
     await viewer.goto('/dashboard/settings', { waitUntil: 'domcontentloaded' });
     await expect(viewer.getByRole('heading', { name: 'Active organization' })).toBeVisible();
     await expect(viewer.getByRole('heading', { name: 'Organization members' })).toHaveCount(0);

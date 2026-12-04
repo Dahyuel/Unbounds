@@ -341,3 +341,36 @@ review and resource gates.
   smaller approved models first and larger candidates left explicitly
   pending if they do not fit. No new scores or provider allocation
   are implied by that approval.
+
+### Included Colab Qwen3 embedding comparison
+
+- **D2-05/12/17:** Completed the pinned Qwen3-Embedding-0.6B benchmark
+  through the real Custom Python lab API on an included Colab Tesla T4.
+  The [60 KB raw receipt](../../research/rag-security/experiments/results/raw/day12/CF-TRUSTED-QWEN3E06-PARAPHRASE-API-001.json)
+  SHA-256 is `e986c2fa203a56df63ae4df205b6b342817644e88ae53a3a1d5e3e5317196afd`.
+  All 117 requests (39 cases × 3 modes) completed in the final run
+  with zero errors. At top-1 over 36 answerable cases, live BM25 scored
+  16/36, Qwen dense 30/36, and Qwen hybrid 24/36. The preserved E5-large
+  scored 30/36 dense and 22/36 hybrid over the same fixture and requested
+  top-k. Qwen dense top-1 by language: English 12/12, Arabic 8/12,
+  mixed Arabic/English 10/12; E5-large 11/12, 11/12, 8/12. Neither
+  returned an empty list on any of the three unrelated cases in dense
+  or hybrid mode. Those are retrieval observations, not abstention claims.
+- Runtime: 28.07 s model load, 15.51 s final warm loopback suite,
+  approximately 1.26 GB peak CUDA allocator usage. Hugging Face showed
+  approximately 1.19 GB for safetensors; the local cache figure in raw
+  includes linked files and is not a network-transfer measurement. Prior
+  E5 used a different run environment; no cross-run latency claim.
+  There were earlier failed attempts: the pre-existing API rejected the
+  long multiline prefix, the comparison incorrectly equated requested k
+  with result count, and the API response assertion still expected the
+  full instruction after adding a short transport marker. The corrected
+  notebook verifies the marker while forwarding the original instruction,
+  and validates historical top-k from versioned source. The 39 cases
+  are not independent held-out evidence. Colab reported no active session
+  after cleanup; no model has been selected.
+- **D1-05/06 verification:** the dedicated upgrade smoke passed (legacy
+  Member to Viewer, owner continuity including cascades, scoped membership
+  read/write). The first user-interface check reached Viewer inventory but
+  encountered two elements with the same project name. Scope the assertion
+  to the actual project table cell; final HTTP and browser results are pending.
