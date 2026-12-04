@@ -11,7 +11,7 @@ Run **Actions → Day 1 queue interoperability probe → Run workflow**, optiona
 ## Pinned compatibility basis
 
 - Node.js `22.14.0`; BullMQ `6.7.12`; `pg` `8.23.1`.
-- Python `3.12.8`; `bullmq[postgres]` `3.7.0`.
+- Python `3.12 (actual patch version reported by the runner)`; `bullmq[postgres]` `3.7.0`.
 - Redis service image `redis:7.4.2-alpine`; PostgreSQL service image `postgres:16.6`.
 
 The BullMQ Python documentation states Python 3.10+ and Redis 6.2+ or PostgreSQL 13+, and explicitly documents Node producer → Python worker interoperability. It documents the Python PostgreSQL setting as `backend: "postgres"`; the Node PostgreSQL guide documents the `createPostgresBackend` factory and PostgreSQL 13+ requirement. Sources: [Python introduction](https://docs.bullmq.io/python/introduction), [PostgreSQL backend](https://docs.bullmq.io/guide/postgresql), [Node changelog](https://docs.bullmq.io/changelog), [Python changelog](https://docs.bullmq.io/python/changelog). These are compatibility claims only; runtime acceptance must come from the actual workflow run.
