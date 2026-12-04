@@ -1,0 +1,5 @@
+fixture: trusted-calibration-v1.json
+sha256: 6f85f6852799319f04ba9834f2225164a87d463c9dfe9f61bb10222152c2743e
+selection_seed: 5412
+labels_reviewed: 0
+split: development calibration (not held-out)

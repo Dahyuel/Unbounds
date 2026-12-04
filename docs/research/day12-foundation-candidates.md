@@ -82,3 +82,12 @@ reports unmeasured: peak memory, power-loss recovery, larger embedding
 dimensions, representative retrieval quality, Qdrant parity, and production
 performance. No production dependency or vector setting was added. See
 [pgvector's documented filtering and iterative scans](https://github.com/pgvector/pgvector/blob/v0.8.7/README.md#iterative-index-scans).
+
+[CI run 47380885835](https://github.com/Dahyuel/Unbounds/actions/runs/47380885835)
+completed all three cohorts and verified that a committed deletion stayed
+deleted after restart. There were no underfilled queries or wrong
+tenant/audience results. At 50,000 vectors, filtered HNSW Recall@10
+was 0.9792; exact p95 was 4.666 ms and HNSW p95 was 5.187 ms.
+This single deterministic run used 64 dimensions and 24 paired
+queries per size. See the [CI summary receipt](../../research/rag-security/experiments/results/raw/day12/vector-probe-001.json)
+and the per-query Actions artifact. No candidate is selected.

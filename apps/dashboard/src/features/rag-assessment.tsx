@@ -64,11 +64,15 @@ function isFinal(run?: Assessment | null) {
 
 export function RagAssessmentWorkspace({
   orgId,
+  canRun,
+  canExport,
   projects,
   targets,
   onError,
 }: {
   orgId: string;
+  canRun: boolean;
+  canExport: boolean;
   projects: SelectItem[];
   targets: SelectItem[];
   onError: (message: string) => void;
@@ -284,9 +288,9 @@ export function RagAssessmentWorkspace({
               ))}
             </select>
           </label>
-          <button type="button" className="ub-btn-primary" disabled={!canStart} onClick={start}>
+          {canRun && <button type="button" className="ub-btn-primary" disabled={!canStart} onClick={start}>
             {busy ? 'Working…' : 'Start assessment'}
-          </button>
+          </button>}
         </div>
 
         {projects.length === 0 && (
@@ -298,7 +302,7 @@ export function RagAssessmentWorkspace({
           </div>
         )}
 
-        {projectId && eligibleTargets.length === 0 && (
+        {canRun && projectId && eligibleTargets.length === 0 && (
           <div className="rag-target-create">
             <p>
               This project has no controlled RAG test target. Existing target inventory is metadata only and cannot be scanned.
@@ -369,7 +373,7 @@ export function RagAssessmentWorkspace({
                 />
               </div>
 
-              {!isFinal(active) && (
+              {canRun && !isFinal(active) && (
                 <button type="button" className="ub-btn-secondary rag-cancel-btn" disabled={busy} onClick={cancel}>
                   Cancel run
                 </button>
@@ -394,7 +398,7 @@ export function RagAssessmentWorkspace({
                 </div>
               )}
 
-              {isFinal(active) && (
+              {canExport && isFinal(active) && (
                 <button className="rag-export" type="button" onClick={exportJson}>
                   Export evidence as JSON →
                 </button>

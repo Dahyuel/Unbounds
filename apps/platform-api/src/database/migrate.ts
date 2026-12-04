@@ -12,7 +12,7 @@ try {
   await migration.runMigrations();
   await client.query('begin');
   await client.query('create table if not exists platform_migrations (version integer primary key)');
-  const migrations = ['001-platform.sql', '002-auth-audit.sql', '003-rag-assessment.sql', '004-auth-two-factor-grants.sql'];
+  const migrations = ['001-platform.sql', '002-auth-audit.sql', '003-rag-assessment.sql', '004-auth-two-factor-grants.sql', '005-organization-roles.sql'];
   for (const [index, filename] of migrations.entries()) {
     const version = index + 1;
     if ((await client.query('select 1 from platform_migrations where version=$1', [version])).rowCount) continue;

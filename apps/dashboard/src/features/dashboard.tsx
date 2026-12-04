@@ -11,6 +11,7 @@ import {
   type DonutSlice,
   type TimelinePoint,
 } from '../components/workspace-charts';
+import { OrganizationMembers } from './organization-members';
 import { RagAssessmentWorkspace } from './rag-assessment';
 
 type Item = {
@@ -306,6 +307,12 @@ export function Dashboard({
   name: string;
   email: string;
 }) {
+  const [accountId, setAccountId] = useState('');
+  useEffect(() => {
+    let live = true;
+    api<{ id: string }>('v1/me').then(profile => { if (live) setAccountId(profile.id); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
   const [organizations, setOrganizations] = useState<Item[]>([]);
   const [org, setOrg] = useState('');
   const [projects, setProjects] = useState<Item[]>([]);
@@ -362,6 +369,8 @@ export function Dashboard({
     };
   }, [revision]);
 
+  const organizationRole = organizations.find(item => item.id === org)?.role;
+  const canEdit = organizationRole === 'owner' || organizationRole === 'admin';
   useEffect(() => {
     if (!org) {
       setProjects([]);
@@ -375,7 +384,7 @@ export function Dashboard({
     Promise.all([
       api<Item[]>(`${prefix}/projects`),
       api<Item[]>(`${prefix}/targets`),
-      api<AuditEvent[]>(`${prefix}/audit`),
+      canEdit ? api<AuditEvent[]>(`${prefix}/audit`) : Promise.resolve([]),
     ])
       .then(([p, t, e]) => {
         if (active) {
@@ -391,7 +400,7 @@ export function Dashboard({
     return () => {
       active = false;
     };
-  }, [org, revision]);
+  }, [org, revision, canEdit]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -875,11 +884,11 @@ export function Dashboard({
             <button
               type="button"
               className="ub-btn-primary"
-              onClick={() => setModalMode(org && owner ? 'project' : 'organization')}
+              onClick={() => setModalMode(org && canEdit ? 'project' : 'organization')}
               disabled={busy}
             >
               <Icon name="plus" size={15} />
-              <span>{org && owner ? 'New project' : 'New organization'}</span>
+              <span>{org && canEdit ? 'New project' : 'New organization'}</span>
             </button>
           </div>
         </header>
@@ -909,12 +918,12 @@ export function Dashboard({
 
             {org && (
               <div className="ub-page-head-actions">
-                {section === 'analytics' ? (
+                {section === 'analytics' && canEdit ? (
                   <button type="button" className="ub-btn-secondary" onClick={exportAuditJson}>
                     <Icon name="download" size={15} />
                     <span>Export audit JSON</span>
                   </button>
-                ) : owner && projects.length > 0 ? (
+                ) : canEdit && projects.length > 0 ? (
                   <button
                     type="button"
                     className="ub-btn-secondary"
@@ -1278,8 +1287,8 @@ export function Dashboard({
                     <EmptyBlock
                       title="No activity recorded yet"
                       detail="Create a project or register a target to start populating workspace audit history."
-                      actionLabel={owner ? 'Add first project' : undefined}
-                      onAction={owner ? () => setModalMode('project') : undefined}
+                      actionLabel={canEdit ? 'Add first project' : undefined}
+                      onAction={canEdit ? () => setModalMode('project') : undefined}
                     />
                   )
                 )}
@@ -1335,8 +1344,8 @@ export function Dashboard({
                     <EmptyBlock
                       title="No targets registered yet"
                       detail="Register target inventory metadata or create a controlled RAG test target."
-                      actionLabel={owner && projects.length > 0 ? 'Register target' : undefined}
-                      onAction={owner && projects.length > 0 ? () => setModalMode('target') : undefined}
+                      actionLabel={canEdit && projects.length > 0 ? 'Register target' : undefined}
+                      onAction={canEdit && projects.length > 0 ? () => setModalMode('target') : undefined}
                     />
                   )
                 )}
@@ -1375,8 +1384,8 @@ export function Dashboard({
                     <EmptyBlock
                       title="No projects yet"
                       detail="Create a project to organize your AI targets and assessments."
-                      actionLabel={owner ? 'New project' : undefined}
-                      onAction={owner ? () => setModalMode('project') : undefined}
+                      actionLabel={canEdit ? 'New project' : undefined}
+                      onAction={canEdit ? () => setModalMode('project') : undefined}
                     />
                   )
                 )}
@@ -1435,8 +1444,11 @@ export function Dashboard({
           {tool && toolId && org && (
             <div className="ub-stack">
               {section === 'tools/rag-assessment' ? (
-                <RagAssessmentWorkspace
+                !organizationRole || organizationRole === 'viewer' ? <p className="ub-card">Viewers can see target metadata in Targets but cannot read assessment evidence.</p> : <RagAssessmentWorkspace
+                  key={org}
                   orgId={org}
+                  canRun={owner}
+                  canExport={canEdit}
                   projects={projects}
                   targets={targets}
                   onError={setError}
@@ -1505,7 +1517,7 @@ export function Dashboard({
           {/* PROJECTS */}
           {section === 'projects' && org && (
             <div className="ub-stack">
-              {owner && (
+              {canEdit && (
                 <section className="ub-card ub-inline-create-card">
                   <form
                     className="ub-inline-create-form"
@@ -1595,7 +1607,7 @@ export function Dashboard({
                               </td>
                               <td className="ub-col-right">
                                 <div className="ub-row-actions">
-                                  {owner && !isEditing && (
+                                  {canEdit && !isEditing && (
                                     <button
                                       type="button"
                                       className="ub-row-btn"
@@ -1632,7 +1644,7 @@ export function Dashboard({
           {/* TARGETS */}
           {section === 'targets' && org && (
             <div className="ub-stack">
-              {owner && (
+              {canEdit && (
                 <section className="ub-card">
                   <div className="ub-card-head">
                     <div>
@@ -1873,11 +1885,13 @@ export function Dashboard({
           {/* SETTINGS */}
           {section === 'settings' && org && (
             <div className="ub-two-col">
+              {owner && <OrganizationMembers key={org} org={org} currentUserId={accountId} />}
               <section className="ub-card">
                 <div className="ub-card-head">
                   <div>
                     <h2>Account profile</h2>
                     <p>{email}</p>
+                    {accountId && <p>Account ID: <code>{accountId}</code></p>}
                   </div>
                 </div>
                 <form onSubmit={event => submit(event, 'v1/me', 'PATCH')} className="ub-settings-form">
@@ -2014,7 +2028,7 @@ export function Dashboard({
               </button>
             </div>
 
-            {org && owner && (
+            {org && canEdit && (
               <div className="ub-modal-tabs">
                 <button
                   type="button"

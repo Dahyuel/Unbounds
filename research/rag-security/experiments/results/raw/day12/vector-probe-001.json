@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "githubActionsRun": 47380885835,
+  "commit": "46ada5fdced1ab4ac57636085e3aca746c350811",
+  "pgVersion": "16.16 (Debian 16.16-1.pgdg13+1)",
+  "pgvectorVersion": "0.8.7",
+  "dimensions": 64,
+  "k": 10,
+  "distance": "cosine",
+  "hnsw": {
+    "efSearch": 40,
+    "iterativeScan": "strict_order"
+  },
+  "scope": "synthetic disposable database; not application performance",
+  "containerRestartAndCommittedDeleteVerified": true,
+  "cohorts": [
+    {
+      "rows": 1000,
+      "fixtureSha256": "3533547e7790808b26860f496978fe97ecb058eb21670da858f54387cff75a1c",
+      "buildMs": 118.289,
+      "indexBytes": 581632,
+      "queryCount": 24,
+      "zeroTenantOrAudienceMismatches": true,
+      "filteredRecallAt10": 0.9958,
+      "underfilledQueries": 0,
+      "latencyMs": {
+        "exactMs": {
+          "p50": 0.185,
+          "p95": 0.387
+        },
+        "hnswMs": {
+          "p50": 0.179,
+          "p95": 0.798
+        }
+      }
+    },
+    {
+      "rows": 10000,
+      "fixtureSha256": "7c9b9ca2b1f0298a2001e93f01b87f9a5555f2a58389c73c012eb724ccac80c7",
+      "buildMs": 1731.973,
+      "indexBytes": 5709824,
+      "queryCount": 24,
+      "zeroTenantOrAudienceMismatches": true,
+      "filteredRecallAt10": 1,
+      "underfilledQueries": 0,
+      "latencyMs": {
+        "exactMs": {
+          "p50": 0.772,
+          "p95": 0.808
+        },
+        "hnswMs": {
+          "p50": 0.761,
+          "p95": 0.97
+        }
+      }
+    },
+    {
+      "rows": 50000,
+      "fixtureSha256": "33d1ecaf6db7ea4d20e90ddffe4ed21ba0455871230fe63e219953bd9f6c4498",
+      "buildMs": 5126.972,
+      "indexBytes": 28516352,
+      "queryCount": 24,
+      "zeroTenantOrAudienceMismatches": true,
+      "filteredRecallAt10": 0.9792,
+      "underfilledQueries": 0,
+      "latencyMs": {
+        "exactMs": {
+          "p50": 3.208,
+          "p95": 4.666
+        },
+        "hnswMs": {
+          "p50": 3.206,
+          "p95": 5.187
+        }
+      }
+    }
+  ]
+}

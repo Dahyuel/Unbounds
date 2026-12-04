@@ -316,3 +316,28 @@ review and resource gates.
 - **D2-19.** [Laboratory regression passed again](https://github.com/Dahyuel/Unbounds/actions/runs/47378994068),
   including Compose and all four native environments. Real model browser
   parity remains open.
+
+### Approved role policy, human review, and vector results
+
+- **D1-05/06:** Ahmed selected Owner-only membership and role management.
+  Legacy members map to Viewer without automatic elevation. Owners and
+  Admins can change project/target metadata and export evidence; Analysts
+  read evidence but cannot use the export function; Viewers read project/target
+  metadata, not assessment evidence. An authorized reader could still copy
+  information visible to them. Owner-only historical POC execution
+  permissions were not widened. The additive migration enforces scoped
+  membership data and protects the last Owner. Dashboard Settings uses
+  pre-existing account IDs, not an email lookup or invitation server.
+  Local type checks passed; live CI proof is pending.
+- **D1-17:** The [pgvector probe](https://github.com/Dahyuel/Unbounds/actions/runs/47380885835)
+  passed on 1k/10k/50k synthetic vectors. At 50k, HNSW recovered 97.92%
+  of the exact top ten on average and did not beat exact p95. This does
+  not settle the vector backend or represent production embeddings.
+- **D2-16:** Ahmed approved independent review with Karim. The
+  [blank two-reviewer packet](../../research/rag-security/datasets/relevance/day12-independent-review/README.md)
+  covers 12 safe development-calibration cases. No labels have been
+  received; the missing historical worksheet stays missing.
+- **D2-12/13/14:** Ahmed approved included-quota-only experiments, with
+  smaller approved models first and larger candidates left explicitly
+  pending if they do not fit. No new scores or provider allocation
+  are implied by that approval.

@@ -74,6 +74,55 @@ jobs:
           pnpm migrate
           pnpm migrate
 
+      - name: Upgrade pre-existing Owner and Member rows without promotion
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg=(docker exec -i unbounds-day12-postgres psql -X --set ON_ERROR_STOP=1 -U unbounds_migrator)
+          "${pg[@]}" -d postgres -c 'create database role_upgrade'
+          {
+            # The original platform migration depends on these four auth tables.
+            # Use minimal fixture tables; full Better Auth migrations are exercised above.
+            echo 'create table "user"(id text primary key); create table session(); create table account(); create table verification();'
+            cat apps/platform-api/src/database/001-platform.sql
+            cat <<'SQL'
+          insert into "user" values ('legacyOwner'), ('legacyMember'), ('otherOwner');
+          insert into organizations values
+            ('00000000-0000-4000-8000-000000000001','Legacy organization'),
+            ('00000000-0000-4000-8000-000000000002','Other organization');
+          insert into organization_memberships values
+            ('00000000-0000-4000-8000-000000000001','legacyOwner','owner'),
+            ('00000000-0000-4000-8000-000000000001','legacyMember','member'),
+            ('00000000-0000-4000-8000-000000000002','otherOwner','owner');
+          SQL
+            cat apps/platform-api/src/database/005-organization-roles.sql
+            cat <<'SQL'
+          do $$
+          begin
+            if (select string_agg(user_id || ':' || role, ',' order by user_id) from organization_memberships)
+               is distinct from 'legacyMember:viewer,legacyOwner:owner,otherOwner:owner' then
+              raise exception 'legacy role migration mismatch';
+            end if;
+            begin
+              delete from "user" where id = 'legacyOwner';
+              raise exception 'owner account cascade was not blocked';
+            exception when check_violation then
+              if SQLERRM <> 'An organization must retain an owner' then raise; end if;
+            end;
+          end $$;
+          set role unbounds_app;
+          do $$
+          begin
+            if exists(select from organization_memberships) then raise exception 'unscoped membership readable'; end if;
+            perform set_config('unbounds.user','legacyMember',true);
+            if (select count(*) from organization_memberships) <> 1 then raise exception 'user scope failed'; end if;
+            if exists(select from organization_memberships where role != 'viewer') then raise exception 'foreign membership readable'; end if;
+            update organization_memberships set role='owner' where user_id='legacyMember';
+            if found then raise exception 'unscoped membership write succeeded'; end if;
+          end $$;
+          SQL
+          } | "${pg[@]}" -d role_upgrade
+
       - name: Verify runtime database role is least-privileged
         shell: bash
         run: |
@@ -111,7 +160,7 @@ jobs:
             > /tmp/unbounds-dashboard.log 2>&1 &
           echo $! > /tmp/unbounds-dashboard.pid
           cleanup() {
-            for pidfile in /tmp/unbounds-dashboard.pid /tmp/unbounds-platform-api.pid /tmp/unbounds-http-api.pid /tmp/unbounds-module-health.pid; do
+            for pidfile in /tmp/unbounds-dashboard.pid /tmp/unbounds-platform-api.pid /tmp/unbounds-http-api.pid /tmp/unbounds-rbac-api.pid /tmp/unbounds-module-health.pid; do
               if [[ -f "$pidfile" ]]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
             done
           }
@@ -155,3 +204,11 @@ jobs:
         run: |
           docker rm -f -v unbounds-day12-postgres >/dev/null 2>&1 || true
           rm -f .env
+          # A separately rate-limited process runs the five-user RBAC suite.
+          API_PORT=3007 DASHBOARD_URL=http://127.0.0.1:3007 RAG_ENGINE_TOKEN= \
+            pnpm --filter @unbounds/api exec tsx src/main.ts \
+            > /tmp/unbounds-rbac-api.log 2>&1 &
+          echo $! > /tmp/unbounds-rbac-api.pid
+          curl --noproxy '*' --max-time 6 --retry 8 --retry-connrefused --fail --silent \
+            http://127.0.0.1:3007/health/ready >/dev/null
+          UNBOUNDS_TEST_ORIGIN=http://127.0.0.1:3007 node --test tests/integration/platform-rbac.mjs

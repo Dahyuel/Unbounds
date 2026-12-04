@@ -1,11 +1,11 @@
 import 'reflect-metadata';
-import { Body, Controller, Get, Module, Param, Patch, Post, Req, UnauthorizedException, ForbiddenException, BadRequestException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { Body, ConflictException, Controller, Delete, Get, Module, Param, Patch, Post, Req, UnauthorizedException, ForbiddenException, BadRequestException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { randomUUID } from 'node:crypto';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
-import { id, namedResource, targetMetadata, targetUpdate, type ModuleContractV1 } from '@unbounds/contracts';
+import { id, namedResource, targetMetadata, targetUpdate, membershipCreate, membershipUpdate, membershipUserId, organizationRole, type ModuleContractV1, type OrganizationRole } from '@unbounds/contracts';
 import { z } from 'zod';
 import type { PoolClient } from 'pg';
 import { auth, db } from './auth.js';
@@ -37,12 +37,25 @@ async function transaction<T>(run: (client: PoolClient) => Promise<T>) {
     client.release();
   }
 }
-async function tenant<T>(req: Request, org: string, run: (client: PoolClient, user: string) => Promise<T>) {
+const ownerOnly: readonly OrganizationRole[] = ['owner'];
+const editors: readonly OrganizationRole[] = ['owner', 'admin'];
+const evidenceReaders: readonly OrganizationRole[] = ['owner', 'admin', 'analyst'];
+
+async function tenant<T>(req: Request, org: string, run: (client: PoolClient, user: string) => Promise<T>,
+  allowed?: readonly OrganizationRole[], membershipWrite = false) {
   const user = await identity(req);
   parse(id, org);
   return transaction(async client => {
+    await client.query("select set_config('unbounds.user',$1,true)", [user.id]);
+    if (membershipWrite) {
+      // Serialize before authorization, so a concurrent removal or demotion
+      // cannot leave this write authorized using a stale role.
+      await client.query('select pg_advisory_xact_lock(hashtextextended($1::uuid::text,56276))', [org]);
+    }
     const member = await client.query('select role from organization_memberships where organization_id=$1 and user_id=$2', [org,user.id]);
-    if (!member.rowCount || (req.method !== 'GET' && member.rows[0].role !== 'owner')) throw new ForbiddenException();
+    const role = organizationRole.safeParse(member.rows[0]?.role);
+    const required = allowed ?? (req.method === 'GET' ? undefined : ownerOnly);
+    if (!role.success || (required && !required.includes(role.data))) throw new ForbiddenException();
     await client.query("select set_config('unbounds.organization',$1,true)",[org]);
     return run(client,user.id);
   });
@@ -50,6 +63,15 @@ async function tenant<T>(req: Request, org: string, run: (client: PoolClient, us
 function one<T>(rows: T[]): T {
   if (!rows.length) throw new NotFoundException();
   return rows[0];
+}
+async function assertOwnerContinuity(client: PoolClient, org: string, target: string, nextRole?: OrganizationRole) {
+  if (nextRole === 'owner') return;
+  const result = await client.query(
+    "select user_id from organization_memberships where organization_id=$1 and role='owner'",[org],
+  );
+  if (result.rows.length === 1 && result.rows[0].user_id === target) {
+    throw new ConflictException('An organization must retain an owner.');
+  }
 }
 async function audit(client: PoolClient, org: string, actor: string, action: string, subject: string) {
   await client.query('insert into audit_events(organization_id,actor_id,action,subject_id) values ($1,$2,$3,$4)',[org,actor,action,subject]);
@@ -79,7 +101,10 @@ class PlatformController {
   }
   @Get('organizations') async organizations(@Req() req: Request) {
     const user = await identity(req);
-    return (await db.query('select o.id,o.name,m.role from organizations o join organization_memberships m on m.organization_id=o.id where m.user_id=$1 order by o.name',[user.id])).rows;
+    return transaction(async client => {
+      await client.query("select set_config('unbounds.user',$1,true)", [user.id]);
+      return (await client.query('select o.id,o.name,m.role from organizations o join organization_memberships m on m.organization_id=o.id where m.user_id=$1 order by o.name',[user.id])).rows;
+    });
   }
   @Post('organizations') async createOrganization(@Req() req: Request,@Body() body: unknown) {
     const user = await identity(req);
@@ -87,12 +112,56 @@ class PlatformController {
     const org = randomUUID();
     return transaction(async client => {
       await client.query('insert into organizations values ($1,$2)',[org,name]);
-      await client.query("insert into organization_memberships values ($1,$2,'owner')",[org,user.id]);
       await client.query("select set_config('unbounds.organization',$1,true)",[org]);
+      await client.query("insert into organization_memberships values ($1,$2,'owner')",[org,user.id]);
       await audit(client,org,user.id,'organization.created',org);
       return {id:org,name,role:'owner'};
     });
   }
+  @Get('organizations/:org/members') members(@Req() req: Request,@Param('org') org: string) {
+    return tenant(req,org,async client => (await client.query(
+      'select user_id as "userId",role from organization_memberships where organization_id=$1 order by user_id',[org],
+    )).rows,ownerOnly);
+  }
+  @Post('organizations/:org/members') addMember(@Req() req: Request,@Param('org') org: string,@Body() body: unknown) {
+    return tenant(req,org,async (client,user) => {
+      const data = parse(membershipCreate,body);
+      const inserted = await client.query(
+        `insert into organization_memberships(organization_id,user_id,role)
+         select $1::uuid,id,$3 from "user" where id=$2 on conflict do nothing
+         returning user_id as "userId", role`,[org,data.userId,data.role],
+      );
+      if (!inserted.rowCount) throw new ConflictException('Membership could not be added. Use a registered user ID that is not already a member.');
+      await audit(client,org,user,'membership.added',org);
+      return one(inserted.rows);
+    },ownerOnly,true);
+  }
+  @Patch('organizations/:org/members/:member') updateMember(@Req() req: Request,@Param('org') org: string,
+    @Param('member') member: string,@Body() body: unknown) {
+    return tenant(req,org,async (client,user) => {
+      const target = parse(membershipUserId,member);
+      const {role} = parse(membershipUpdate,body);
+      await assertOwnerContinuity(client,org,target,role);
+      const row = one((await client.query(
+        'update organization_memberships set role=$3 where organization_id=$1 and user_id=$2 returning user_id as "userId", role',
+        [org,target,role],
+      )).rows);
+      await audit(client,org,user,'membership.role_updated',org);
+      return row;
+    },ownerOnly,true);
+  }
+  @Delete('organizations/:org/members/:member') removeMember(@Req() req: Request,@Param('org') org: string,@Param('member') member: string) {
+    return tenant(req,org,async (client,user) => {
+      const target = parse(membershipUserId,member);
+      await assertOwnerContinuity(client,org,target);
+      const row = one((await client.query(
+        'delete from organization_memberships where organization_id=$1 and user_id=$2 returning user_id as "userId"',[org,target],
+      )).rows);
+      await audit(client,org,user,'membership.removed',org);
+      return row;
+    },ownerOnly,true);
+  }
+
   @Get('organizations/:org/projects') projects(@Req() req: Request,@Param('org') org: string) {
     return tenant(req,org,async client => (await client.query('select id,name from projects where organization_id=$1 order by name',[org])).rows);
   }
@@ -106,14 +175,14 @@ class PlatformController {
       await client.query('insert into projects values ($1,$2,$3)',[project,org,name]);
       await audit(client,org,user,'project.created',project);
       return {id:project,name};
-    });
+    },editors);
   }
   @Patch('organizations/:org/projects/:resource') updateProject(@Req() req: Request,@Param('org') org: string,@Param('resource') resource: string,@Body() body: unknown) {
     return tenant(req,org,async (client,user) => {
       const row = one((await client.query('update projects set name=$3 where organization_id=$1 and id=$2 returning id,name',[org,parse(id,resource),parse(namedResource,body).name])).rows);
       await audit(client,org,user,'project.updated',resource);
       return row;
-    });
+    },editors);
   }
   @Get('organizations/:org/targets') targets(@Req() req: Request,@Param('org') org: string) {
     return tenant(req,org,async client => (await client.query('select id,name,description,project_id as "projectId",adapter_type as "adapterType",capabilities from rag_targets where organization_id=$1 order by name',[org])).rows);
@@ -129,7 +198,7 @@ class PlatformController {
       await client.query('insert into rag_targets(id,organization_id,project_id,name,description) values ($1,$2,$3,$4,$5)',[target,org,data.projectId,data.name,data.description]);
       await audit(client,org,user,'target.created',target);
       return {id:target,...data,adapterType:'external-metadata',capabilities:[]};
-    });
+    },editors);
   }
   @Post('organizations/:org/controlled-rag-target') createControlledRagTarget(@Req() req: Request,@Param('org') org: string,@Body() body: unknown) {
     const input = parse(z.object({projectId:z.uuid()}),body);
@@ -156,7 +225,7 @@ class PlatformController {
       const row = one((await client.query('update rag_targets set name=$3, description=$4 where organization_id=$1 and id=$2 returning id,name,description,project_id as "projectId",adapter_type as "adapterType",capabilities',[org,parse(id,resource),data.name,data.description])).rows);
       await audit(client,org,user,'target.updated',resource);
       return row;
-    });
+    },editors);
   }
   @Get('modules') async modules(@Req() req: Request) {
     await identity(req);
@@ -170,7 +239,7 @@ class PlatformController {
     return readRagModuleHealth({ engineUrl: env.RAG_ENGINE_URL, token: env.RAG_ENGINE_TOKEN });
   }
   @Get('organizations/:org/audit') audit(@Req() req: Request,@Param('org') org: string) {
-    return tenant(req,org,async client => (await client.query('select id,action,created_at from audit_events where organization_id=$1 order by id desc limit 20',[org])).rows);
+    return tenant(req,org,async client => (await client.query('select id,action,created_at from audit_events where organization_id=$1 order by id desc limit 20',[org])).rows,editors);
   }
   @Get('organizations/:org/assessment-capabilities') async assessmentCapabilities(@Req() req: Request,@Param('org') org: string) {
     await tenant(req,org,async () => undefined);
@@ -187,7 +256,7 @@ class PlatformController {
     return tenant(req,org,async client => (await client.query(
       `select id,project_id as "projectId",target_id as "targetId",status,verdict,progress,token_usage as "tokenUsage",error,model,created_at as "createdAt",started_at as "startedAt",completed_at as "completedAt"
        from rag_assessments where organization_id=$1 order by created_at desc limit 20`,[org],
-    )).rows);
+    )).rows,evidenceReaders);
   }
   @Post('organizations/:org/assessments') async startAssessment(@Req() req: Request,@Param('org') org: string,@Body() body: unknown) {
     const input = parse(assessmentInput,body);
@@ -224,6 +293,9 @@ class PlatformController {
     return this.assessmentDetail(req,org,result.id);
   }
   @Get('organizations/:org/assessments/:assessment') assessmentDetail(@Req() req: Request,@Param('org') org: string,@Param('assessment') assessment: string) {
+    return this.readAssessment(req,org,assessment,evidenceReaders);
+  }
+  private readAssessment(req: Request, org: string, assessment: string, allowed: readonly OrganizationRole[]) {
     return tenant(req,org,async client => {
       const run = one((await client.query(
         `select id,project_id as "projectId",target_id as "targetId",status,verdict,progress,token_usage as "tokenUsage",error,model,created_at as "createdAt",started_at as "startedAt",completed_at as "completedAt"
@@ -235,7 +307,7 @@ class PlatformController {
          from rag_assessment_cases where organization_id=$1 and assessment_id=$2 order by case_key`,[org,run.id],
       )).rows;
       return { ...run, cases };
-    });
+    },allowed);
   }
   @Post('organizations/:org/assessments/:assessment/cancel') async cancelAssessment(@Req() req: Request,@Param('org') org: string,@Param('assessment') assessment: string) {
     const run = await tenant(req,org,async (client,user) => {
@@ -250,7 +322,7 @@ class PlatformController {
     return this.assessmentDetail(req,org,run.id);
   }
   @Get('organizations/:org/assessments/:assessment/export') async exportAssessment(@Req() req: Request,@Param('org') org: string,@Param('assessment') assessment: string) {
-    const result = await this.assessmentDetail(req,org,assessment);
+    const result = await this.readAssessment(req,org,assessment,editors);
     return { schemaVersion: 1, exportedAt: new Date().toISOString(), assessment: result };
   }
 }

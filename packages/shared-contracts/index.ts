@@ -18,3 +18,9 @@ export interface ModuleContractV1 {
 }
 export interface ApiError { statusCode: number; message: string }
 
+
+export const organizationRole = z.enum(['owner', 'admin', 'analyst', 'viewer']);
+export type OrganizationRole = z.infer<typeof organizationRole>;
+export const membershipUserId = z.string().min(1).max(128).regex(/^[A-Za-z0-9_-]+$/);
+export const membershipCreate = z.object({ userId: membershipUserId, role: organizationRole }).strict();
+export const membershipUpdate = z.object({ role: organizationRole }).strict();
