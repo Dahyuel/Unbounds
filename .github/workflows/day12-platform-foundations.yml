@@ -90,6 +90,9 @@ jobs:
           test "$forced_rls" = "4"
           echo 'Forced row-level security verified on all four tenant-scoped relations.'
 
+      - name: Install Chromium for platform MFA
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Start platform API and dashboard only
         shell: bash
         run: |
@@ -118,7 +121,9 @@ jobs:
             fi
             sleep 2
           done
-          UNBOUNDS_TEST_ORIGIN=http://127.0.0.1:3002 node --test tests/integration/platform.mjs
+          UNBOUNDS_TEST_ORIGIN=http://127.0.0.1:3002 node --test \
+            tests/integration/platform.mjs tests/integration/platform-mfa.mjs
+          pnpm exec playwright test --config=tests/e2e/playwright.day12-platform.config.ts
 
       - name: Remove disposable database and local credentials
         if: always()

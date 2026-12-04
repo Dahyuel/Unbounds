@@ -153,6 +153,7 @@ jobs:
           curl --noproxy '*' --max-time 10 --fail --silent --show-error --retry 6 --retry-connrefused \
             -H "X-Lab-Token: $RAG_LAB_TOKEN" http://127.0.0.1:3004/api/research/experiments \
             | python -c 'import json,sys; assert json.load(sys.stdin)["experiments"], "No persisted experiments"'
+          bash research/rag-security/lab/deploy/check-postgres-restore.sh
           echo "Exporting locally built lab images."
           bundle="$RUNNER_TEMP/unbounds-rag-offline"
           bash research/rag-security/lab/deploy/export-offline-bundle.sh "$bundle"

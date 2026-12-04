@@ -67,8 +67,8 @@ const internalEngineRequest = async (path: string, body?: unknown) => {
 @Controller('api/v1')
 class PlatformController {
   @Get('me') async me(@Req() req: Request) {
-    const { id, name, email } = await identity(req);
-    return { id,name,email };
+    const { id, name, email, twoFactorEnabled } = await identity(req);
+    return { id, name, email, twoFactorEnabled: twoFactorEnabled === true };
   }
   @Patch('me') async updateMe(@Req() req: Request,@Body() body: unknown) {
     const user = await identity(req);

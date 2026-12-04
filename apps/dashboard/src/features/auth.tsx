@@ -48,6 +48,9 @@ export function AuthForm({ signup }: { signup: boolean }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [showcaseFailed, setShowcaseFailed] = useState(false);
+  const [twoFactor, setTwoFactor] = useState(false);
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [backupCodeMode, setBackupCodeMode] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,7 +58,11 @@ export function AuthForm({ signup }: { signup: boolean }) {
     setBusy(true);
     setError('');
     try {
-      await api(signup ? 'auth/sign-up/email' : 'auth/sign-in/email', data);
+      const result = await api<{ twoFactorRedirect?: boolean }>(signup ? 'auth/sign-up/email' : 'auth/sign-in/email', data);
+      if (result.twoFactorRedirect) {
+        setTwoFactor(true);
+        return;
+      }
       window.location.replace('/dashboard');
     } catch (failure) {
       setError(
@@ -65,6 +72,22 @@ export function AuthForm({ signup }: { signup: boolean }) {
             ? 'We couldn’t create your account. Check your details or try logging in.'
             : 'We couldn’t log you in. Check your email and password, then try again.',
       );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verifySecondFactor(event: FormEvent<HTMLFormElement>, backup = false) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await api(backup ? 'auth/two-factor/verify-backup-code' : 'auth/two-factor/verify-totp', {
+        code: twoFactorCode.trim(), trustDevice: false,
+      });
+      window.location.replace('/dashboard');
+    } catch {
+      setError('That verification code could not be accepted. Check it and try again.');
     } finally {
       setBusy(false);
     }
@@ -141,7 +164,21 @@ export function AuthForm({ signup }: { signup: boolean }) {
           </header>
 
           <div className="auth-form-wrap">
-            <h2>{signup ? 'Sign Up' : 'Sign In'}</h2>
+            <h2>{twoFactor ? 'Verify it’s you' : signup ? 'Sign Up' : 'Sign In'}</h2>
+
+            {twoFactor ? (
+              <form onSubmit={event => verifySecondFactor(event, backupCodeMode)} className="auth-form">
+                <p>{backupCodeMode ? 'Enter one unused recovery code.' : 'Enter the current code from your authenticator app. This browser will not be remembered.'}</p>
+                <div className="auth-field">
+                  <label htmlFor="auth-totp-code" className="sr-only">{backupCodeMode ? 'Recovery code' : 'Authenticator code'}</label>
+                  <input id="auth-totp-code" inputMode={backupCodeMode ? 'text' : 'numeric'} autoComplete={backupCodeMode ? 'off' : 'one-time-code'} value={twoFactorCode} onChange={event => setTwoFactorCode(event.target.value)} required maxLength={backupCodeMode ? 32 : 16} placeholder={backupCodeMode ? 'Recovery code' : '6-digit code'} />
+                </div>
+                {error && <p role="alert" className="auth-error">{error}</p>}
+                <button type="submit" disabled={busy} className="auth-submit-pill">{busy ? 'Please wait…' : 'Verify code'}</button>
+                <button type="button" className="auth-accent-link" onClick={() => { setTwoFactorCode(''); setError(''); setTwoFactor(false); }}>Back to sign in</button>
+                <button type="button" className="auth-accent-link" onClick={() => { setBackupCodeMode(value => !value); setTwoFactorCode(''); setError(''); }}>{backupCodeMode ? 'Use authenticator app instead' : 'Use a recovery code'}</button>
+              </form>
+            ) : (
 
             <form onSubmit={submit} className="auth-form">
               {signup && (
@@ -211,7 +248,7 @@ export function AuthForm({ signup }: { signup: boolean }) {
                   </button>
                   {showHelp && (
                     <p className="auth-help-note">
-                      Workspace password resets are managed by your organization owner. New to Unbounds?{' '}
+                      This sign-in screen does not offer password reset. New to Unbounds?{' '}
                       <Link href="/signup">Create an account</Link>.
                     </p>
                   )}
@@ -231,6 +268,7 @@ export function AuthForm({ signup }: { signup: boolean }) {
                 <span>{busy ? 'Please wait…' : signup ? 'Create account' : 'Sign In'}</span>
               </button>
             </form>
+            )}
           </div>
 
           <footer className="auth-panel-footer">

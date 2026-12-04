@@ -1897,6 +1897,15 @@ export function Dashboard({
                 </form>
 
                 <div className="ub-divider" />
+                <div className="ub-session-row">
+                  <div>
+                    <strong>Two-factor authentication</strong>
+                    <p>Configure an authenticator app and recovery codes.</p>
+                  </div>
+                  <Link href="/dashboard/account-security" className="ub-btn-secondary">Manage security</Link>
+                </div>
+
+                <div className="ub-divider" />
 
                 <div className="ub-session-row">
                   <div>

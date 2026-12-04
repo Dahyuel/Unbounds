@@ -34,3 +34,17 @@ Set `RAG_LAB_POSTGRES_DSN` using your deployment's secret mechanism. The DSN
 must identify the restricted `rag_lab_runtime` user, not the provisioning
 administrator. Set `RAG_LAB_STORAGE=postgres` to opt in. Importing `postgres_store.py` does not connect to the network. Contract and isolation integration tests must be run against a
 disposable PostgreSQL instance before enabling this adapter. The branch-scoped workflow runs the disposable `check_postgres_integration.py` check. A pending workflow is not evidence of PostgreSQL integration.
+
+## Synthetic logical restore verification
+
+The branch-scoped cloud test uses a throwaway Compose stack; after
+running and saving a browser experiment, it starts
+`check-postgres-restore.sh` in the GitHub runner. The test takes a logical
+dump of the dedicated lab schema, restores it into a fresh database in
+the same disposable PostgreSQL cluster, compares saved experiment and
+revision records, and verifies that the restored restricted login sees
+nothing without transaction-local tenant context. It removes the dump
+and restored database on exit. It intentionally does not export cloud
+storage, production data, or PostgreSQL cluster-global roles and does
+not qualify independent disaster recovery. Never use the CI helper
+against durable workspaces.

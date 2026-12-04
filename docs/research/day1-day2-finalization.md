@@ -116,7 +116,7 @@ the handoff checkpoint; reruns and new findings go under milestones.
   four migrated tables, and the existing local authentication/tenant
   HTTP flow. It does not start the production assessment engine.
   Source is `.github/workflows/day12-platform-foundations.yml`.
-  Workflow and shell blocks parsed in Dot Cloud; cloud execution is pending.
+  Workflow and shell blocks parsed in Dot Cloud; the [real platform smoke passed](https://github.com/Dahyuel/Unbounds/actions/runs/47372473477) on `5bcb501`.
   Platform RBAC still only has owner/member, membership lifecycle is
   incomplete, and MFA/recovery and domain schemas are missing. The
   source is not evidence that TOTP, offline install or full platform RLS
@@ -131,7 +131,7 @@ the handoff checkpoint; reruns and new findings go under milestones.
 - **D2-03/09/19.** Added Chromium coverage for actual file upload,
   revisions, search, reopening saved evidence and JSON download, and
   document deletion while history persists. Playwright discovers the
-  three tests in two specs. Browser execution is still pending on CI.
+  three tests in two specs. The lifecycle spec and existing lab tests [passed in CI](https://github.com/Dahyuel/Unbounds/actions/runs/47372473315) on `5bcb501`. The four independent network contracts also passed with deterministic model providers.
 - **D2-15/16/17.** Added a
   [36-case calibration supplement and review queue](../../research/rag-security/datasets/relevance/README.md).
   All labels are provisional. Group alignment and the Custom Python
@@ -148,10 +148,32 @@ the handoff checkpoint; reruns and new findings go under milestones.
   first pending GPU comparisons are Qwen3-Embedding-0.6B on matching
   trusted cases and Qwen3-Reranker-0.6B on a fixed candidate pool.
 
-**Next work:** inspect the two continuation CI runs and correct any real
-failures, then close approved local TOTP and one-time recovery through
-an additive migration and HTTP/browser evidence. In parallel prepare
+**Next work:** close approved local TOTP and one-time recovery through the additive
+migration and actual HTTP/browser evidence. In parallel prepare
 the first pinned free GPU comparisons using the existing harder corpus
 and 36-case calibration set only for debugging. Keep the independent
 held-out answer evaluation and new model recommendations behind real
 review and resource gates.
+
+### Checkpoint 2: local authentication and reproducibility work
+
+- D1-04: configured pinned Better Auth local TOTP and encrypted one-time
+  recovery codes, additive grants migration, and platform sign-in and
+  enrollment UI. This is not forgotten-password recovery. The added
+  disposable HTTP test covers verified enrollment and sign-in with TOTP
+  and backup codes, including invalid or already-used code rejection.
+  Type-check and static checks do not count as live verification.
+- D2-15: added calibration shape and provisional review status tests
+  so translated scenario families cannot silently drift.
+- D2-22: wired a synthetic PostgreSQL logical restore into the lab CI
+  job. It restores to a fresh database in the same disposable cluster,
+  compares saved experiment and revision records, and checks restored
+  RLS with the restricted runtime login. CI result is not yet known.
+  It is not a production restore or physical-air-gap check.
+- D2-12: added a pinned, GPU-gated Qwen3-Embedding-0.6B notebook for
+  live BM25/dense/hybrid API tests with same-fixture E5 comparison.
+  CPU checks validate the fixture and model-free request harness; real
+  model inference is pending.
+- D2-24/25: [Day 3–4 interfaces and evidence readiness](day12-day3-day4-readiness.md)
+  documents existing capabilities, cleanup, review status, metrics and
+  future integration limits without implementing either engine.
