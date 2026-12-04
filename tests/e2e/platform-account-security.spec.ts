@@ -37,6 +37,7 @@ test('a local authenticator enrollment hides recovery codes until verified and s
   const password = randomUUID();
   await page.goto('/signup', { waitUntil: 'domcontentloaded' });
   console.log('MFA browser stage: signup loaded');
+  await expect(page.getByRole('button', { name: 'Create account', exact: true })).toBeEnabled();
   await page.getByLabel('Full name').fill('Synthetic platform account');
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
@@ -62,6 +63,7 @@ test('a local authenticator enrollment hides recovery codes until verified and s
   expect(signOut.ok(), 'signout must end the session').toBeTruthy();
   await page.goto('/login', { waitUntil: 'domcontentloaded' });
   console.log('MFA browser stage: login loaded');
+  await expect(page.getByRole('button', { name: 'Sign In', exact: true })).toBeEnabled();
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();

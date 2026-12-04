@@ -108,7 +108,9 @@ jobs:
             > /tmp/unbounds-dashboard.log 2>&1 &
           echo $! > /tmp/unbounds-dashboard.pid
           cleanup() {
-            kill "$(cat /tmp/unbounds-dashboard.pid)" "$(cat /tmp/unbounds-platform-api.pid)" 2>/dev/null || true
+            for pidfile in /tmp/unbounds-dashboard.pid /tmp/unbounds-platform-api.pid /tmp/unbounds-http-api.pid; do
+              if [[ -f "$pidfile" ]]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
+            done
           }
           trap cleanup EXIT
           for attempt in $(seq 1 60); do
@@ -126,9 +128,16 @@ jobs:
             fi
             sleep 2
           done
-          UNBOUNDS_TEST_ORIGIN=http://127.0.0.1:3002 node --test \
-            tests/integration/platform.mjs tests/integration/platform-mfa.mjs
+          # The browser and HTTP suites use separate API processes. Each suite
+          # starts with a fresh rate-limit bucket and leaves real limits enabled.
           pnpm exec playwright test --config=tests/e2e/playwright.day12-platform.config.ts
+          API_PORT=3005 DASHBOARD_URL=http://127.0.0.1:3005 pnpm --filter @unbounds/api exec tsx src/main.ts \
+            > /tmp/unbounds-http-api.log 2>&1 &
+          echo $! > /tmp/unbounds-http-api.pid
+          curl --noproxy '*' --max-time 6 --retry 8 --retry-connrefused --fail --silent \
+            http://127.0.0.1:3005/health/ready >/dev/null
+          UNBOUNDS_TEST_ORIGIN=http://127.0.0.1:3005 node --test \
+            tests/integration/platform.mjs tests/integration/platform-mfa.mjs
 
       - name: Remove disposable database and local credentials
         if: always()
