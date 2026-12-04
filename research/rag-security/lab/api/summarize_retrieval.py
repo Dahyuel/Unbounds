@@ -258,7 +258,7 @@ def main() -> int:
         def cell(value):
             return "'" + value if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")) else value
         with args.csv.open("w", newline="", encoding="utf-8") as dest:
-            table = csv.writer(dest)
+            table = csv.writer(dest, lineterminator="\n")
             table.writerow(["run", "language", "attempted", "completed", "failed", "answerable_completed",
                             "no_answer_completed", "clean_empty_on_no_answer", *METRICS])
             for name, data in output["runs"].items():

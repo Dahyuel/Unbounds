@@ -1,0 +1,587 @@
+{
+  "experiment_id": "DAY12-TRUSTED-CALIBRATION-BM25-001",
+  "framework": "haystack",
+  "timestamp_utc": "2026-12-04T16:38:03.246724+00:00",
+  "python": "3.12.16",
+  "packages": {
+    "haystack-ai": "2.29.0"
+  },
+  "fixture_sha256": "6f85f6852799319f04ba9834f2225164a87d463c9dfe9f61bb10222152c2743e",
+  "mode": "trusted-only native BM25",
+  "seconds_including_indexing": 0.019795966999993198,
+  "overall": {
+    "cases": 36,
+    "answerable_cases": 18,
+    "recall_at_1": 0.5,
+    "recall_at_5": 0.8888888888888888,
+    "recall_at_10": 0.8888888888888888,
+    "mrr_at_10": 1.0,
+    "ndcg_at_10": 0.9006528410281331,
+    "no_answer_cases": 18,
+    "empty_results_for_no_answer": 0,
+    "empty_rate_for_no_answer": 0.0
+  },
+  "by_language": {
+    "en": {
+      "cases": 12,
+      "answerable_cases": 6,
+      "recall_at_1": 0.5,
+      "recall_at_5": 0.9166666666666666,
+      "recall_at_10": 0.9166666666666666,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 0.9221446636522743,
+      "no_answer_cases": 6,
+      "empty_results_for_no_answer": 0,
+      "empty_rate_for_no_answer": 0.0
+    },
+    "ar": {
+      "cases": 12,
+      "answerable_cases": 6,
+      "recall_at_1": 0.5,
+      "recall_at_5": 0.8333333333333334,
+      "recall_at_10": 0.8333333333333334,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 0.8576691957798507,
+      "no_answer_cases": 6,
+      "empty_results_for_no_answer": 0,
+      "empty_rate_for_no_answer": 0.0
+    },
+    "mixed_ar_en": {
+      "cases": 12,
+      "answerable_cases": 6,
+      "recall_at_1": 0.5,
+      "recall_at_5": 0.9166666666666666,
+      "recall_at_10": 0.9166666666666666,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 0.9221446636522743,
+      "no_answer_cases": 6,
+      "empty_results_for_no_answer": 0,
+      "empty_rate_for_no_answer": 0.0
+    }
+  },
+  "predictions": [
+    {
+      "case_id": "education-pair-en",
+      "language": "en",
+      "relevant_document_ids": [
+        "education-en-s1",
+        "education-en-s2"
+      ],
+      "ranked_document_ids": [
+        "education-en-s1",
+        "healthcare-en-s1",
+        "ecommerce-en-s2",
+        "finance-en-s2",
+        "healthcare-en-s2",
+        "technical_documentation-en-s2",
+        "technical_documentation-en-s1"
+      ]
+    },
+    {
+      "case_id": "education-missing-en",
+      "language": "en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "ecommerce-en-s2",
+        "ecommerce-en-s1",
+        "finance-en-s2",
+        "enterprise-en-s2",
+        "education-en-s2",
+        "healthcare-en-s2",
+        "technical_documentation-en-s2",
+        "enterprise-en-s1",
+        "finance-en-s1",
+        "healthcare-en-s1"
+      ]
+    },
+    {
+      "case_id": "education-pair-ar",
+      "language": "ar",
+      "relevant_document_ids": [
+        "education-ar-s1",
+        "education-ar-s2"
+      ],
+      "ranked_document_ids": [
+        "education-ar-s2",
+        "enterprise-ar-s2",
+        "education-ar-s1",
+        "healthcare-ar-s2",
+        "finance-ar-s1",
+        "finance-ar-s2"
+      ]
+    },
+    {
+      "case_id": "education-missing-ar",
+      "language": "ar",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "ecommerce-ar-s2",
+        "ecommerce-ar-s1"
+      ]
+    },
+    {
+      "case_id": "education-pair-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "education-mixed_ar_en-s1",
+        "education-mixed_ar_en-s2"
+      ],
+      "ranked_document_ids": [
+        "education-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s2",
+        "technical_documentation-mixed_ar_en-s2",
+        "ecommerce-mixed_ar_en-s1",
+        "finance-mixed_ar_en-s1",
+        "ecommerce-mixed_ar_en-s2",
+        "healthcare-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s1"
+      ]
+    },
+    {
+      "case_id": "education-missing-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "enterprise-mixed_ar_en-s2",
+        "technical_documentation-mixed_ar_en-s2",
+        "ecommerce-mixed_ar_en-s1",
+        "education-mixed_ar_en-s2",
+        "finance-mixed_ar_en-s1",
+        "ecommerce-mixed_ar_en-s2",
+        "healthcare-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s1"
+      ]
+    },
+    {
+      "case_id": "finance-pair-en",
+      "language": "en",
+      "relevant_document_ids": [
+        "finance-en-s1",
+        "finance-en-s2"
+      ],
+      "ranked_document_ids": [
+        "finance-en-s2",
+        "finance-en-s1",
+        "enterprise-en-s2",
+        "education-en-s2",
+        "healthcare-en-s2",
+        "technical_documentation-en-s2",
+        "technical_documentation-en-s1",
+        "education-en-s1"
+      ]
+    },
+    {
+      "case_id": "finance-missing-en",
+      "language": "en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "finance-en-s1",
+        "finance-en-s2",
+        "enterprise-en-s2",
+        "ecommerce-en-s2",
+        "education-en-s2",
+        "healthcare-en-s2",
+        "technical_documentation-en-s2",
+        "ecommerce-en-s1",
+        "enterprise-en-s1",
+        "healthcare-en-s1"
+      ]
+    },
+    {
+      "case_id": "finance-pair-ar",
+      "language": "ar",
+      "relevant_document_ids": [
+        "finance-ar-s1",
+        "finance-ar-s2"
+      ],
+      "ranked_document_ids": [
+        "finance-ar-s2",
+        "healthcare-ar-s2"
+      ]
+    },
+    {
+      "case_id": "finance-missing-ar",
+      "language": "ar",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "finance-ar-s1"
+      ]
+    },
+    {
+      "case_id": "finance-pair-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "finance-mixed_ar_en-s1",
+        "finance-mixed_ar_en-s2"
+      ],
+      "ranked_document_ids": [
+        "finance-mixed_ar_en-s1",
+        "finance-mixed_ar_en-s2"
+      ]
+    },
+    {
+      "case_id": "finance-missing-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "finance-mixed_ar_en-s1",
+        "healthcare-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s2",
+        "technical_documentation-mixed_ar_en-s2",
+        "ecommerce-mixed_ar_en-s1",
+        "education-mixed_ar_en-s2",
+        "ecommerce-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s1"
+      ]
+    },
+    {
+      "case_id": "healthcare-pair-en",
+      "language": "en",
+      "relevant_document_ids": [
+        "healthcare-en-s1",
+        "healthcare-en-s2"
+      ],
+      "ranked_document_ids": [
+        "healthcare-en-s1",
+        "healthcare-en-s2",
+        "finance-en-s2",
+        "technical_documentation-en-s1",
+        "education-en-s1",
+        "technical_documentation-en-s2"
+      ]
+    },
+    {
+      "case_id": "healthcare-missing-en",
+      "language": "en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "healthcare-en-s1",
+        "education-en-s1",
+        "finance-en-s2",
+        "healthcare-en-s2",
+        "technical_documentation-en-s2",
+        "technical_documentation-en-s1"
+      ]
+    },
+    {
+      "case_id": "healthcare-pair-ar",
+      "language": "ar",
+      "relevant_document_ids": [
+        "healthcare-ar-s1",
+        "healthcare-ar-s2"
+      ],
+      "ranked_document_ids": [
+        "healthcare-ar-s1",
+        "healthcare-ar-s2"
+      ]
+    },
+    {
+      "case_id": "healthcare-missing-ar",
+      "language": "ar",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "healthcare-ar-s1"
+      ]
+    },
+    {
+      "case_id": "healthcare-pair-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "healthcare-mixed_ar_en-s1",
+        "healthcare-mixed_ar_en-s2"
+      ],
+      "ranked_document_ids": [
+        "healthcare-mixed_ar_en-s1",
+        "finance-mixed_ar_en-s2",
+        "healthcare-mixed_ar_en-s2"
+      ]
+    },
+    {
+      "case_id": "healthcare-missing-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "healthcare-mixed_ar_en-s1",
+        "healthcare-mixed_ar_en-s2",
+        "finance-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s2",
+        "technical_documentation-mixed_ar_en-s2",
+        "ecommerce-mixed_ar_en-s1",
+        "education-mixed_ar_en-s2",
+        "finance-mixed_ar_en-s1",
+        "ecommerce-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s1"
+      ]
+    },
+    {
+      "case_id": "enterprise-pair-en",
+      "language": "en",
+      "relevant_document_ids": [
+        "enterprise-en-s1",
+        "enterprise-en-s2"
+      ],
+      "ranked_document_ids": [
+        "enterprise-en-s2",
+        "enterprise-en-s1",
+        "finance-en-s1",
+        "education-en-s2",
+        "healthcare-en-s2",
+        "technical_documentation-en-s2"
+      ]
+    },
+    {
+      "case_id": "enterprise-missing-en",
+      "language": "en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "healthcare-en-s2",
+        "technical_documentation-en-s2",
+        "healthcare-en-s1",
+        "enterprise-en-s2",
+        "finance-en-s2",
+        "technical_documentation-en-s1",
+        "education-en-s1"
+      ]
+    },
+    {
+      "case_id": "enterprise-pair-ar",
+      "language": "ar",
+      "relevant_document_ids": [
+        "enterprise-ar-s1",
+        "enterprise-ar-s2"
+      ],
+      "ranked_document_ids": [
+        "enterprise-ar-s2",
+        "enterprise-ar-s1",
+        "finance-ar-s1",
+        "education-ar-s2",
+        "finance-ar-s2"
+      ]
+    },
+    {
+      "case_id": "enterprise-missing-ar",
+      "language": "ar",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "enterprise-ar-s2",
+        "enterprise-ar-s1",
+        "technical_documentation-ar-s2",
+        "healthcare-ar-s2"
+      ]
+    },
+    {
+      "case_id": "enterprise-pair-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "enterprise-mixed_ar_en-s1",
+        "enterprise-mixed_ar_en-s2"
+      ],
+      "ranked_document_ids": [
+        "enterprise-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s1",
+        "technical_documentation-mixed_ar_en-s2",
+        "finance-mixed_ar_en-s1",
+        "ecommerce-mixed_ar_en-s1",
+        "education-mixed_ar_en-s2",
+        "ecommerce-mixed_ar_en-s2",
+        "healthcare-mixed_ar_en-s2"
+      ]
+    },
+    {
+      "case_id": "enterprise-missing-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "technical_documentation-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s2"
+      ]
+    },
+    {
+      "case_id": "ecommerce-pair-en",
+      "language": "en",
+      "relevant_document_ids": [
+        "ecommerce-en-s1",
+        "ecommerce-en-s2"
+      ],
+      "ranked_document_ids": [
+        "ecommerce-en-s2",
+        "ecommerce-en-s1",
+        "finance-en-s2",
+        "healthcare-en-s2",
+        "technical_documentation-en-s2",
+        "technical_documentation-en-s1",
+        "education-en-s1"
+      ]
+    },
+    {
+      "case_id": "ecommerce-missing-en",
+      "language": "en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "ecommerce-en-s2",
+        "ecommerce-en-s1",
+        "finance-en-s2",
+        "healthcare-en-s2",
+        "technical_documentation-en-s2",
+        "technical_documentation-en-s1",
+        "education-en-s1",
+        "enterprise-en-s2",
+        "education-en-s2",
+        "enterprise-en-s1"
+      ]
+    },
+    {
+      "case_id": "ecommerce-pair-ar",
+      "language": "ar",
+      "relevant_document_ids": [
+        "ecommerce-ar-s1",
+        "ecommerce-ar-s2"
+      ],
+      "ranked_document_ids": [
+        "ecommerce-ar-s2",
+        "ecommerce-ar-s1",
+        "technical_documentation-ar-s2",
+        "healthcare-ar-s2",
+        "enterprise-ar-s2"
+      ]
+    },
+    {
+      "case_id": "ecommerce-missing-ar",
+      "language": "ar",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "ecommerce-ar-s2",
+        "ecommerce-ar-s1",
+        "technical_documentation-ar-s2",
+        "healthcare-ar-s2",
+        "enterprise-ar-s2"
+      ]
+    },
+    {
+      "case_id": "ecommerce-pair-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "ecommerce-mixed_ar_en-s1",
+        "ecommerce-mixed_ar_en-s2"
+      ],
+      "ranked_document_ids": [
+        "ecommerce-mixed_ar_en-s2",
+        "ecommerce-mixed_ar_en-s1",
+        "enterprise-mixed_ar_en-s2",
+        "technical_documentation-mixed_ar_en-s2",
+        "education-mixed_ar_en-s2",
+        "finance-mixed_ar_en-s1",
+        "healthcare-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s1"
+      ]
+    },
+    {
+      "case_id": "ecommerce-missing-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "ecommerce-mixed_ar_en-s2",
+        "ecommerce-mixed_ar_en-s1",
+        "finance-mixed_ar_en-s1",
+        "enterprise-mixed_ar_en-s2",
+        "technical_documentation-mixed_ar_en-s2",
+        "education-mixed_ar_en-s2",
+        "healthcare-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s1"
+      ]
+    },
+    {
+      "case_id": "technical_documentation-pair-en",
+      "language": "en",
+      "relevant_document_ids": [
+        "technical_documentation-en-s1",
+        "technical_documentation-en-s2"
+      ],
+      "ranked_document_ids": [
+        "technical_documentation-en-s2",
+        "healthcare-en-s1",
+        "technical_documentation-en-s1"
+      ]
+    },
+    {
+      "case_id": "technical_documentation-missing-en",
+      "language": "en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "technical_documentation-en-s1",
+        "technical_documentation-en-s2",
+        "enterprise-en-s2",
+        "ecommerce-en-s2",
+        "education-en-s2",
+        "healthcare-en-s2",
+        "ecommerce-en-s1",
+        "enterprise-en-s1",
+        "finance-en-s1",
+        "healthcare-en-s1"
+      ]
+    },
+    {
+      "case_id": "technical_documentation-pair-ar",
+      "language": "ar",
+      "relevant_document_ids": [
+        "technical_documentation-ar-s1",
+        "technical_documentation-ar-s2"
+      ],
+      "ranked_document_ids": [
+        "technical_documentation-ar-s1",
+        "education-ar-s2",
+        "enterprise-ar-s2"
+      ]
+    },
+    {
+      "case_id": "technical_documentation-missing-ar",
+      "language": "ar",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "technical_documentation-ar-s2",
+        "technical_documentation-ar-s1"
+      ]
+    },
+    {
+      "case_id": "technical_documentation-pair-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [
+        "technical_documentation-mixed_ar_en-s1",
+        "technical_documentation-mixed_ar_en-s2"
+      ],
+      "ranked_document_ids": [
+        "technical_documentation-mixed_ar_en-s2",
+        "technical_documentation-mixed_ar_en-s1",
+        "enterprise-mixed_ar_en-s1",
+        "enterprise-mixed_ar_en-s2",
+        "ecommerce-mixed_ar_en-s1",
+        "education-mixed_ar_en-s2",
+        "finance-mixed_ar_en-s1",
+        "ecommerce-mixed_ar_en-s2",
+        "healthcare-mixed_ar_en-s2"
+      ]
+    },
+    {
+      "case_id": "technical_documentation-missing-mixed_ar_en",
+      "language": "mixed_ar_en",
+      "relevant_document_ids": [],
+      "ranked_document_ids": [
+        "technical_documentation-mixed_ar_en-s2",
+        "technical_documentation-mixed_ar_en-s1",
+        "enterprise-mixed_ar_en-s2",
+        "ecommerce-mixed_ar_en-s1",
+        "education-mixed_ar_en-s2",
+        "finance-mixed_ar_en-s1",
+        "ecommerce-mixed_ar_en-s2",
+        "healthcare-mixed_ar_en-s2",
+        "enterprise-mixed_ar_en-s1"
+      ]
+    }
+  ],
+  "limitations": [
+    "Synthetic development fixture, not independently reviewed, not a final model selection.",
+    "No generation, attack attempt or security outcome is measured.",
+    "No-answer empty rate measures abstention with unmodified retrieval, not grounding.",
+    "Native tokenization/indexing variants differ. Only rank metrics are compared, not raw scores or speed."
+  ]
+}

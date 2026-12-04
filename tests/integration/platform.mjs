@@ -26,6 +26,7 @@ test('isolated PostgreSQL vertical slice', {skip:!origin && 'Set UNBOUNDS_TEST_O
   const account=()=>({name:'Test user',email:randomUUID()+'@example.test',password:randomUUID()});
   const credentials=account();
   await first('/api/v1/me',undefined,401);
+  await first('/api/v1/modules/rag-assessment/health',undefined,401);
   await first('/api/auth/sign-up/email',credentials);
   await second('/api/auth/sign-up/email',account());
   const org=await first('/api/v1/organizations',{name:'Integration organization'},201);
@@ -52,6 +53,13 @@ test('isolated PostgreSQL vertical slice', {skip:!origin && 'Set UNBOUNDS_TEST_O
   const modules=await first('/api/v1/modules');
   assert.equal(modules.find(module=>module.id==='rag-assessment')?.status,'available');
   assert.equal(modules.find(module=>module.id==='safe-harbor')?.status,'not-installed');
+  const health = await first('/api/v1/modules/rag-assessment/health');
+  if (process.env.UNBOUNDS_TEST_EXPECT_MODULE_HEALTH === 'ready') {
+    assert.deepEqual(health, { status: 'ready', inferenceConfigured: false });
+  } else if (!process.env.RAG_ENGINE_TOKEN) assert.equal(health.status, 'unconfigured');
+  else assert.ok(['ready','unavailable','unconfigured'].includes(health.status));
+  for (const field of ['token','host','model','target','capabilities']) assert.equal(field in health, false);
+
   await first('/api/auth/sign-out',{});
   await first('/api/v1/me',undefined,401);
   await first('/api/auth/sign-in/email',{email:credentials.email,password:'incorrect password'},401);

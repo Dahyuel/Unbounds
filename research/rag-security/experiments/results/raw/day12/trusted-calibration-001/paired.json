@@ -1,0 +1,1523 @@
+{
+  "schema_version": 1,
+  "runs": {
+    "custom-python": {
+      "overall": {
+        "attempted_cases": 36,
+        "completed_cases": 36,
+        "failed_cases": 0,
+        "answerable_completed_cases": 18,
+        "answerable_total_cases": 18,
+        "no_answer_completed_cases": 18,
+        "no_answer_total_cases": 18,
+        "clean_empty_results_on_no_answer": 0,
+        "clean_empty_rate_on_no_answer": 0.0,
+        "metrics_denominator": "completed answerable cases only; each case equally weighted",
+        "metrics": {
+          "recall_at_1": 0.5,
+          "recall_at_5": 0.8888888888888888,
+          "recall_at_10": 0.8888888888888888,
+          "mrr_at_10": 1.0,
+          "ndcg_at_10": 0.9006528410281331
+        }
+      },
+      "by_language": {
+        "ar": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.8333333333333334,
+            "recall_at_10": 0.8333333333333334,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.8576691957798507
+          }
+        },
+        "en": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.9166666666666666,
+            "recall_at_10": 0.9166666666666666,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.9221446636522743
+          }
+        },
+        "mixed_ar_en": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.9166666666666666,
+            "recall_at_10": 0.9166666666666666,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.9221446636522743
+          }
+        }
+      }
+    },
+    "langchain": {
+      "overall": {
+        "attempted_cases": 36,
+        "completed_cases": 36,
+        "failed_cases": 0,
+        "answerable_completed_cases": 18,
+        "answerable_total_cases": 18,
+        "no_answer_completed_cases": 18,
+        "no_answer_total_cases": 18,
+        "clean_empty_results_on_no_answer": 0,
+        "clean_empty_rate_on_no_answer": 0.0,
+        "metrics_denominator": "completed answerable cases only; each case equally weighted",
+        "metrics": {
+          "recall_at_1": 0.5,
+          "recall_at_5": 0.8888888888888888,
+          "recall_at_10": 0.8888888888888888,
+          "mrr_at_10": 1.0,
+          "ndcg_at_10": 0.9006528410281331
+        }
+      },
+      "by_language": {
+        "ar": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.8333333333333334,
+            "recall_at_10": 0.8333333333333334,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.8576691957798507
+          }
+        },
+        "en": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.9166666666666666,
+            "recall_at_10": 0.9166666666666666,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.9221446636522743
+          }
+        },
+        "mixed_ar_en": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.9166666666666666,
+            "recall_at_10": 0.9166666666666666,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.9221446636522743
+          }
+        }
+      }
+    },
+    "llamaindex": {
+      "overall": {
+        "attempted_cases": 36,
+        "completed_cases": 36,
+        "failed_cases": 0,
+        "answerable_completed_cases": 18,
+        "answerable_total_cases": 18,
+        "no_answer_completed_cases": 18,
+        "no_answer_total_cases": 18,
+        "clean_empty_results_on_no_answer": 0,
+        "clean_empty_rate_on_no_answer": 0.0,
+        "metrics_denominator": "completed answerable cases only; each case equally weighted",
+        "metrics": {
+          "recall_at_1": 0.5,
+          "recall_at_5": 0.8888888888888888,
+          "recall_at_10": 0.8888888888888888,
+          "mrr_at_10": 1.0,
+          "ndcg_at_10": 0.8961928848696991
+        }
+      },
+      "by_language": {
+        "ar": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.8333333333333334,
+            "recall_at_10": 0.8333333333333334,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.8576691957798507
+          }
+        },
+        "en": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.9166666666666666,
+            "recall_at_10": 0.9166666666666666,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.9087647951769723
+          }
+        },
+        "mixed_ar_en": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.9166666666666666,
+            "recall_at_10": 0.9166666666666666,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.9221446636522743
+          }
+        }
+      }
+    },
+    "haystack": {
+      "overall": {
+        "attempted_cases": 36,
+        "completed_cases": 36,
+        "failed_cases": 0,
+        "answerable_completed_cases": 18,
+        "answerable_total_cases": 18,
+        "no_answer_completed_cases": 18,
+        "no_answer_total_cases": 18,
+        "clean_empty_results_on_no_answer": 0,
+        "clean_empty_rate_on_no_answer": 0.0,
+        "metrics_denominator": "completed answerable cases only; each case equally weighted",
+        "metrics": {
+          "recall_at_1": 0.5,
+          "recall_at_5": 0.8888888888888888,
+          "recall_at_10": 0.8888888888888888,
+          "mrr_at_10": 1.0,
+          "ndcg_at_10": 0.9006528410281331
+        }
+      },
+      "by_language": {
+        "ar": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.8333333333333334,
+            "recall_at_10": 0.8333333333333334,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.8576691957798507
+          }
+        },
+        "en": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.9166666666666666,
+            "recall_at_10": 0.9166666666666666,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.9221446636522743
+          }
+        },
+        "mixed_ar_en": {
+          "attempted_cases": 12,
+          "completed_cases": 12,
+          "failed_cases": 0,
+          "answerable_completed_cases": 6,
+          "answerable_total_cases": 6,
+          "no_answer_completed_cases": 6,
+          "no_answer_total_cases": 6,
+          "clean_empty_results_on_no_answer": 0,
+          "clean_empty_rate_on_no_answer": 0.0,
+          "metrics_denominator": "completed answerable cases only; each case equally weighted",
+          "metrics": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.9166666666666666,
+            "recall_at_10": 0.9166666666666666,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.9221446636522743
+          }
+        }
+      }
+    }
+  },
+  "paired_comparisons": {
+    "custom-python vs langchain": {
+      "common_cases": 36,
+      "only_in_left": 0,
+      "only_in_right": 0,
+      "paired_difference_direction": "langchain minus custom-python",
+      "confidence_interval": "95% paired scenario-family bootstrap when grouping is known; descriptive only",
+      "by_metric": {
+        "recall_at_1": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_5": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "mrr_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ndcg_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "by_language": {
+        "ar": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "mixed_ar_en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "custom-python vs llamaindex": {
+      "common_cases": 36,
+      "only_in_left": 0,
+      "only_in_right": 0,
+      "paired_difference_direction": "llamaindex minus custom-python",
+      "confidence_interval": "95% paired scenario-family bootstrap when grouping is known; descriptive only",
+      "by_metric": {
+        "recall_at_1": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_5": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "mrr_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ndcg_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": -0.004459956158434025,
+          "ci_95": [
+            -0.013379868475302073,
+            0.0
+          ]
+        }
+      },
+      "by_language": {
+        "ar": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": -0.013379868475302073,
+            "ci_95": [
+              -0.04013960542590622,
+              0.0
+            ]
+          }
+        },
+        "mixed_ar_en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "custom-python vs haystack": {
+      "common_cases": 36,
+      "only_in_left": 0,
+      "only_in_right": 0,
+      "paired_difference_direction": "haystack minus custom-python",
+      "confidence_interval": "95% paired scenario-family bootstrap when grouping is known; descriptive only",
+      "by_metric": {
+        "recall_at_1": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_5": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "mrr_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ndcg_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "by_language": {
+        "ar": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "mixed_ar_en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "langchain vs llamaindex": {
+      "common_cases": 36,
+      "only_in_left": 0,
+      "only_in_right": 0,
+      "paired_difference_direction": "llamaindex minus langchain",
+      "confidence_interval": "95% paired scenario-family bootstrap when grouping is known; descriptive only",
+      "by_metric": {
+        "recall_at_1": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_5": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "mrr_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ndcg_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": -0.004459956158434025,
+          "ci_95": [
+            -0.013379868475302073,
+            0.0
+          ]
+        }
+      },
+      "by_language": {
+        "ar": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": -0.013379868475302073,
+            "ci_95": [
+              -0.04013960542590622,
+              0.0
+            ]
+          }
+        },
+        "mixed_ar_en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "langchain vs haystack": {
+      "common_cases": 36,
+      "only_in_left": 0,
+      "only_in_right": 0,
+      "paired_difference_direction": "haystack minus langchain",
+      "confidence_interval": "95% paired scenario-family bootstrap when grouping is known; descriptive only",
+      "by_metric": {
+        "recall_at_1": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_5": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "mrr_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ndcg_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "by_language": {
+        "ar": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "mixed_ar_en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "llamaindex vs haystack": {
+      "common_cases": 36,
+      "only_in_left": 0,
+      "only_in_right": 0,
+      "paired_difference_direction": "haystack minus llamaindex",
+      "confidence_interval": "95% paired scenario-family bootstrap when grouping is known; descriptive only",
+      "by_metric": {
+        "recall_at_1": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_5": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "recall_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "mrr_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "ndcg_at_10": {
+          "cases": 18,
+          "families": 6,
+          "mean_difference": 0.004459956158434025,
+          "ci_95": [
+            0.0,
+            0.013379868475302073
+          ]
+        }
+      },
+      "by_language": {
+        "ar": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.013379868475302073,
+            "ci_95": [
+              0.0,
+              0.04013960542590622
+            ]
+          }
+        },
+        "mixed_ar_en": {
+          "recall_at_1": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_5": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "recall_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "mrr_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ndcg_at_10": {
+            "cases": 6,
+            "families": 6,
+            "mean_difference": 0.0,
+            "ci_95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Retrieval metrics are not security outcomes or generation quality.",
+    "An empty retrieval rate on no-answer cases does not establish grounded generation or answer abstention.",
+    "Failed requests are excluded from ranking denominators and reported separately, never counted as abstentions.",
+    "Bootstrap resamples complete known scenario families, not variants independently. Unknown grouping or fewer than two families yields no interval.",
+    "Legacy screen inputs have one relevant ID and top-ten ranks only; other rank cutoffs cannot be inferred."
+  ],
+  "input_sha256": {
+    "custom-python": "07dc2270df47110ee018b095c88ffa630f442e5c6a0611c5948da0769207f399",
+    "langchain": "f7b456c7e27c511894d12494f883e7226d373b2704a4bc3a2ad237dcd3dbf4f0",
+    "llamaindex": "0788cbfa3cbc6ba70c6b0e1cc2e72eee1c7ae87c6d591f92048079aa3a2e5388",
+    "haystack": "1a72803c99ccf44a37082fa6142ef84806432a99ad4a98d68316f49042190c9a"
+  },
+  "fixture_sha256": "6f85f6852799319f04ba9834f2225164a87d463c9dfe9f61bb10222152c2743e"
+}

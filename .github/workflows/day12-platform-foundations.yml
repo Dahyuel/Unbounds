@@ -90,6 +90,9 @@ jobs:
           test "$forced_rls" = "4"
           echo 'Forced row-level security verified on all four tenant-scoped relations.'
 
+      - name: Verify module health translation and no outbound redirection
+        run: node --test tests/integration/platform-module-health.mjs
+
       - name: Build and prepare Chromium for platform MFA
         env:
           NEXT_TELEMETRY_DISABLED: '1'
@@ -108,7 +111,7 @@ jobs:
             > /tmp/unbounds-dashboard.log 2>&1 &
           echo $! > /tmp/unbounds-dashboard.pid
           cleanup() {
-            for pidfile in /tmp/unbounds-dashboard.pid /tmp/unbounds-platform-api.pid /tmp/unbounds-http-api.pid; do
+            for pidfile in /tmp/unbounds-dashboard.pid /tmp/unbounds-platform-api.pid /tmp/unbounds-http-api.pid /tmp/unbounds-module-health.pid; do
               if [[ -f "$pidfile" ]]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
             done
           }
@@ -131,12 +134,20 @@ jobs:
           # The browser and HTTP suites use separate API processes. Each suite
           # starts with a fresh rate-limit bucket and leaves real limits enabled.
           pnpm exec playwright test --config=tests/e2e/playwright.day12-platform.config.ts
-          API_PORT=3005 DASHBOARD_URL=http://127.0.0.1:3005 pnpm --filter @unbounds/api exec tsx src/main.ts \
+          RAG_ENGINE_TOKEN="$(openssl rand -hex 32)"
+          echo "::add-mask::$RAG_ENGINE_TOKEN"
+          export RAG_ENGINE_TOKEN
+          node tests/e2e/fixtures/day12-module-health.mjs > /tmp/unbounds-module-health.log 2>&1 &
+          echo $! > /tmp/unbounds-module-health.pid
+          curl --noproxy '*' --max-time 4 --retry 6 --retry-connrefused --fail --silent \
+            http://127.0.0.1:3006/health >/dev/null
+          API_PORT=3005 DASHBOARD_URL=http://127.0.0.1:3005 RAG_ENGINE_URL=http://127.0.0.1:3006 \
+            pnpm --filter @unbounds/api exec tsx src/main.ts \
             > /tmp/unbounds-http-api.log 2>&1 &
           echo $! > /tmp/unbounds-http-api.pid
           curl --noproxy '*' --max-time 6 --retry 8 --retry-connrefused --fail --silent \
             http://127.0.0.1:3005/health/ready >/dev/null
-          UNBOUNDS_TEST_ORIGIN=http://127.0.0.1:3005 node --test \
+          UNBOUNDS_TEST_ORIGIN=http://127.0.0.1:3005 UNBOUNDS_TEST_EXPECT_MODULE_HEALTH=ready node --test \
             tests/integration/platform.mjs tests/integration/platform-mfa.mjs
 
       - name: Remove disposable database and local credentials

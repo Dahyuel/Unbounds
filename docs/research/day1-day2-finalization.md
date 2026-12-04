@@ -247,3 +247,53 @@ review and resource gates.
   See the [queue results](day12-foundation-candidates.md#first-queue-interoperability-result).
   The item stays partial until durability/recovery experiments and an
   approved backend decision.
+
+### Native BM25 calibration comparison
+
+- **D2-15/17/18.** Executed all 36 provisional trusted calibration
+  queries independently in Custom Python, LangChain, LlamaIndex and
+  Haystack on Dot Cloud CPU. Each run completed 36 cases. All achieved
+  Recall@1 0.500 and Recall@5 0.889 (gold consists of two sources), with
+  both required sources in the top five on 14/18 answerable queries.
+  None returned an empty list for any of the 18 unrelated controls.
+  This is a model-free observation on development data, not a
+  threshold, answer-generation or security result. LlamaIndex nDCG@10
+  was 0.896 versus 0.901 in the other three. The paired summary treats
+  translations of one family as grouped, and the CSV includes the
+  language slices. The [raw predictions and summaries](../../research/rag-security/experiments/results/raw/day12/trusted-calibration-001)
+  preserve fixture SHA, framework versions and metrics. No new
+  independent human review is implied. All 57 lab API tests still
+  passed in this checkpoint.
+
+### Platform readiness and recovery checks in flight
+
+- **D1-06 (approval needed before changes to effective access).** Proposed
+  Owner for membership/roles, Admin for project and target edits, Analyst
+  for evidence read without export, and Viewer for project/target metadata.
+  Proposed evidence export for Owner and Admin only. Existing live access
+  is unchanged. Continue unrelated work while the permission split is reviewed.
+- **D1-10/12.** Added a separate authenticated RAG module health endpoint
+  using only the predefined loopback service availability contract and
+  its existing service credential. Registry metadata remains compatible.
+  This does not qualify a new service identity scheme or run the production
+  engine. Four module-health helper tests and the API type-check passed;
+  platform HTTP validation against a fixed local availability stub is in CI.
+- **D1-16.** Added a separate synthetic graceful worker restart and
+  fail-once retry scenario to the verified BullMQ probe. Its static
+  checks passed. This is not equivalent to a backend crash, queue
+  restoration from disk, or production capacity. Live results pending.
+- **D2-19.** A legacy disconnect-message mismatch interrupted the first
+  full Chromium run after framework-switching code landed. The exact
+  existing status was restored without weakening the test. The Dot
+  host's Chromium wrapper had no executable and its alternate download
+  was denied; GitHub Actions remains the browser verification path.
+
+- **D2-19 verified (model-free).** On `8ab211f` the
+  [full lab CI](https://github.com/Dahyuel/Unbounds/actions/runs/47378099632)
+  passed the legacy Compose and no-pull Chromium tests, the browser
+  model controls with deterministic doubles, and the new browser test
+  switching between four actual separately installed native services.
+  Chromium verified service identity, clearing the previous token and
+  history, denying a token from another lab, saving a model-free
+  experiment in each workspace, and reopening the correct workspace.
+  This extends browser framework parity, not real GPU-provider parity.

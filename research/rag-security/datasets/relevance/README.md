@@ -48,3 +48,10 @@ python research/rag-security/lab/api/summarize_retrieval.py \
 Use `--fixture path/to/fixture.json` when its recorded SHA-256 matches both
 runs and it supplies scenario family IDs. The report leaves confidence
 intervals blank without known matching groups or with just one family.
+
+The four native frameworks were also compared model-free on this
+calibration set on December 4. Each produced 36 predictions and
+recovered both labeled sources within five ranks on 14 of 18 answerable
+cases. See the [raw results](../../experiments/results/raw/day12/trusted-calibration-001).
+The 0/18 empty unrelated result is evidence that retrieval alone is not
+calibrated abstention; it is not a security outcome.

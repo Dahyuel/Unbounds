@@ -10,6 +10,7 @@ import { z } from 'zod';
 import type { PoolClient } from 'pg';
 import { auth, db } from './auth.js';
 import { env } from './config.js';
+import { readRagModuleHealth } from './module-health.js';
 
 function parse<T>(schema: {safeParse(v: unknown): {success: true; data: T} | {success: false}}, value: unknown): T {
   const result = schema.safeParse(value);
@@ -163,6 +164,10 @@ class PlatformController {
     return rows.map(({id,name}): ModuleContractV1 => id === 'rag-assessment'
       ? {contractVersion:1,id,name,version:'0.1.0',status:'available',enabled:true,capabilities:['controlled-local-target','retrieval-evidence','json-export'],configurationRequirements:['OPENROUTER_API_KEY','RAG_ENGINE_TOKEN'],authorizedEntryPoints:['/dashboard/tools/rag-assessment']}
       : {contractVersion:1,id,name,version:null,status:'not-installed',enabled:false,capabilities:[],configurationRequirements:[],authorizedEntryPoints:[]});
+  }
+  @Get('modules/rag-assessment/health') async ragModuleHealth(@Req() req: Request) {
+    await identity(req);
+    return readRagModuleHealth({ engineUrl: env.RAG_ENGINE_URL, token: env.RAG_ENGINE_TOKEN });
   }
   @Get('organizations/:org/audit') audit(@Req() req: Request,@Param('org') org: string) {
     return tenant(req,org,async client => (await client.query('select id,action,created_at from audit_events where organization_id=$1 order by id desc limit 20',[org])).rows);

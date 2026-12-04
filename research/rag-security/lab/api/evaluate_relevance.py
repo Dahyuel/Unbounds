@@ -103,7 +103,10 @@ def main():
     parser.add_argument("framework", choices=FRAMEWORK_PACKAGES)
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--experiment-id", default="CF-TRUSTED-PARAPHRASE-001")
     args = parser.parse_args()
+    if not LABEL.fullmatch(args.experiment_id):
+        parser.error("--experiment-id must be a 1–120 character stable identifier")
     raw = args.fixture.read_bytes()
     fixture = json.loads(raw)
     retrieve = load_ranker(args.framework)
@@ -111,7 +114,7 @@ def main():
     rows = evaluate(fixture, retrieve)
     elapsed = perf_counter() - started
     result = {
-        "experiment_id": "CF-TRUSTED-PARAPHRASE-001",
+        "experiment_id": args.experiment_id,
         "framework": args.framework,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "python": sys.version.split()[0],

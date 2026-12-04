@@ -74,12 +74,16 @@ jobs:
             sleep 1
           done
           export PROBE_REPORT="$RUNNER_TEMP/queue-$PROBE_BACKEND.json"
+          export PROBE_RECOVERY_REPORT="$RUNNER_TEMP/recovery-$PROBE_BACKEND.json"
           node scripts/day12-queue-probe/probe.mjs
+          node scripts/day12-queue-probe/durability.mjs
       - name: Preserve small synthetic probe receipt
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: queue-probe-${{ matrix.backend }}
-          path: ${{ runner.temp }}/queue-${{ matrix.backend }}.json
+          path: |
+            ${{ runner.temp }}/queue-${{ matrix.backend }}.json
+            ${{ runner.temp }}/recovery-${{ matrix.backend }}.json
           if-no-files-found: ignore
           retention-days: 14
