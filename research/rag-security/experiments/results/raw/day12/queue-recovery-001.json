@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "commit": "0c6196ef97dd316ed323cd4ba1a079e2e665edd2",
+  "githubActionsRun": 47378994209,
+  "bullmqNode": "6.7.12",
+  "bullmqPython": "3.7.0",
+  "results": [
+    {
+      "backend": "redis",
+      "scenario": "planned-transient-failure-and-graceful-worker-restart",
+      "queueName": "day12-recovery-redis-c6b0ff8f-0ed5-4ff4-a294-a7e63418f290",
+      "syntheticJobs": 12,
+      "completed": 12,
+      "failed": 0,
+      "completedReadback": 12,
+      "receipts": 12,
+      "missingReceipts": 0,
+      "duplicateReceipts": 0,
+      "wrongDigests": 0,
+      "waitingAfterGracefulShutdown": 11,
+      "activeAfterGracefulShutdown": 0,
+      "completedBeforeShutdown": 1,
+      "priorFailedAttemptsObservedByRecoveryWorker": 1,
+      "finishedJobAttemptsMade": 2,
+      "uniqueCompletedIds": 12
+    },
+    {
+      "backend": "postgres",
+      "scenario": "planned-transient-failure-and-graceful-worker-restart",
+      "queueName": "day12-recovery-postgres-ecafecc7-c6ed-4df6-a3ed-1c8584c18eb7",
+      "syntheticJobs": 12,
+      "completed": 12,
+      "failed": 0,
+      "completedReadback": 12,
+      "receipts": 12,
+      "missingReceipts": 0,
+      "duplicateReceipts": 0,
+      "wrongDigests": 0,
+      "waitingAfterGracefulShutdown": 11,
+      "activeAfterGracefulShutdown": 0,
+      "completedBeforeShutdown": 1,
+      "priorFailedAttemptsObservedByRecoveryWorker": 1,
+      "finishedJobAttemptsMade": 2,
+      "uniqueCompletedIds": 12
+    }
+  ]
+}

@@ -57,3 +57,28 @@ observed whole-run rates include orchestration; they are not
 steady-state capacity. Retry, restart, persistence durability,
 cancellation, resource comparisons and Procrastinate remain unverified.
 No production backend has been selected.
+
+### Planned retry and graceful restart
+
+[CI run 47378994209](https://github.com/Dahyuel/Unbounds/actions/runs/47378994209)
+and the [raw result](../../research/rag-security/experiments/results/raw/day12/queue-recovery-001.json)
+verified 12/12 jobs per backend. On both, the first worker finished its
+active job on graceful shutdown, the replacement consumed all eleven
+remaining jobs, and one deliberately transient failure completed on the
+second attempt. Each backend returned 12 distinct matching receipts and
+no final failures. This stops the worker, not Redis or PostgreSQL.
+Backend-crash recovery, abrupt worker loss, cancellation, repeat runs and
+a Procrastinate comparison are still open. No backend was selected.
+
+### Bounded vector-store experiment
+
+The [pgvector probe](../../scripts/day12-vector-probe/probe.py) compares
+verified sequential exact and HNSW plans on the same generated 64-dimensional
+corpus and paired queries (1k, 10k and 50k rows). It records extension/server
+versions, fixture digest, filtered Recall@10, underfill, query latency and
+index build/storage cost; checks tenant scoping under a restricted read role;
+and checks a committed deletion after a container restart. It deliberately
+reports unmeasured: peak memory, power-loss recovery, larger embedding
+dimensions, representative retrieval quality, Qdrant parity, and production
+performance. No production dependency or vector setting was added. See
+[pgvector's documented filtering and iterative scans](https://github.com/pgvector/pgvector/blob/v0.8.7/README.md#iterative-index-scans).

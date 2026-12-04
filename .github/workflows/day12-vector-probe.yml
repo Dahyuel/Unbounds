@@ -1,0 +1,41 @@
+name: Day 1–2 vector storage probe
+on:
+  push:
+    branches: [feature/day1-day2-finalization]
+    paths:
+      - scripts/day12-vector-probe/**
+      - .github/workflows/day12-vector-probe.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      DAY12_VECTOR_TEST_DSN: postgresql://postgres:postgres@127.0.0.1:55439/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r research/rag-security/lab/api/requirements-postgres.txt
+      - name: Start isolated PostgreSQL with pgvector
+        run: |
+          docker run -d --name day12-vector -e POSTGRES_PASSWORD=postgres \
+            -p 127.0.0.1:55439:5432 pgvector/pgvector:0.8.7-pg16-trixie
+          docker inspect --format '{{.Image}}' day12-vector
+          timeout 60 bash -c 'until docker exec day12-vector pg_isready -h 127.0.0.1 -U postgres >/dev/null; do sleep 1; done'
+      - name: Compare exact and HNSW using identical filtered queries
+        run: python scripts/day12-vector-probe/probe.py run vector-probe.json
+      - name: Verify state after PostgreSQL container restart
+        run: |
+          docker restart day12-vector
+          timeout 60 bash -c 'until docker exec day12-vector pg_isready -h 127.0.0.1 -U postgres >/dev/null; do sleep 1; done'
+          python scripts/day12-vector-probe/probe.py verify-restart vector-probe.json
+          python -c 'import json; r=json.load(open("vector-probe.json")); [x.pop("queries") for x in r["cohorts"]]; print("VECTOR_RESULT",json.dumps(r))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vector-probe-report
+          path: vector-probe.json

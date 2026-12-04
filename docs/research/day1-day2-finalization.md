@@ -297,3 +297,22 @@ review and resource gates.
   history, denying a token from another lab, saving a model-free
   experiment in each workspace, and reopening the correct workspace.
   This extends browser framework parity, not real GPU-provider parity.
+
+### Foundation CI and candidate checkpoint
+
+- **D1-10/12.** [Platform CI passed](https://github.com/Dahyuel/Unbounds/actions/runs/47378993800)
+  authenticated HTTP module health with a local availability stub. This
+  validates the platform contract and fail-closed status behavior, not the
+  unimplemented production engine or a distinct service identity backend.
+- **D1-16.** [Both queue recovery jobs passed](https://github.com/Dahyuel/Unbounds/actions/runs/47378994209):
+  12/12 each across a planned, graceful Python worker restart,
+  including a successful single retry. See the
+  [raw receipts](../../research/rag-security/experiments/results/raw/day12/queue-recovery-001.json).
+  Abrupt loss, storage durability, cancellation, and selection are open.
+- **D1-17.** Added a small pgvector exact/HNSW benchmark on an isolated
+  GitHub runner, with synthetic vectors, identical pairs, plan checks,
+  tenant filtering and post-restart deletion verification. Only syntax
+  has been checked in Dot Cloud; the live database result is pending.
+- **D2-19.** [Laboratory regression passed again](https://github.com/Dahyuel/Unbounds/actions/runs/47378994068),
+  including Compose and all four native environments. Real model browser
+  parity remains open.
