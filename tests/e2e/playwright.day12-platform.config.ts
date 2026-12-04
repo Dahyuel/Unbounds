@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:3002',
     browserName: 'chromium',
+    actionTimeout: 12_000,
+    navigationTimeout: 18_000,
     screenshot: 'off',
     trace: 'off',
     video: 'off',

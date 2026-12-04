@@ -18,3 +18,28 @@ Do not introduce Redis, PostgreSQL-queue, storage, vector, or telemetry
 dependencies into production solely on documentation evidence. Compare
 the safe fixture first, share the result, then record the decision and
 review when it changes the approved architecture or operational cost.
+
+## Role and membership approval gate
+
+The current application explicitly gives an owner writes and a legacy
+member reads; the approved names are Owner, Admin, Analyst and Viewer.
+The names alone do not specify who can read potentially sensitive
+evidence, change roles or start future production runs. A conservative
+mapping to review, not implemented authorization:
+
+| Proposed role | Baseline permissions |
+|---|---|
+| Owner | Organization administration, membership and role changes, protected owner continuity, all in-tenant project and metadata operations |
+| Admin | In-tenant project and target metadata operations; no owner promotion, transfer or removal |
+| Analyst | Project and target metadata read; future work execution only through separately approved scoped capability permissions |
+| Viewer | Existing read-only dashboard/project/target access; no new evidence privileges beyond an explicit reviewed rule |
+
+Review whether Admin may invite/remove non-owners, which roles may view
+or export saved evidence, and which members may read audit data.
+Preserve the current deployed role semantics until this is approved.
+An additive migration should map legacy members to Viewer without
+automatic elevation; verify a repeat migration, reject any attempt to
+leave an organization without an owner, and verify permissions using
+the real restricted role and allowed/denied HTTP actions. Offline
+onboarding should not assume username/email enumeration or an external
+email workflow.

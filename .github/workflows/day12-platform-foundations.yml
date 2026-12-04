@@ -90,8 +90,12 @@ jobs:
           test "$forced_rls" = "4"
           echo 'Forced row-level security verified on all four tenant-scoped relations.'
 
-      - name: Install Chromium for platform MFA
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Build and prepare Chromium for platform MFA
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          pnpm --filter @unbounds/dashboard build
+          pnpm exec playwright install --with-deps chromium
 
       - name: Start platform API and dashboard only
         shell: bash
@@ -100,7 +104,8 @@ jobs:
           # Deliberately start no RAG engine, model server, external target, or assessment run.
           pnpm --filter @unbounds/api dev > /tmp/unbounds-platform-api.log 2>&1 &
           echo $! > /tmp/unbounds-platform-api.pid
-          pnpm --filter @unbounds/dashboard dev > /tmp/unbounds-dashboard.log 2>&1 &
+          NEXT_TELEMETRY_DISABLED=1 pnpm --filter @unbounds/dashboard exec next start --hostname 127.0.0.1 --port 3002 \
+            > /tmp/unbounds-dashboard.log 2>&1 &
           echo $! > /tmp/unbounds-dashboard.pid
           cleanup() {
             kill "$(cat /tmp/unbounds-dashboard.pid)" "$(cat /tmp/unbounds-platform-api.pid)" 2>/dev/null || true
