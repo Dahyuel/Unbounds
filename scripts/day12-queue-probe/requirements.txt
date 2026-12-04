@@ -1,0 +1,1 @@
+bullmq[postgres]==3.7.0

@@ -168,3 +168,26 @@ A run can therefore return no match even when documents exist. BM25 and hybrid
 do not accept the cosine cutoff; their scores measure something different.
 There is no tuned default. Compare cutoffs on labelled holdout queries before
 choosing one, and do not treat the cutoff as a security or truth guarantee.
+
+### Standalone Linux launcher for each native framework
+
+The launcher binds to loopback and starts one service only. After
+installing the core API requirements and the independent service
+requirements into a Python 3.12 environment, use an explicit disposable
+token and separate data directory. Example for LangChain:
+
+```bash
+mkdir -p .data/rag-lab-langchain-db
+export RAG_LAB_PYTHON="$PWD/.data/rag-lab-langchain/bin/python"
+export RAG_LAB_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+export RAG_LAB_TENANT=langchain-synthetic-demo
+export RAG_LAB_DB="$PWD/.data/rag-lab-langchain-db/lab.sqlite3"
+bash scripts/run-rag-native-service.sh langchain
+```
+
+Default loopback ports are 8010 (Custom Python), 8021 (LangChain), 8022
+(LlamaIndex) and 8023 (Haystack). Override with `RAG_LAB_PORT` if needed.
+Do not reuse a token or database across independent services. The legacy
+single-service dashboard connects using `RAG_LAB_API_URL` and the selected
+service's token. Use Ctrl+C when finished. The launcher requires
+credentials on startup and does not install Python packages or weights.

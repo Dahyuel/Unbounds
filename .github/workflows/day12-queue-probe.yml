@@ -1,0 +1,83 @@
+name: Day 1 queue interoperability probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: Number of harmless UUID/hash jobs per backend (1-1000)
+        required: false
+        default: "100"
+  push:
+    branches: [feature/day1-day2-finalization]
+    paths:
+      - scripts/day12-queue-probe/**
+      - .github/workflows/day12-queue-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  interoperability:
+    if: github.ref == 'refs/heads/feature/day1-day2-finalization'
+    name: BullMQ Node producer → Python worker (${{ matrix.backend }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [redis, postgres]
+    env:
+      PROBE_BACKEND: ${{ matrix.backend }}
+      PROBE_COUNT: ${{ github.event.inputs.jobs || '100' }}
+      REDIS_URL: redis://127.0.0.1:6379/0
+      DATABASE_URL: postgresql://probe:probe-only@127.0.0.1:5432/queueprobe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.14.0"
+          cache: npm
+          cache-dependency-path: scripts/day12-queue-probe/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.8"
+          cache: pip
+          cache-dependency-path: scripts/day12-queue-probe/requirements.txt
+      - name: Install isolated probe dependencies
+        working-directory: scripts/day12-queue-probe
+        run: |
+          npm ci --ignore-scripts
+          python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Validate bounded input
+        run: |
+          case "$PROBE_COUNT" in ''|*[!0-9]*) echo 'jobs must be an integer' >&2; exit 2;; esac
+          test "$PROBE_COUNT" -ge 1 && test "$PROBE_COUNT" -le 1000
+      - name: Run cross-language probe against the selected disposable backend
+        run: |
+          set -euo pipefail
+          container=day12-queue-probe
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          if [[ "$PROBE_BACKEND" == redis ]]; then
+            docker run -d --name "$container" -p 127.0.0.1:6379:6379 redis:7.4.2-alpine \
+              redis-server --appendonly yes --maxmemory-policy noeviction
+            ready() { docker exec "$container" redis-cli ping | grep -qx PONG; }
+          else
+            docker run -d --name "$container" -p 127.0.0.1:5432:5432 -e POSTGRES_USER=probe \
+              -e POSTGRES_PASSWORD=probe-only -e POSTGRES_DB=queueprobe postgres:16.6
+            ready() { docker exec "$container" pg_isready -h 127.0.0.1 -U probe -d queueprobe; }
+          fi
+          for attempt in $(seq 1 30); do
+            if ready; then break; fi
+            if [[ "$attempt" == 30 ]]; then echo 'Queue database not ready' >&2; exit 1; fi
+            sleep 1
+          done
+          export PROBE_REPORT="$RUNNER_TEMP/queue-$PROBE_BACKEND.json"
+          node scripts/day12-queue-probe/probe.mjs
+      - name: Preserve small synthetic probe receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: queue-probe-${{ matrix.backend }}
+          path: ${{ runner.temp }}/queue-${{ matrix.backend }}.json
+          if-no-files-found: ignore
+          retention-days: 14

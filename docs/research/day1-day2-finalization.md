@@ -186,3 +186,32 @@ review and resource gates.
   Chromium exposed a pre-hydration native form submission. Auth forms now
   default to POST and the initial submit is disabled until hydration;
   Chromium retest is required before marking platform MFA browser complete.
+
+### Continued verification: free GPU and threshold gates
+
+- **D2-12.** The Qwen3-Embedding-0.6B Kaggle T4 request remained queued;
+  canceled it using the active-events panel and confirmed zero active
+  events. The alternate Colab T4 attempt did not show an allocation;
+  Colab's session manager showed no active session and the attempt was
+  closed. Neither executed preflight or inference. No new model scores,
+  model downloads or paid resources.
+- **D2-18.** The offline cutoff utility
+  `research/rag-security/lab/api/calibrate_dense_cutoff.py` selects from
+  development-only captured cosine scores, requires a frozen relevance
+  retention floor, matches scoring metadata, rejects shared scenario
+  families and reports validation separately. Four focused tests and all
+  57 current lab API tests passed on Dot CPU. No measured, independently
+  reviewed calibration receipt yet supports a release threshold.
+- **D2-23.** [Local validation handoff](day12-local-validation-handoff.md)
+  separates prebuilt no-pull replay, offline inference and physical
+  air-gap qualification. It provides preflight, stop gates, startup and
+  cleanup; no PC was used and local timing is not measured.
+
+- **D2-20.** Added `scripts/run-rag-native-service.sh` for explicit
+  framework, isolated Python environment, dedicated local storage and
+  loopback-only binding. Started all four HTTP services independently
+  in Dot Cloud with native dependencies and distinct disposable
+  credentials and SQLite files. Each advertised only its own framework
+  and returned HTTP 401 for capability access without a credential;
+  processes and scratch databases were removed after testing. This is
+  not new GPU inference or independent Windows verification.
