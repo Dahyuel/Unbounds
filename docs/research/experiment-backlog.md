@@ -34,3 +34,11 @@
 `Pending`, `Running`, `Checkpointed`, `Completed`, `Failed`, `Blocked by compute`, `Blocked by bandwidth`, `Awaiting approval`.
 
 Only an executed run with recorded output and configuration counts as completed. For D2-E5S-001, the user supplied the printed summary, which is recorded locally; the separate 9.41-second export contains 126 predictions. A notebook scaffold or literature review is not an experiment result.
+
+## Current finalization status (2026-12-04)
+
+Earlier "not run" entries in this file describe the original handover.
+Consult the [cloud lab handoff](rag-lab-release-handoff.md) for measured
+Kaggle and generation results, and the
+[Day 1–2 finalization checklist](day1-day2-finalization.md) for current status,
+exact prerequisites and remaining work. Historical entries are preserved.

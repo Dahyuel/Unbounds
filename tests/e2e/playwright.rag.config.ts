@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: '.',
-  testMatch: 'rag-research-lab.spec.ts',
+  testMatch: ['rag-research-lab.spec.ts', 'rag-research-document-lifecycle.spec.ts'],
   fullyParallel: false,
   workers: 1,
   retries: 0,

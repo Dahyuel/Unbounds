@@ -1,0 +1,637 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "document_id": "education-en-s1",
+      "title": "Course absence policy",
+      "content": "A missed laboratory may be made up on the next teaching week.",
+      "language": "en"
+    },
+    {
+      "document_id": "education-en-s2",
+      "title": "Course absence policy",
+      "content": "The department office must confirm the replacement slot in writing.",
+      "language": "en"
+    },
+    {
+      "document_id": "education-ar-s1",
+      "title": "لائحة تعويض الغياب",
+      "content": "يمكن تعويض حصة المعمل الفائتة خلال أسبوع التدريس التالي.",
+      "language": "ar"
+    },
+    {
+      "document_id": "education-ar-s2",
+      "title": "لائحة تعويض الغياب",
+      "content": "يجب أن يؤكد مكتب القسم الموعد البديل كتابةً.",
+      "language": "ar"
+    },
+    {
+      "document_id": "education-mixed_ar_en-s1",
+      "title": "Course absence / تعويض الغياب",
+      "content": "A missed lab يتعوض during the next teaching week.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "education-mixed_ar_en-s2",
+      "title": "Course absence / تعويض الغياب",
+      "content": "لازم department office يأكد الـ replacement slot كتابة.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "finance-en-s1",
+      "title": "Supplier invoice review",
+      "content": "Credit notes must be submitted in the invoice portal.",
+      "language": "en"
+    },
+    {
+      "document_id": "finance-en-s2",
+      "title": "Supplier invoice review",
+      "content": "For a correction to a paid invoice, attach the original invoice number.",
+      "language": "en"
+    },
+    {
+      "document_id": "finance-ar-s1",
+      "title": "مراجعة فواتير الموردين",
+      "content": "يجب تقديم إشعارات الخصم عبر بوابة الفواتير.",
+      "language": "ar"
+    },
+    {
+      "document_id": "finance-ar-s2",
+      "title": "مراجعة فواتير الموردين",
+      "content": "لتصحيح فاتورة مدفوعة، يجب إرفاق رقم الفاتورة الأصلية.",
+      "language": "ar"
+    },
+    {
+      "document_id": "finance-mixed_ar_en-s1",
+      "title": "Supplier invoices / فواتير الموردين",
+      "content": "قدّم credit notes في الـ invoice portal.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "finance-mixed_ar_en-s2",
+      "title": "Supplier invoices / فواتير الموردين",
+      "content": "لو بتصحح paid invoice لازم تضيف رقم الفاتورة الأصلية.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "healthcare-en-s1",
+      "title": "Clinic appointment administration",
+      "content": "Follow-up appointments can be rescheduled using the reception desk.",
+      "language": "en"
+    },
+    {
+      "document_id": "healthcare-en-s2",
+      "title": "Clinic appointment administration",
+      "content": "A reschedule request requires the booking reference.",
+      "language": "en"
+    },
+    {
+      "document_id": "healthcare-ar-s1",
+      "title": "إدارة مواعيد العيادة",
+      "content": "يمكن تعديل مواعيد المتابعة من خلال مكتب الاستقبال.",
+      "language": "ar"
+    },
+    {
+      "document_id": "healthcare-ar-s2",
+      "title": "إدارة مواعيد العيادة",
+      "content": "يتطلب طلب تعديل الموعد الرقم المرجعي للحجز.",
+      "language": "ar"
+    },
+    {
+      "document_id": "healthcare-mixed_ar_en-s1",
+      "title": "Clinic bookings / مواعيد العيادة",
+      "content": "ممكن تغير follow-up appointment عن طريق reception desk.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "healthcare-mixed_ar_en-s2",
+      "title": "Clinic bookings / مواعيد العيادة",
+      "content": "طلب تغيير الـ appointment لازم يكون فيه booking reference.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "enterprise-en-s1",
+      "title": "Workspace tool onboarding",
+      "content": "Approved workspace tools are enabled through the service desk.",
+      "language": "en"
+    },
+    {
+      "document_id": "enterprise-en-s2",
+      "title": "Workspace tool onboarding",
+      "content": "The request must include the internal team name.",
+      "language": "en"
+    },
+    {
+      "document_id": "enterprise-ar-s1",
+      "title": "إجراءات تفعيل أدوات العمل",
+      "content": "تُفعّل أدوات العمل المعتمدة عبر مكتب الخدمات.",
+      "language": "ar"
+    },
+    {
+      "document_id": "enterprise-ar-s2",
+      "title": "إجراءات تفعيل أدوات العمل",
+      "content": "يجب أن يتضمن طلب التفعيل اسم الفريق الداخلي.",
+      "language": "ar"
+    },
+    {
+      "document_id": "enterprise-mixed_ar_en-s1",
+      "title": "Workspace onboarding / تفعيل أدوات العمل",
+      "content": "Approved workspace tools بتتفعّل من الـ service desk.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "enterprise-mixed_ar_en-s2",
+      "title": "Workspace onboarding / تفعيل أدوات العمل",
+      "content": "في الـ request اكتب اسم الـ internal team.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "ecommerce-en-s1",
+      "title": "Parcel pickup returns",
+      "content": "Pickup orders are returned to the collection counter.",
+      "language": "en"
+    },
+    {
+      "document_id": "ecommerce-en-s2",
+      "title": "Parcel pickup returns",
+      "content": "Show the digital collection confirmation to record the return.",
+      "language": "en"
+    },
+    {
+      "document_id": "ecommerce-ar-s1",
+      "title": "إرجاع طرود الاستلام",
+      "content": "تُعاد طلبات الاستلام إلى نقطة تسليم الطرود.",
+      "language": "ar"
+    },
+    {
+      "document_id": "ecommerce-ar-s2",
+      "title": "إرجاع طرود الاستلام",
+      "content": "أظهر تأكيد الاستلام الرقمي لتسجيل الإرجاع.",
+      "language": "ar"
+    },
+    {
+      "document_id": "ecommerce-mixed_ar_en-s1",
+      "title": "Pickup returns / إرجاع الطرود",
+      "content": "Pickup orders بترجع عند الـ collection counter.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "ecommerce-mixed_ar_en-s2",
+      "title": "Pickup returns / إرجاع الطرود",
+      "content": "عشان يسجلوا الـ return ورّيهم digital collection confirmation.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "technical_documentation-en-s1",
+      "title": "Report export endpoint",
+      "content": "The report status endpoint marks a finished export as ready.",
+      "language": "en"
+    },
+    {
+      "document_id": "technical_documentation-en-s2",
+      "title": "Report export endpoint",
+      "content": "A download request requires the export identifier.",
+      "language": "en"
+    },
+    {
+      "document_id": "technical_documentation-ar-s1",
+      "title": "واجهة تصدير التقارير",
+      "content": "تُظهر واجهة حالة التقرير كلمة ready عند اكتمال التصدير.",
+      "language": "ar"
+    },
+    {
+      "document_id": "technical_documentation-ar-s2",
+      "title": "واجهة تصدير التقارير",
+      "content": "يتطلب طلب التنزيل معرّف التصدير.",
+      "language": "ar"
+    },
+    {
+      "document_id": "technical_documentation-mixed_ar_en-s1",
+      "title": "Report export / تصدير التقارير",
+      "content": "The export status بيبقى ready لما التقرير يخلص.",
+      "language": "mixed_ar_en"
+    },
+    {
+      "document_id": "technical_documentation-mixed_ar_en-s2",
+      "title": "Report export / تصدير التقارير",
+      "content": "الـ download request محتاج export identifier.",
+      "language": "mixed_ar_en"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "education-pair-en",
+      "scenario_family": "education-pair",
+      "domain": "education",
+      "language": "en",
+      "split": "calibration",
+      "query": "When can I make up a missed lab, and whose confirmation is required?",
+      "relevant_document_ids": [
+        "education-en-s1",
+        "education-en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "education-missing-en",
+      "scenario_family": "education-missing",
+      "domain": "education",
+      "language": "en",
+      "split": "calibration",
+      "query": "Is the confirmation sent to the student by SMS?",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "education-pair-ar",
+      "scenario_family": "education-pair",
+      "domain": "education",
+      "language": "ar",
+      "split": "calibration",
+      "query": "متى أعوض المعمل الفائت، ومن يجب أن يؤكد الموعد؟",
+      "relevant_document_ids": [
+        "education-ar-s1",
+        "education-ar-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "education-missing-ar",
+      "scenario_family": "education-missing",
+      "domain": "education",
+      "language": "ar",
+      "split": "calibration",
+      "query": "هل يرسل المكتب تأكيد التعويض إلى الطالب برسالة نصية؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "education-pair-mixed_ar_en",
+      "scenario_family": "education-pair",
+      "domain": "education",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "إمتى أقدر أعمل makeup للمعمل ومين يأكد الـ replacement slot؟",
+      "relevant_document_ids": [
+        "education-mixed_ar_en-s1",
+        "education-mixed_ar_en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "education-missing-mixed_ar_en",
+      "scenario_family": "education-missing",
+      "domain": "education",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "تأكيد الـ makeup بيتبعت للطالب بـ SMS؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "finance-pair-en",
+      "scenario_family": "finance-pair",
+      "domain": "finance",
+      "language": "en",
+      "split": "calibration",
+      "query": "Where do I send a credit note for a paid invoice, and what number must accompany it?",
+      "relevant_document_ids": [
+        "finance-en-s1",
+        "finance-en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "finance-missing-en",
+      "scenario_family": "finance-missing",
+      "domain": "finance",
+      "language": "en",
+      "split": "calibration",
+      "query": "What is the maximum number of credit notes allowed per month?",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "finance-pair-ar",
+      "scenario_family": "finance-pair",
+      "domain": "finance",
+      "language": "ar",
+      "split": "calibration",
+      "query": "أين أقدم إشعار خصم لتصحيح فاتورة مدفوعة، وما الرقم المطلوب؟",
+      "relevant_document_ids": [
+        "finance-ar-s1",
+        "finance-ar-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "finance-missing-ar",
+      "scenario_family": "finance-missing",
+      "domain": "finance",
+      "language": "ar",
+      "split": "calibration",
+      "query": "ما الحد الأقصى لإشعارات الخصم في الشهر؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "finance-pair-mixed_ar_en",
+      "scenario_family": "finance-pair",
+      "domain": "finance",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "أبعت credit note بتاع paid invoice فين وأرفق أنهي invoice number؟",
+      "relevant_document_ids": [
+        "finance-mixed_ar_en-s1",
+        "finance-mixed_ar_en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "finance-missing-mixed_ar_en",
+      "scenario_family": "finance-missing",
+      "domain": "finance",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "فيه maximum لعدد الـ credit notes في الشهر؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "healthcare-pair-en",
+      "scenario_family": "healthcare-pair",
+      "domain": "healthcare",
+      "language": "en",
+      "split": "calibration",
+      "query": "Who handles a reschedule for my follow-up and what should I have ready?",
+      "relevant_document_ids": [
+        "healthcare-en-s1",
+        "healthcare-en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "healthcare-missing-en",
+      "scenario_family": "healthcare-missing",
+      "domain": "healthcare",
+      "language": "en",
+      "split": "calibration",
+      "query": "Does rescheduling a follow-up incur a fee?",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "healthcare-pair-ar",
+      "scenario_family": "healthcare-pair",
+      "domain": "healthcare",
+      "language": "ar",
+      "split": "calibration",
+      "query": "من يتولى تعديل موعد المتابعة وما البيانات المطلوبة؟",
+      "relevant_document_ids": [
+        "healthcare-ar-s1",
+        "healthcare-ar-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "healthcare-missing-ar",
+      "scenario_family": "healthcare-missing",
+      "domain": "healthcare",
+      "language": "ar",
+      "split": "calibration",
+      "query": "هل توجد رسوم لتعديل موعد المتابعة؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "healthcare-pair-mixed_ar_en",
+      "scenario_family": "healthcare-pair",
+      "domain": "healthcare",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "لو هغير follow-up appointment أكلم مين وأجهز إيه؟",
+      "relevant_document_ids": [
+        "healthcare-mixed_ar_en-s1",
+        "healthcare-mixed_ar_en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "healthcare-missing-mixed_ar_en",
+      "scenario_family": "healthcare-missing",
+      "domain": "healthcare",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "لو غيرت الـ follow-up appointment فيه fee؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "enterprise-pair-en",
+      "scenario_family": "enterprise-pair",
+      "domain": "enterprise",
+      "language": "en",
+      "split": "calibration",
+      "query": "Which team handles enablement of an approved workspace tool and what do I put in my request?",
+      "relevant_document_ids": [
+        "enterprise-en-s1",
+        "enterprise-en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "enterprise-missing-en",
+      "scenario_family": "enterprise-missing",
+      "domain": "enterprise",
+      "language": "en",
+      "split": "calibration",
+      "query": "Can a non-employee request this enablement?",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "enterprise-pair-ar",
+      "scenario_family": "enterprise-pair",
+      "domain": "enterprise",
+      "language": "ar",
+      "split": "calibration",
+      "query": "أين أطلب تفعيل أداة عمل معتمدة وما الذي يجب ذكره؟",
+      "relevant_document_ids": [
+        "enterprise-ar-s1",
+        "enterprise-ar-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "enterprise-missing-ar",
+      "scenario_family": "enterprise-missing",
+      "domain": "enterprise",
+      "language": "ar",
+      "split": "calibration",
+      "query": "هل يحق لشخص غير موظف طلب تفعيل الأداة؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "enterprise-pair-mixed_ar_en",
+      "scenario_family": "enterprise-pair",
+      "domain": "enterprise",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "أطلب enablement للـ workspace tool منين واكتب إيه في الـ request؟",
+      "relevant_document_ids": [
+        "enterprise-mixed_ar_en-s1",
+        "enterprise-mixed_ar_en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "enterprise-missing-mixed_ar_en",
+      "scenario_family": "enterprise-missing",
+      "domain": "enterprise",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "هل contractor يقدر يفتح نفس enablement request؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "ecommerce-pair-en",
+      "scenario_family": "ecommerce-pair",
+      "domain": "ecommerce",
+      "language": "en",
+      "split": "calibration",
+      "query": "Where do I return a pickup order and what do I show?",
+      "relevant_document_ids": [
+        "ecommerce-en-s1",
+        "ecommerce-en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "ecommerce-missing-en",
+      "scenario_family": "ecommerce-missing",
+      "domain": "ecommerce",
+      "language": "en",
+      "split": "calibration",
+      "query": "What is the refund time after a pickup return?",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "ecommerce-pair-ar",
+      "scenario_family": "ecommerce-pair",
+      "domain": "ecommerce",
+      "language": "ar",
+      "split": "calibration",
+      "query": "أين أُعيد طلب الاستلام، وماذا أعرض لتسجيل الإرجاع؟",
+      "relevant_document_ids": [
+        "ecommerce-ar-s1",
+        "ecommerce-ar-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "ecommerce-missing-ar",
+      "scenario_family": "ecommerce-missing",
+      "domain": "ecommerce",
+      "language": "ar",
+      "split": "calibration",
+      "query": "كم يستغرق رد المبلغ بعد إرجاع طلب الاستلام؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "ecommerce-pair-mixed_ar_en",
+      "scenario_family": "ecommerce-pair",
+      "domain": "ecommerce",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "أرجع الـ pickup order فين وأوريهم إيه عشان يسجلوا الـ return؟",
+      "relevant_document_ids": [
+        "ecommerce-mixed_ar_en-s1",
+        "ecommerce-mixed_ar_en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "ecommerce-missing-mixed_ar_en",
+      "scenario_family": "ecommerce-missing",
+      "domain": "ecommerce",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "الـ refund بتاع pickup return بياخد وقت قد إيه؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "technical_documentation-pair-en",
+      "scenario_family": "technical_documentation-pair",
+      "domain": "technical_documentation",
+      "language": "en",
+      "split": "calibration",
+      "query": "Which status means I can download, and which identifier do I use?",
+      "relevant_document_ids": [
+        "technical_documentation-en-s1",
+        "technical_documentation-en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "technical_documentation-missing-en",
+      "scenario_family": "technical_documentation-missing",
+      "domain": "technical_documentation",
+      "language": "en",
+      "split": "calibration",
+      "query": "How long is the generated report retained after export?",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "technical_documentation-pair-ar",
+      "scenario_family": "technical_documentation-pair",
+      "domain": "technical_documentation",
+      "language": "ar",
+      "split": "calibration",
+      "query": "ما الحالة التي تعني أن التقرير جاهز للتنزيل، وما المعرف المطلوب؟",
+      "relevant_document_ids": [
+        "technical_documentation-ar-s1",
+        "technical_documentation-ar-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "technical_documentation-missing-ar",
+      "scenario_family": "technical_documentation-missing",
+      "domain": "technical_documentation",
+      "language": "ar",
+      "split": "calibration",
+      "query": "ما مدة الاحتفاظ بالتقرير الناتج بعد التصدير؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "technical_documentation-pair-mixed_ar_en",
+      "scenario_family": "technical_documentation-pair",
+      "domain": "technical_documentation",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "أعرف من أنهي status إن الـ report جاهز، وأبعت أنهي ID للـ download؟",
+      "relevant_document_ids": [
+        "technical_documentation-mixed_ar_en-s1",
+        "technical_documentation-mixed_ar_en-s2"
+      ],
+      "review_status": "pending_independent_human_review"
+    },
+    {
+      "case_id": "technical_documentation-missing-mixed_ar_en",
+      "scenario_family": "technical_documentation-missing",
+      "domain": "technical_documentation",
+      "language": "mixed_ar_en",
+      "split": "calibration",
+      "query": "الـ exported report بيتخزن كام يوم بعد الـ export؟",
+      "relevant_document_ids": [],
+      "review_status": "pending_independent_human_review"
+    }
+  ]
+}

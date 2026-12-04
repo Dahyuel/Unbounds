@@ -107,3 +107,51 @@ the handoff checkpoint; reruns and new findings go under milestones.
   and physical air gap require authorization/evidence; exact candidate
   availability and free cloud feasibility must be verified. Architecture
   selections and final production model decisions remain subject to review.
+
+### Checkpoint 1: audit and verification wiring (2026-12-04)
+
+- **D1-02/07/08/09/19.** Wired a separate runner that starts only
+  disposable PostgreSQL and the platform API/dashboard. It checks clean
+  and repeat migration, restricted runtime role flags, forced RLS on
+  four migrated tables, and the existing local authentication/tenant
+  HTTP flow. It does not start the production assessment engine.
+  Source is `.github/workflows/day12-platform-foundations.yml`.
+  Workflow and shell blocks parsed in Dot Cloud; cloud execution is pending.
+  Platform RBAC still only has owner/member, membership lifecycle is
+  incomplete, and MFA/recovery and domain schemas are missing. The
+  source is not evidence that TOTP, offline install or full platform RLS
+  are finished. Review [authentication](../architecture/authentication.md)
+  and the pinned Better Auth 1.7.27 dependency before an additive change.
+- **D2-02/20/21.** Both workflow trigger and branch guard allow the
+  continuation. Four native contract jobs are isolated in independent
+  environments. Existing Dot Cloud contracts passed for Custom Python,
+  LangChain, LlamaIndex and Haystack with a deterministic loopback
+  model provider; these checks are not new GPU inference. The original
+  Compose, no-pull and browser jobs remain.
+- **D2-03/09/19.** Added Chromium coverage for actual file upload,
+  revisions, search, reopening saved evidence and JSON download, and
+  document deletion while history persists. Playwright discovers the
+  three tests in two specs. Browser execution is still pending on CI.
+- **D2-15/16/17.** Added a
+  [36-case calibration supplement and review queue](../../research/rag-security/datasets/relevance/README.md).
+  All labels are provisional. Group alignment and the Custom Python
+  BM25 smoke passed on Dot CPU. The paired retrieval summarizer adds
+  JSON/CSV outputs, explicit request-error and empty-control accounting,
+  language slices and scenario-family uncertainty when the group labels
+  are known. Ran 51 lab API tests and a JSON/CSV paired summary against
+  historical Custom Python and Haystack raw artifacts; no historical
+  files changed. No new independent human labels or held-out evaluation
+  are claimed.
+- **D2-12/13/14.** The [model execution gate](day12-model-execution-gate.md)
+  records publisher metadata for 13 approved model candidates. No new
+  weights downloaded here. Model size is not proof of VRAM fit. The
+  first pending GPU comparisons are Qwen3-Embedding-0.6B on matching
+  trusted cases and Qwen3-Reranker-0.6B on a fixed candidate pool.
+
+**Next work:** inspect the two continuation CI runs and correct any real
+failures, then close approved local TOTP and one-time recovery through
+an additive migration and HTTP/browser evidence. In parallel prepare
+the first pinned free GPU comparisons using the existing harder corpus
+and 36-case calibration set only for debugging. Keep the independent
+held-out answer evaluation and new model recommendations behind real
+review and resource gates.

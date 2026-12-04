@@ -1,0 +1,127 @@
+name: Day 1-2 platform foundations
+
+on:
+  push:
+    branches: [feature/day1-day2-finalization]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform-foundations:
+    if: github.ref == 'refs/heads/feature/day1-day2-finalization'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - name: Install pinned workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Start only the disposable PostgreSQL service
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Hex-only credentials are URL-safe. Mask them and keep them out of logs.
+          POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          APP_DB_PASSWORD="$(openssl rand -hex 32)"
+          BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          echo "::add-mask::$APP_DB_PASSWORD"
+          echo "::add-mask::$BETTER_AUTH_SECRET"
+          {
+            printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD"
+            printf 'APP_DB_PASSWORD=%s\n' "$APP_DB_PASSWORD"
+            printf 'POSTGRES_PORT=55432\n'
+            printf 'MIGRATION_DATABASE_URL=postgresql://unbounds_migrator:%s@127.0.0.1:55432/unbounds\n' "$POSTGRES_PASSWORD"
+            printf 'DATABASE_URL=postgresql://unbounds_app:%s@127.0.0.1:55432/unbounds\n' "$APP_DB_PASSWORD"
+            printf 'BETTER_AUTH_SECRET=%s\n' "$BETTER_AUTH_SECRET"
+            printf 'DASHBOARD_URL=http://127.0.0.1:3002\n'
+            printf 'PLATFORM_API_URL=http://127.0.0.1:3003\n'
+          } >> "$GITHUB_ENV"
+          # The safe integration test calls Node's loadEnvFile() to exercise session expiry.
+          # Keep the temporary credential file private and remove it in the final cleanup.
+          umask 077
+          printf 'DATABASE_URL=%s\n' "postgresql://unbounds_app:${APP_DB_PASSWORD}@127.0.0.1:55432/unbounds" > .env
+          export POSTGRES_PASSWORD APP_DB_PASSWORD
+          docker_args=(
+            --detach --name unbounds-day12-postgres
+            --publish 127.0.0.1:55432:5432
+            --env POSTGRES_USER=unbounds_migrator --env POSTGRES_DB=unbounds
+            --env POSTGRES_PASSWORD --env APP_DB_PASSWORD
+            --mount "type=bind,source=$PWD/deploy/compose/init.sh,target=/docker-entrypoint-initdb.d/01-app-role.sh,readonly"
+          )
+          docker run "${docker_args[@]}" postgres:16
+          for attempt in $(seq 1 40); do
+            if docker exec unbounds-day12-postgres pg_isready -h 127.0.0.1 -U unbounds_migrator -d unbounds; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo 'Disposable PostgreSQL did not become ready.' >&2
+          exit 1
+
+      - name: Apply platform migrations twice
+        run: |
+          set -euo pipefail
+          pnpm migrate
+          pnpm migrate
+
+      - name: Verify runtime database role is least-privileged
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags="$(docker exec unbounds-day12-postgres \
+            psql -X -qAt -U unbounds_migrator -d unbounds \
+            -c "select rolsuper::text || ',' || rolbypassrls::text || ',' || rolcreatedb::text || ',' || rolcreaterole::text from pg_roles where rolname='unbounds_app'")"
+          test "$flags" = "false,false,false,false"
+          echo 'Runtime role flags verified: no superuser, BYPASSRLS, CREATEDB, or CREATEROLE.'
+          # Confirm forced RLS is present on tenant tables created by the migrations.
+          forced_rls="$(docker exec unbounds-day12-postgres \
+            psql -X -qAt -U unbounds_migrator -d unbounds \
+            -c "select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname in ('projects','rag_targets','audit_events','organization_modules') and c.relrowsecurity and c.relforcerowsecurity")"
+          test "$forced_rls" = "4"
+          echo 'Forced row-level security verified on all four tenant-scoped relations.'
+
+      - name: Start platform API and dashboard only
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Deliberately start no RAG engine, model server, external target, or assessment run.
+          pnpm --filter @unbounds/api dev > /tmp/unbounds-platform-api.log 2>&1 &
+          echo $! > /tmp/unbounds-platform-api.pid
+          pnpm --filter @unbounds/dashboard dev > /tmp/unbounds-dashboard.log 2>&1 &
+          echo $! > /tmp/unbounds-dashboard.pid
+          cleanup() {
+            kill "$(cat /tmp/unbounds-dashboard.pid)" "$(cat /tmp/unbounds-platform-api.pid)" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:3003/health/ready >/dev/null && \
+               curl --fail --silent http://127.0.0.1:3002/ >/dev/null; then
+              echo 'Platform API and dashboard are reachable.'
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              echo 'Platform startup timed out; API log follows:'
+              cat /tmp/unbounds-platform-api.log
+              echo 'Dashboard log follows:'
+              cat /tmp/unbounds-dashboard.log
+              exit 1
+            fi
+            sleep 2
+          done
+          UNBOUNDS_TEST_ORIGIN=http://127.0.0.1:3002 node --test tests/integration/platform.mjs
+
+      - name: Remove disposable database and local credentials
+        if: always()
+        run: |
+          docker rm -f -v unbounds-day12-postgres >/dev/null 2>&1 || true
+          rm -f .env
