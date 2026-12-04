@@ -2,9 +2,12 @@
   "name": "unbounds-day12-queue-probe",
   "private": true,
   "type": "module",
-  "scripts": { "probe": "node probe.mjs" },
+  "scripts": {
+    "probe": "node probe.mjs"
+  },
   "dependencies": {
     "bullmq": "6.7.12",
+    "ioredis": "6.1.1",
     "pg": "8.23.1"
   }
 }

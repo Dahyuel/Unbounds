@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { Queue, createPostgresBackend } from 'bullmq';
+import IORedis from 'ioredis';
 
 const backend = process.env.PROBE_BACKEND;
 if (!['redis', 'postgres'].includes(backend)) throw new Error('PROBE_BACKEND must be redis or postgres');
@@ -18,23 +19,29 @@ const address = new URL(connection);
 if (!['127.0.0.1', 'localhost', '[::1]'].includes(address.hostname)) {
   throw new Error('Synthetic probe only accepts a loopback test service');
 }
-const opts = backend === 'postgres' ? { connection } :
-  { connection: { host: address.hostname, port: Number(address.port || 6379), db: Number(address.pathname.slice(1) || 0) } };
-const queue = backend === 'postgres'
-  ? new Queue(queueName, opts, createPostgresBackend)
-  : new Queue(queueName, opts);
-const worker = spawn('python', ['scripts/day12-queue-probe/worker.py'], {
-  stdio: ['ignore', 'inherit', 'inherit'],
-  env: { ...process.env, PROBE_BACKEND: backend, PROBE_COUNT: String(count),
-    PROBE_QUEUE: queueName, PROBE_CONNECTION: connection, PROBE_READY: ready, PROBE_RECEIPTS: receiptsPath }
-});
-let failed;
-worker.on('error', error => { failed = error; });
-worker.on('exit', (code, signal) => { if (code !== 0) failed = new Error(`Python worker exited code=${code} signal=${signal}`); });
+let queue, redis, worker, failed;
 
 const percentile = (values, p) => values.length ? values.slice().sort((a,b)=>a-b)[Math.min(values.length-1, Math.ceil(p*values.length)-1)] : null;
 const started = performance.now();
 try {
+  if (backend === 'postgres') {
+    queue = new Queue(queueName, { connection: { connectionString: connection, migrate: true } }, createPostgresBackend);
+  } else {
+    redis = new IORedis(connection, { maxRetriesPerRequest: null });
+    redis.on('error', () => { failed = new Error('Redis connection error'); });
+    queue = new Queue(queueName, { connection: redis });
+  }
+  // Initialize the isolated queue/schema before either client consumes jobs.
+  queue.on('error', () => { failed = new Error('Queue connection error'); });
+  await queue.waitUntilReady();
+  await queue.getJobCounts('waiting');
+  worker = spawn('python', ['scripts/day12-queue-probe/worker.py'], {
+    stdio: ['ignore', 'inherit', 'inherit'],
+    env: { ...process.env, PROBE_BACKEND: backend, PROBE_COUNT: String(count),
+      PROBE_QUEUE: queueName, PROBE_CONNECTION: connection, PROBE_READY: ready, PROBE_RECEIPTS: receiptsPath }
+  });
+  worker.on('error', error => { failed = error; });
+  worker.on('exit', (code, signal) => { if (code !== 0) failed = new Error(`Python worker exited code=${code} signal=${signal}`); });
   const readyUntil = Date.now() + 60_000;
   while (Date.now() < readyUntil) {
     if (failed) throw failed;
@@ -88,14 +95,15 @@ try {
   console.error(`PROBE_ERROR backend=${backend} class=${error?.name ?? 'unknown'} message=${String(error?.message ?? '').replaceAll(connection, '[connection]')}`);
   if (process.env.PROBE_REPORT) await writeFile(process.env.PROBE_REPORT,
     JSON.stringify({ backend, status: 'failed', errorClass: error?.name ?? 'unknown' })+'\n', { mode: 0o600 });
-  worker.kill('SIGTERM');
+  worker?.kill('SIGTERM');
   process.exitCode = 1;
 } finally {
-  if (worker.exitCode === null) {
+  if (worker && worker.exitCode === null) {
     worker.kill('SIGTERM');
     await Promise.race([new Promise(resolve => worker.once('exit', resolve)), delay(5000)]);
   }
-  await queue.close();
+  try { await queue?.close(); } catch { process.exitCode = 1; }
+  redis?.disconnect();
   await rm(ready, { force: true });
   await rm(receiptsPath, { force: true });
   // Queue name is unique per invocation. Do not delete it here: retained state is

@@ -215,3 +215,20 @@ review and resource gates.
   and returned HTTP 401 for capability access without a credential;
   processes and scratch databases were removed after testing. This is
   not new GPU inference or independent Windows verification.
+
+### Verified local MFA and infrastructure experiment checkpoint
+
+- **D1-04.** [Isolated browser and HTTP verification passed](https://github.com/Dahyuel/Unbounds/actions/runs/47375931068)
+  on `59758ca`. A real Chromium signup enrolled the authenticator and
+  kept recovery codes hidden until verification. Password-only sign-in
+  did not grant protected access; a backup code worked only once.
+  Separate API processes isolate HTTP and Chromium test rate-limit
+  buckets; the authentic runtime limits were not disabled. This is
+  verified local MFA, not password reset or physical-air-gap testing.
+- **D1-16.** Added the disposable BullMQ Node/Python test for Redis and
+  PostgreSQL. The first run failed before execution due to the runner's
+  unavailable Python patch, the second exposed an optional Redis
+  client dependency and PostgreSQL schema initialization requirement.
+  Both fixes are now in the probe only, never in platform dependencies.
+  No comparative throughput or backend selection is claimed until
+  actual results exist.
